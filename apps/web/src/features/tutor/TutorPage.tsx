@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { FormEvent, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AudioButton } from '../../components/AudioButton';
 import { SendIcon } from '../../components/Icons';
 import { languageTheme } from '../../lib/ui';
@@ -156,9 +157,17 @@ export function TutorPage() {
           onStop={() => setHandsFree(false)}
         />
       ) : (
-        <button className="btn-blue w-full" onClick={() => setHandsFree(true)}>
-          Conversar de mãos livres
-        </button>
+        <div className="space-y-2">
+          {/* A conversa ao vivo vem primeiro: e a mais proxima de falar com
+              alguem de verdade. Maos livres continua para quem nao tem a chave
+              da OpenAI configurada -- ele roda so com o navegador. */}
+          <Link to="/conversa" className="btn-primary block w-full text-center">
+            Conversa ao vivo
+          </Link>
+          <button className="btn-blue w-full" onClick={() => setHandsFree(true)}>
+            Conversar de mãos livres
+          </button>
+        </div>
       )}
 
       <div className="min-h-[26rem] space-y-3 rounded-lg border border-swan bg-snow p-4">

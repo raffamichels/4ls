@@ -9,6 +9,7 @@ import { BasePage } from './features/base/BasePage';
 import { GrammarPage } from './features/grammar/GrammarPage';
 import { ReferencePage } from './features/reference/ReferencePage';
 import { SessionPage } from './features/study/SessionPage';
+import { LivePage } from './features/live/LivePage';
 import { TutorPage } from './features/tutor/TutorPage';
 import { VocabularyPage } from './features/vocabulary/VocabularyPage';
 import { api } from './services/api';
@@ -61,6 +62,7 @@ export function App() {
       {/* A sessao roda em tela cheia, fora do Layout: durante a licao o app
           esconde a navegacao para nao competir com o bloco atual. */}
       <Route path="/sessao" element={<SessionPage />} />
+      <Route path="/conversa" element={<LivePage />} />
       <Route
         path="*"
         element={

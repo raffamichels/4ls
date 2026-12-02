@@ -149,6 +149,14 @@ Só que o cache de áudio depende do texto repetir — e é aí que estava o fur
 
 **Progresso → Cache de voz** mostra quantas frases estão guardadas, quantas reproduções já aconteceram e quantas sintetizações isso evitou.
 
+## Conversa ao vivo
+
+Em **Base → Tutor → Conversa ao vivo** (`/conversa`) você conversa por voz, em tempo real, com uma pessoa fixa por idioma: Maya (Portland) em inglês, Lucía (Valencia) em espanhol. Dá para falar de qualquer assunto e interromper como numa ligação.
+
+- **Como funciona:** o navegador fala direto com a OpenAI Realtime por WebRTC, e o áudio não passa pela API. A API só emite um token temporário (`POST /tutor/live/start`) e, no fim, recebe a transcrição (`POST /tutor/live/:id/finish`). Por isso o recurso funciona na Vercel, onde uma função não seguraria uma conexão de áudio aberta.
+- **Correções:** ninguém corrige durante a conversa. A persona só repete a forma certa de passagem. No fim, as suas falas passam pela mesma avaliação do Speaking Lab. Os erros entram no Error Intelligence e passam a puxar o foco das lições seguintes. A conversa fica salva no histórico do tutor.
+- **Configuração:** `OPENAI_REALTIME_API_KEY` com uma chave **direta** da OpenAI, porque o OpenRouter não oferece esse modo. O modelo padrão é o `gpt-realtime-2.1-mini`, trocável por `OPENAI_REALTIME_MODEL`. Cada conversa tem teto de 30 min.
+
 ## Deploy na Vercel
 
 São **dois projetos**, apontando para o mesmo repositório, cada um com sua *Root Directory*:

@@ -96,6 +96,11 @@ export class TutorService {
   ) {}
 
   /** Monta o contexto do aluno que vai para dentro do prompt. */
+  /** O mesmo contexto do tutor, para a conversa ao vivo montar a persona em cima dele. */
+  learnerContext(userId: string, languageCode: string): Promise<LearnerContext> {
+    return this.buildContext(userId, languageCode);
+  }
+
   private async buildContext(userId: string, languageCode: string): Promise<LearnerContext> {
     const userLanguage = await this.prisma.userLanguage.findFirst({
       where: { userId, language: { code: languageCode } },
