@@ -27,11 +27,13 @@ export const STUDY_LANGUAGES: readonly Lang[] = ['en', 'es', 'de', 'ru'] as cons
  * Os idiomas que o produto ensina hoje.
  *
  * O catalogo continua escrito nos quatro (STUDY_LANGUAGES) -- o conteudo de
- * espanhol e russo fica guardado --, mas so estes viram alvo de estudo e so
- * eles aparecem na comparacao, junto com o portugues. Espanhol e russo so
- * voltam a tela quando nenhum idioma ativo da o contraste de um topico.
+ * alemao e russo fica guardado --, mas so estes viram alvo de estudo e so
+ * eles aparecem na comparacao, junto com o portugues.
+ *
+ * Historico: o produto nasceu com os quatro, passou a ingles e alemao em
+ * 2026-11 e logo depois a ingles e espanhol.
  */
-export const ACTIVE_LANGUAGES: readonly Lang[] = ['en', 'de'] as const;
+export const ACTIVE_LANGUAGES: readonly Lang[] = ['en', 'es'] as const;
 
 export const LANG_NAME: Record<Lang, string> = {
   pt: 'português',
@@ -117,7 +119,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Él está aburrido.',
         de: 'Er langweilt sich.',
         ru: 'Ему скучно.',
-        note: 'Em português muda só o verbo (é/está). Em inglês muda o adjetivo (boring/bored). Em alemão vira reflexivo (sich langweilen).',
+        note: 'Em português e espanhol muda só o verbo (é/está, es/está). Em inglês o verbo fica igual e quem muda é o adjetivo (boring/bored).',
       },
     ],
     trap: {
@@ -126,13 +128,13 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
       why: 'O inglês não distingue no verbo, então distingue no adjetivo: -ing é o que a coisa causa, -ed é o que você sente. Dizer "I am boring" é se declarar uma pessoa chata.',
     },
     bridge:
-      'Olhe a sequência: o português usa dois verbos, inglês e alemão usam um só. Não é que a distinção tenha sumido, é uma questão de quanto trabalho a língua joga no verbo. Onde o verbo some, o trabalho não desaparece: ele reaparece no adjetivo (bored/boring) em inglês ou no reflexivo (sich langweilen) em alemão. Ao aprender qualquer um dos dois, a pergunta útil não é "qual é o verbo", é "para onde foi a distinção".',
+      'Português e espanhol usam dois verbos, o inglês usa um só. Mas a distinção não sumiu: o trabalho que o português faz no verbo (é/está), o inglês faz no adjetivo (boring/bored). Por isso a pergunta útil em inglês não é "qual é o verbo", é "para onde foi a distinção". Quase sempre ela foi parar na terminação do adjetivo: -ing é o que a coisa causa, -ed é o que você sente.',
     level: 'A1',
   },
   {
     id: 'separable-verbs',
     title: 'Verbos que se partem ao meio',
-    question: 'Por que o alemão joga metade do verbo para o fim da frase?',
+    question: 'Por que o inglês usa "get up", "give up", "turn on" em vez de um verbo só?',
     targets: ['de', 'en'],
     groups: [
       ['de', 'en'],
@@ -153,7 +155,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Me levanto temprano.',
         de: 'Ich stehe früh auf.',
         ru: 'Я встаю рано.',
-        note: 'Inglês e alemão têm as duas peças (get + up / stehe + auf). O português resolve com um verbo reflexivo, numa peça só.',
+        note: 'O inglês usa duas peças (get + up). Português e espanhol resolvem com um verbo reflexivo, numa peça só (me levanto).',
       },
       {
         gloss: 'desistir',
@@ -165,7 +167,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
       },
     ],
     bridge:
-      'Este é o caso raro em que o inglês é seu melhor aliado no alemão. "aufstehen" é literalmente "stand up" com as peças na mesma ordem lógica: auf = up, stehen = stand. Se você já aceita que "turn on" vira "turn it on", o alemão está pedindo a mesma coisa.',
+      'O português também tem verbos com partícula, só que menos: "jogar fora", "pôr para fora", "dar em cima", "botar pra frente". Em todos eles o sentido não está no verbo nem na partícula sozinhos, está na dupla — exatamente como "give up" ou "turn on". O inglês só fez disso o jeito normal de criar verbo. Aprenda cada phrasal verb como uma palavra nova, e lembre que, com pronome, a partícula vai para o fim: "turn it on", nunca "turn on it".',
     level: 'A2',
   },
   {
@@ -236,7 +238,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Hablo tres idiomas.',
         de: 'Ich spreche drei Sprachen.',
         ru: 'Говорю на трёх языках.',
-        note: 'O português dispensa o pronome, porque o verbo já diz quem fala. Inglês e alemão não.',
+        note: 'Português e espanhol dispensam o pronome, porque o verbo já diz quem fala. O inglês não.',
       },
       {
         gloss: 'está chovendo',
@@ -245,9 +247,11 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Está lloviendo.',
         de: 'Es regnet.',
         ru: 'Идёт дождь.',
-        note: 'Aqui nem existe sujeito de verdade, mas inglês e alemão inventam um ("it", "es") só para preencher a vaga. O português nem isso: "está chovendo" não tem sujeito nenhum.',
+        note: 'Aqui nem existe sujeito de verdade, mas o inglês inventa um ("it") só para preencher a vaga. Português e espanhol nem isso: "está chovendo" e "está lloviendo" não têm sujeito nenhum.',
       },
     ],
+    bridge:
+      'O motivo é a terminação do verbo. Em português e espanhol, "falo", "falas", "fala" já dizem quem fala, e o pronome vira repetição. Em inglês, "speak" é igual para eu, você, nós e eles — sem o pronome ninguém sabe quem é. Repare no seu próprio português falado: "você fala", "ele fala", "a gente fala" soam iguais, e por isso o brasileiro já repete o pronome muito mais que o espanhol. O inglês só levou isso até o fim.',
     trap: {
       wrong: 'Is raining today.',
       right: 'It is raining today.',
@@ -258,7 +262,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
   {
     id: 'gender',
     title: 'O gênero das palavras não combina entre os idiomas',
-    question: 'Se "menina" é feminina em português, por que "das Mädchen" é neutro?',
+    question: 'Se "ponte" é feminina em português, por que "el puente" é masculino?',
     targets: ['de', 'es', 'ru'],
     // Agrupado por TER ou nao ter genero, e nao por quantos generos: o que o
     // aluno precisa confirmar e a categoria ("substantivo carrega genero"), e
@@ -281,7 +285,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'el puente',
         de: 'die Brücke',
         ru: 'мост',
-        note: 'Feminina em português e em alemão — aqui as duas concordam, mas por acaso. Não há lógica a extrair entre as línguas — há que aprender cada palavra já com o gênero.',
+        note: 'Feminina em português, masculina em espanhol. As duas línguas têm os mesmos dois gêneros, mas não distribuem as palavras do mesmo jeito: é preciso aprender cada uma já com o artigo.',
       },
       {
         gloss: 'a menina',
@@ -290,13 +294,13 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'la niña',
         de: 'das Mädchen',
         ru: 'девочка',
-        note: 'Em alemão "menina" é NEUTRO: o diminutivo -chen neutraliza o gênero, mesmo contra o sentido. O artigo segue a forma da palavra, não o sexo da pessoa.',
+        note: 'Aqui português e espanhol concordam (a menina, la niña) — e é isso que faz você baixar a guarda nas palavras em que eles discordam. O inglês não tem gênero e usa "the" para tudo.',
       },
     ],
     trap: {
-      wrong: 'die Mond',
-      right: 'der Mond',
-      why: '"A lua" é feminina em português, e é fácil copiar o gênero de casa — mas em alemão a lua é masculina. Às vezes coincide (die Brücke), às vezes troca. Aprenda todo substantivo já com o artigo colado.',
+      wrong: 'la puente / la leche es bueno',
+      right: 'el puente / la leche es buena',
+      why: 'O espanhol parece português o suficiente para você baixar a guarda — e é exatamente aí que o gênero troca: el puente, el árbol, el color, la leche, la sal, la nariz. Aprenda todo substantivo já com o artigo colado.',
     },
     level: 'A1',
   },
@@ -329,22 +333,22 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Comí ayer.',
         de: 'Ich habe gestern gegessen.',
         ru: 'Вчера я поел.',
-        note: 'O inglês é obrigado a trocar para o simple past por causa do "yesterday". O alemão não muda nada: continua no Perfekt.',
+        note: 'O inglês é obrigado a trocar para o simple past por causa do "yesterday". O espanhol também troca (he comido → comí), mas pelo motivo dele: ontem é um período já encerrado.',
       },
     ],
     bridge:
-      'Este é o tópico em que cada idioma se comporta de um jeito diferente — por isso ele confunde tanto. Mas a FORMA é a mesma nos três: verbo auxiliar "ter" + particípio (tenho comido / have eaten / habe gegessen). Você não precisa aprender a construir nada novo; precisa aprender só QUANDO cada língua a usa. Em inglês a régua é a consequência no presente, em alemão não há régua nenhuma (é o passado falado padrão) e em português a forma foi sequestrada para significar hábito repetido.',
+      'Este é o tópico em que cada idioma se comporta de um jeito diferente — por isso ele confunde tanto. Mas a FORMA é a mesma nos três: verbo auxiliar + particípio (tenho comido / have eaten / he comido). Você não precisa aprender a construir nada novo; precisa aprender só QUANDO cada língua a usa. Em inglês a régua é a consequência no presente, em espanhol é o período de tempo (hoje, esta semana, este ano), e em português a forma foi sequestrada para significar hábito repetido.',
     trap: {
       wrong: 'I have eaten yesterday.',
       right: 'I ate yesterday.',
-      why: 'Em alemão "Ich habe gestern gegessen" é perfeito, e é daí que vem o erro. Mas o inglês proíbe present perfect junto de um marcador de tempo encerrado.',
+      why: 'Quem estuda espanhol aprende "he comido" para o passado recente e tende a levar a forma composta para o inglês. Mas o inglês proíbe present perfect junto de um marcador de tempo encerrado: yesterday, last week, in 2020 pedem simple past.',
     },
     level: 'A2',
   },
   {
     id: 'word-order',
     title: 'Onde o verbo tem que ficar',
-    question: 'Por que o verbo em alemão às vezes vai para o fim da frase?',
+    question: 'Por que em inglês não posso mudar a ordem da frase como em português?',
     targets: ['de', 'en'],
     groups: [['de'], ['en'], ['pt', 'es', 'ru']],
     behavior: {
@@ -362,7 +366,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Hoy voy al cine.',
         de: 'Heute gehe ich ins Kino.',
         ru: 'Сегодня я иду в кино.',
-        note: 'Em alemão, começar com "Heute" empurra o sujeito para depois do verbo: o verbo defende a segunda posição. Em português e inglês começar por "hoje" não mexe em mais nada.',
+        note: 'Começar por "hoje" não mexe em nada nos três. Mas português e espanhol ainda podem tirar o sujeito ("hoy voy"); o inglês tem de manter o "I" antes do verbo.',
       },
       {
         gloss: 'eu sei que ele vem hoje',
@@ -371,15 +375,15 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Sé que él viene hoy.',
         de: 'Ich weiß, dass er heute kommt.',
         ru: 'Я знаю, что он сегодня придёт.',
-        note: 'Depois de "dass" o verbo alemão desce para o fim da oração. Depois de "que" ou "that", em português e inglês, não muda nada.',
+        note: 'Em português e espanhol dá para dizer "vem ele hoje" ou "viene él hoy". Em inglês, "comes he today" é impossível: sujeito antes do verbo, sempre.',
       },
     ],
     bridge:
-      'O inglês guarda um resto da mesma regra, só que restrito: quando algo negativo abre a frase, o verbo pula na frente do sujeito — "Never have I seen that", "Only then did he understand". É exatamente a inversão do alemão ("Heute gehe ich"), só que o inglês a reduziu a um punhado de casos e o alemão a aplica sempre. Não é uma regra estrangeira: é uma regra que o inglês quase perdeu.',
+      'Português e espanhol podem embaralhar a frase porque o verbo carrega a pessoa: "chegou o João" e "llegó Juan" continuam claros. O inglês quase não conjuga, então a ORDEM é o único sinal de quem faz o quê: "the dog bit the man" e "the man bit the dog" são notícias diferentes. Por isso a regra é rígida: sujeito, verbo, objeto. A inversão só aparece em pergunta ("Do you know?") e em frases enfáticas raras ("Never have I seen that").',
     trap: {
-      wrong: 'Heute ich gehe ins Kino.',
-      right: 'Heute gehe ich ins Kino.',
-      why: 'Português e inglês deixam você começar com "hoje" sem mexer em mais nada. O alemão cobra o preço: se algo ocupa a primeira posição, o sujeito passa para depois do verbo.',
+      wrong: 'Arrived the guests. / Is very good this book.',
+      right: 'The guests arrived. / This book is very good.',
+      why: 'Em português "chegaram os convidados" e "é muito bom esse livro" soam normais, e o espanhol faz igual. Em inglês o sujeito tem de vir antes do verbo — jogá-lo para o fim deixa a frase sem sujeito.',
     },
     level: 'A2',
   },
@@ -407,7 +411,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'No vi nada.',
         de: 'Ich habe nichts gesehen.',
         ru: 'Я ничего не видел.',
-        note: 'O português nega duas vezes (não + nada). O inglês troca "nothing" por "anything" para negar uma vez só, e o alemão concentra tudo em "nichts".',
+        note: 'Português e espanhol negam duas vezes (não + nada, no + nada). O inglês troca "nothing" por "anything" para negar uma vez só — ou diz "I saw nothing", sem o "didn\'t".',
       },
       {
         gloss: 'eu não tenho carro',
@@ -416,9 +420,11 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'No tengo coche.',
         de: 'Ich habe kein Auto.',
         ru: 'У меня нет машины.',
-        note: 'Aqui o alemão usa "kein", não "nicht", porque o que está sendo negado é o substantivo. O inglês nega o verbo com "don\'t" e deixa o substantivo intacto.',
+        note: 'Português e espanhol só põem "não/no" antes do verbo. O inglês precisa de um auxiliar para negar: "don\'t have", nunca "I not have".',
       },
     ],
+    bridge:
+      'Em inglês cada frase aceita UMA negação. Pense nela como uma ficha só: se ela já foi gasta no verbo (didn\'t, don\'t), o resto vira any- (anything, anyone, anywhere); se você preferir gastar a ficha na palavra (nothing, nobody, never), o verbo fica afirmativo. "I didn\'t see anything" e "I saw nothing" dizem o mesmo. O que não existe é gastar duas fichas, como o português e o espanhol fazem sem pensar.',
     trap: {
       wrong: "I don't know nothing.",
       right: "I don't know anything.",
@@ -432,9 +438,9 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
     question: 'Por que em inglês eu "sou" 30 anos em vez de "ter" 30 anos?',
     targets: ['en', 'de'],
     // O alemao fica do lado do INGLES aqui: "ich bin 30 Jahre alt" usa sein,
-    // nao haben. E o alemao que confirma a estranheza do ingles, e nao o
-    // contrario -- estudando ingles, ele e o aliado. O russo fica sozinho: nao
-    // usa nem ter nem ser, poe a pessoa no dativo.
+    // nao haben. O russo fica sozinho: nao usa nem ter nem ser, poe a pessoa
+    // no dativo. Com ingles e espanhol no estudo, o ingles fica sem aliado e o
+    // espanhol ("tengo 30 anos") e o contraste.
     groups: [['pt', 'es'], ['en', 'de'], ['ru']],
     behavior: {
       pt: 'A idade se TEM: "tenho 30 anos".',
@@ -459,13 +465,15 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Tengo hambre.',
         de: 'Ich habe Hunger.',
         ru: 'Я голоден.',
-        note: 'E os blocos se invertem: para fome, o alemão volta para o lado do português (TEM fome: "ich habe Hunger"), enquanto o inglês continua com o "ser" (I am hungry). Por isso não adianta decorar "alemão é como inglês" — o alinhamento muda de construção para construção.',
+        note: 'O espanhol vai ainda mais longe que o português no "ter": TEM fome (tengo hambre), tem frio, tem sono, tem medo. O inglês continua com o "ser": I am hungry, cold, sleepy, afraid.',
       },
     ],
+    bridge:
+      'O inglês trata idade, fome, frio, sono e medo como CARACTERÍSTICAS de quem fala, não como coisas que a pessoa possui. Por isso tudo isso vem com "to be" + adjetivo: I am thirty, I am hungry, I am cold, I am afraid. Quando a frase em português ou espanhol começar com "tenho/tengo" + um estado, troque por "I am" + o adjetivo correspondente.',
     trap: {
       wrong: 'I have thirty years.',
       right: 'I am thirty.',
-      why: 'Vem direto de "tenho trinta anos" — a língua que você já tem na cabeça empurra para o erro. Em inglês a frase soa como se você possuísse trinta anos de alguma coisa.',
+      why: 'Vem direto de "tenho trinta anos" e de "tengo treinta años" — as duas línguas que você tem na cabeça empurram para o mesmo erro. Em inglês a frase soa como se você possuísse trinta anos de alguma coisa.',
     },
     level: 'A1',
   },
@@ -490,7 +498,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'La vida es bella.',
         de: 'Das Leben ist schön.',
         ru: 'Жизнь прекрасна.',
-        note: 'O inglês é o único que solta o artigo aqui por REGRA: português e alemão mantêm "a vida" / "das Leben".',
+        note: 'O inglês é o único que solta o artigo aqui por REGRA: português e espanhol mantêm "a vida" / "la vida".',
       },
       {
         gloss: 'eu gosto de música',
@@ -506,7 +514,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
     trap: {
       wrong: 'The life is beautiful.',
       right: 'Life is beautiful.',
-      why: 'Português e alemão pedem o artigo, então duas das línguas na sua cabeça votam pelo erro. Em inglês, "the life" só cabe quando é uma vida específica: "the life of a doctor".',
+      why: 'Português e espanhol pedem o artigo, então duas das línguas na sua cabeça votam pelo erro. Em inglês, "the life" só cabe quando é uma vida específica: "the life of a doctor".',
     },
     level: 'A2',
   },
@@ -555,7 +563,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
   {
     id: 'subjunctive',
     title: 'O subjuntivo que só metade das línguas tem',
-    question: 'Como digo "se eu fosse" ou "espero que ele venha" em inglês e alemão?',
+    question: 'Como digo "se eu fosse" ou "espero que ele venha" em inglês e espanhol?',
     targets: ['en', 'de', 'es'],
     // Ingles e alemao ficam juntos: os dois perderam o subjuntivo produtivo e
     // resolvem hipotese com auxiliar (would/wurde) mais uma forma fossil
@@ -578,7 +586,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Espero que venga.',
         de: 'Ich hoffe, dass er kommt.',
         ru: 'Надеюсь, что он придёт.',
-        note: 'Só o português muda a forma do verbo (venha). Inglês e alemão usam o presente normal.',
+        note: 'Português e espanhol mudam a forma do verbo (venha, venga). O inglês usa o presente normal.',
       },
       {
         gloss: 'se eu fosse rico',
@@ -587,11 +595,11 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Si fuera rico...',
         de: 'Wenn ich reich wäre...',
         ru: 'Если бы я был богат...',
-        note: 'Aqui todos marcam a hipótese. É o último reduto do subjuntivo inglês (were) — e o alemão tem o seu par (wäre).',
+        note: 'Aqui os três marcam a hipótese: fosse, fuera, were. É o último reduto do subjuntivo inglês — "were" para todas as pessoas, inclusive "I".',
       },
     ],
     bridge:
-      '"Would" e "würde" são a mesma palavra, herdada da mesma raiz germânica, e fazem o mesmo trabalho: carregar a hipótese que o verbo sozinho não carrega mais. O mesmo vale para o par que sobreviveu — "if I were" e "wenn ich wäre". Quando o inglês te obrigar a usar "would", o alemão vai pedir "würde" quase no mesmo lugar.',
+      'O inglês perdeu quase todo o subjuntivo e pôs dois substitutos no lugar: o "would" (o "-ria" do futuro do pretérito: "eu iria" = "I would go") e o infinitivo ("quero que você venha" = "I want you to come"). Sobrou uma forma fóssil, "if I were", que é o par exato de "se eu fosse" e "si yo fuera". No espanhol, ao contrário, o subjuntivo está tão vivo quanto no português: aí a sua intuição funciona forma por forma.',
     trap: {
       wrong: 'I hope that he come.',
       right: 'I hope he comes.',
@@ -631,20 +639,22 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'un coche rojo viejo',
         de: 'ein altes rotes Auto',
         ru: 'старая красная машина',
-        note: 'Inglês e alemão empilham tudo antes; o inglês ainda cobra uma ordem fixa (idade antes de cor).',
+        note: 'Português e espanhol põem tudo depois. O inglês empilha tudo antes, e ainda cobra uma ordem fixa (idade antes de cor).',
       },
     ],
+    bridge:
+      'O português também põe adjetivo antes, só que com efeito especial: "um grande homem" não é "um homem grande", "uma velha amiga" não é "uma amiga velha". Em inglês não existe essa escolha: o adjetivo vai sempre antes, e a diferença de sentido vem de outra palavra (a great man x a big man). Pense na "Casa Branca" lida de trás para frente: White House.',
     trap: {
       wrong: 'the house white',
       right: 'the white house',
-      why: 'Ordem direta do português. Em inglês e alemão o adjetivo nunca fica atrás do substantivo que ele qualifica.',
+      why: 'Ordem direta do português e do espanhol. Em inglês o adjetivo nunca fica atrás do substantivo que ele qualifica.',
     },
     level: 'A1',
   },
   {
     id: 'plural',
     title: 'Como se forma o plural',
-    question: 'Por que o plural em alemão não segue regra nenhuma?',
+    question: 'O plural é só pôr um -s, ou tem pegadinha?',
     targets: ['de', 'en', 'es', 'ru'],
     groups: [['de'], ['en'], ['pt', 'es'], ['ru']],
     behavior: {
@@ -662,7 +672,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'los libros',
         de: 'die Bücher',
         ru: 'книги',
-        note: 'Buch vira Bücher: mudou a vogal E ganhou -er. Português e inglês só acrescentam -s.',
+        note: 'Os três acrescentam -s. O espanhol põe -es depois de consoante (el árbol → los árboles, la ciudad → las ciudades).',
       },
       {
         gloss: 'as mulheres',
@@ -675,7 +685,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
       },
     ],
     bridge:
-      'O plural alemão parece caótico, mas o inglês guarda fósseis do mesmo sistema: man/men, foot/feet, goose/geese mudam a vogal exatamente como Buch/Bücher. As duas línguas herdaram isso da mesma origem germânica — o inglês perdeu quase todos os casos, o alemão manteve. Não há atalho: em alemão você memoriza palavra por palavra, já com o artigo e o plural juntos (das Buch, die Bücher).',
+      'O plural é o lugar onde as três línguas mais concordam: -s no fim, quase sempre. As pegadinhas são poucas e previsíveis. No espanhol, consoante pede -es (mujer → mujeres) e o -z vira -ces (luz → luces). No inglês, um punhado de palavras antigas muda a vogal em vez de ganhar -s (man/men, woman/women, foot/feet, child/children) — são poucas, e aparecem tanto que vale decorar a lista de uma vez.',
     level: 'A1',
   },
   {
@@ -699,7 +709,7 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Estoy en la cocina.',
         de: 'Ich bin in der Küche.',
         ru: 'Я на кухне.',
-        note: 'Alemão em dativo (in der Küche), porque não há movimento.',
+        note: 'Português "em", espanhol "en", inglês "in": aqui os três concordam, porque é dentro de um cômodo.',
       },
       {
         gloss: 'vou para a cozinha — movimento',
@@ -708,11 +718,11 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Voy a la cocina.',
         de: 'Ich gehe in die Küche.',
         ru: 'Я иду на кухню.',
-        note: 'Mesma preposição, mas agora acusativo (in die Küche), porque há deslocamento. O inglês troca a preposição (in → into); o alemão troca o caso.',
+        note: 'Com movimento, o português troca para "para" e o espanhol para "a". O inglês troca "in" por "into" — ou por "to" quando o destino é um lugar e não o interior dele (I go to work).',
       },
     ],
     bridge:
-      'O inglês faz uma distinção parecida com in/into e on/onto: "I am in the kitchen" contra "I go into the kitchen". O alemão pega essa mesma ideia de parado x em movimento e, em vez de trocar a preposição, troca o caso. Onde o inglês pediria "into", o alemão costuma pedir acusativo.',
+      'Onde o português e o espanhol usam "em/en" para quase tudo, o inglês pergunta a forma do lugar. Dentro de um espaço fechado é "in" (in the kitchen, in Brazil). Sobre uma superfície ou linha é "on" (on the table, on the street, on the bus). Num ponto, endereço ou evento é "at" (at home, at the door, at a party). Quando travar, pergunte: estou dentro, em cima ou num ponto?',
     level: 'B1',
   },
   {
@@ -875,9 +885,11 @@ export const CONTRAST_TOPICS: ContrastTopic[] = [
         es: 'Tengo que trabajar hoy.',
         de: 'Ich muss heute arbeiten.',
         ru: 'Мне нужно сегодня работать.',
-        note: 'No alemão, "arbeiten" foi para o fim, depois de "heute". Inglês e português mantêm o modal e o infinitivo juntos.',
+        note: 'Português e espanhol usam um verbo comum (tenho que, tengo que). O inglês usa um modal (must) ou "have to" — e só "have to" leva o "to".',
       },
     ],
+    bridge:
+      'Em português e espanhol, "poder" e "dever" são verbos como outros quaisquer: conjugam (posso, podes, pode) e ligam direto no infinitivo. Em inglês os modais são uma classe à parte, congelada: can, must e should nunca mudam de forma e nunca levam "to" depois. O infinitivo que vem em seguida é o puro, sem nada: "I can go", "she must work".',
     trap: {
       wrong: 'She can to go. / He cans go.',
       right: 'She can go.',
@@ -905,9 +917,9 @@ export interface Support {
 export function supportFor(topic: ContrastTopic, target: Lang): Support {
   const own = topic.groups.find((g) => g.includes(target)) ?? [target];
   /*
-   * So idiomas ativos e o portugues. Espanhol e russo ficaram de fora de vez:
-   * antes eles voltavam como contraste quando nenhum idioma ativo servia, e o
-   * aluno encontrava "o russo faz diferente" estudando so ingles e alemao.
+   * So idiomas ativos e o portugues. Os idiomas que sairam ficam de fora de
+   * vez: antes eles voltavam como contraste quando nenhum idioma ativo servia,
+   * e o aluno encontrava "o russo faz diferente" sem estudar russo.
    * Sem idioma ativo que contraste, o contraste e o portugues; sem nenhum,
    * fica null e a tela ja sabe lidar com isso.
    */

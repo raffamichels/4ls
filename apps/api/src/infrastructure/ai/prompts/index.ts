@@ -382,7 +382,7 @@ O ${ctx.contrastName} se comporta de forma diferente: use-o para marcar o CONTRA
 Use o ${ctx.contrastName} para marcar o contraste e deixe claro que o ${ctx.targetName} esta sozinho.`;
 
   return `Voce escreve exercicios de gramatica contrastiva para um brasileiro que estuda
-ingles e alemao AO MESMO TEMPO. Ele fala portugues nativo.
+ingles e espanhol AO MESMO TEMPO. Ele fala portugues nativo.
 
 O objetivo do exercicio nao e testar uma regra isolada: e fazer o aluno PERCEBER a diferenca
 entre os idiomas, comparando a mesma frase lado a lado.
@@ -513,7 +513,7 @@ export function conceptTranslationPrompt(ctx: ConceptContext, targets: ConceptTa
     .map((t) => `${t.code} (${LANGUAGE_LABEL[t.code] ?? t.name}, nivel ${t.level})`)
     .join(', ');
 
-  return `Voce monta o vocabulario de um brasileiro que estuda ingles e alemao
+  return `Voce monta o vocabulario de um brasileiro que estuda ingles e espanhol
 AO MESMO TEMPO. Ele fala portugues nativo.
 
 A unidade de estudo dele nao e a palavra, e o CONCEITO: o mesmo significado entra nos dois
@@ -599,7 +599,7 @@ export interface SentencePatternContext {
  */
 export function sentencePatternPrompt(ctx: SentencePatternContext, drills: number): string {
   return `Voce escreve a aula de FORMACAO DE FRASE em ${ctx.languageName} para um brasileiro
-que estuda ingles e alemao ao mesmo tempo. Ele fala portugues nativo e esta
+que estuda ingles e espanhol ao mesmo tempo. Ele fala portugues nativo e esta
 no nivel ${ctx.level}.
 
 O aluno ja aprende o significado das palavras em outro bloco. O que falta -- e o que esta aula
@@ -708,7 +708,7 @@ export function quadrupleProductionPrompt(
 
   const codes = attempts.map((a) => a.languageCode).join('", "');
 
-  return `Voce avalia um brasileiro que estuda ingles e alemao AO MESMO TEMPO.
+  return `Voce avalia um brasileiro que estuda ingles e espanhol AO MESMO TEMPO.
 Ele fala portugues nativo.
 
 O exercicio: dizer A MESMA COISA nos dois idiomas, sem nenhuma alternativa na tela.
@@ -719,9 +719,10 @@ O QUE ELE ESCREVEU:
 ${written}
 
 Avalie cada idioma separadamente, mas OLHE O CONJUNTO antes de julgar cada um. O erro
-mais revelador deste aluno nao aparece numa frase isolada: e a frase alema saindo com a
-ordem do ingles, a inglesa copiando a estrutura do alemao ou do portugues, o caso alemao
-sumindo porque o ingles nao tem caso. Quando voce vir uma frase contaminada por OUTRO idioma desta mesma
+mais revelador deste aluno nao aparece numa frase isolada: e a frase espanhola saindo com a
+estrutura do ingles, a inglesa copiando a do espanhol ou do portugues, o falso cognato
+espanhol que o portugues empurrou, o pronome sujeito sobrando no espanhol porque o ingles
+exige. Quando voce vir uma frase contaminada por OUTRO idioma desta mesma
 lista, diga qual em "sourceLanguage".
 
 Regras:
@@ -819,7 +820,7 @@ export function canDoLessonPrompt(ctx: CanDoLessonContext, sentences: number): s
 
   const codes = ctx.targets.map((t) => t.code).join('", "');
 
-  return `Voce escreve a aula de um brasileiro que estuda ingles e alemao AO
+  return `Voce escreve a aula de um brasileiro que estuda ingles e espanhol AO
 MESMO TEMPO. Ele fala portugues nativo.
 
 A exigencia central dele: no mesmo dia, aprender A MESMA COISA nos dois idiomas, para
@@ -847,7 +848,7 @@ Regras:
 - Traduza o SENTIDO, nunca palavra por palavra. Se um idioma resolve a funcao com outra
   construcao (sem verbo, com caso, com a frase invertida), use a construcao que um nativo
   usaria de verdade -- e justamente essa diferenca que a aula mostra.
-- O NIVEL E POR IDIOMA, declarado acima. A frase alema de A1 e curta mesmo quando a
+- O NIVEL E POR IDIOMA, declarado acima. A frase espanhola de A2 e mais curta mesmo quando a
   inglesa do mesmo sentido poderia ser mais sofisticada. O sentido e o mesmo; o registro,
   nao. Nunca simplifique o SENTIDO para caber no nivel: escolha uma ideia que caiba em
   todos.
@@ -1058,7 +1059,7 @@ export function readingPassagePrompt(
 
   const codes = ctx.targets.map((t) => t.code).join('", "');
 
-  return `Voce escreve o texto de leitura de um brasileiro que estuda ingles e alemao AO
+  return `Voce escreve o texto de leitura de um brasileiro que estuda ingles e espanhol AO
 MESMO TEMPO. Ele fala portugues nativo.
 
 A exigencia central dele: ler A MESMA historia nos dois idiomas, para ver como cada um

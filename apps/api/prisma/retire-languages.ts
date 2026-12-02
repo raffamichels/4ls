@@ -10,12 +10,12 @@ import { DEFAULT_LANGUAGE_SETUP } from '../src/modules/auth/auth.service';
  * enroll-languages.
  *
  * Quando o produto passou de quatro idiomas (ingles, espanhol, alemao, russo)
- * para dois (ingles e alemao), o cadastro mudou, mas quem ja tinha conta
+ * para dois (primeiro ingles e alemao, depois ingles e espanhol), o cadastro mudou, mas quem ja tinha conta
  * continuava matriculado nos quatro. A matricula e o que decide o que entra na
  * sessao, no dashboard e na revisao, entao e so ela que este script remove.
  *
- * O historico fica: vocabulario, progresso, erros e atividades de espanhol e
- * russo continuam no banco, e as linhas da tabela `languages` tambem. O que se
+ * O historico fica: vocabulario, progresso, erros e atividades dos idiomas
+ * que sairam continuam no banco, e as linhas da tabela `languages` tambem. O que se
  * perde ao apagar a matricula sao os niveis e as notas por competencia -- por
  * isso elas vao antes para um backup em JSON (apps/api/backups/), que basta
  * para recriar a matricula se o idioma voltar.

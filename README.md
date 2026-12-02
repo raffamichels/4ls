@@ -2,7 +2,7 @@
 
 Sistema operacional pessoal para aquisição de idiomas — inglês e alemão em 1 hora por dia.
 
-> **Espanhol e russo saíram do estudo.** O produto nasceu com quatro idiomas, e boa parte deste documento ainda descreve o design daquela época. Hoje cadastro, seed e sessão usam só inglês e alemão. O conteúdo escrito de espanhol e russo continua nos catálogos, e o histórico de quem os estudou continua no banco — só a matrícula foi removida (`npm run db:retire-languages`).
+> **Alemão e russo saíram do estudo.** O produto nasceu com quatro idiomas (inglês, espanhol, alemão, russo), passou por um curto período só com inglês e alemão, e hoje ensina inglês e espanhol. Boa parte deste documento ainda descreve o design da época dos quatro. Cadastro, seed e sessão usam só inglês e espanhol. O conteúdo escrito de alemão e russo continua nos catálogos, e o histórico de quem os estudou continua no banco — só a matrícula foi removida (`npm run db:retire-languages`; quem já tinha conta volta ao espanhol com `npm run db:enroll-languages`).
 
 O produto responde a uma única pergunta ao abrir: **"o que eu deveria estudar agora?"**. O dashboard já entrega a sessão pronta, montada a partir do seu desempenho.
 
@@ -69,7 +69,7 @@ resolve sozinho -- quando a IA gera para um conceito um termo que ja e de outro,
 os dois quase sempre sao o mesmo significado, mas "pasta" de arquivo e "pasta" de
 comer provam que nem sempre. Quem decide e uma pessoa olhando.
 
-Abra http://localhost:5173 e crie uma conta. Ela já nasce com os dois idiomas configurados (inglês B2, alemão A1) e 22 conceitos — 44 termos — prontos para revisar.
+Abra http://localhost:5173 e crie uma conta. Ela já nasce com os dois idiomas configurados (inglês B2, espanhol A2) e 22 conceitos — 44 termos — prontos para revisar.
 
 ### Pré-requisitos
 
@@ -372,10 +372,10 @@ Nenhum módulo fala com MiMo ou OpenRouter diretamente. Tarefas complexas (avali
 
 ## O que já funciona
 
-- Autenticação JWT, com matrícula automática em inglês e alemão e conceitos iniciais
+- Autenticação JWT, com matrícula automática em inglês e espanhol e conceitos iniciais
 - Dashboard com sessão pronta, streak, XP, competências CEFR e erros recorrentes por idioma
 - Sessão de estudo com cronômetro, flashcards SRS, exercícios gerados por IA e blocos autoavaliados
-- **Conceitos nos dois idiomas de uma vez** — o bloco de vocabulário mostra o mesmo significado em inglês e alemão lado a lado, e o teste é cruzado entre idiomas de propósito
+- **Conceitos nos dois idiomas de uma vez** — o bloco de vocabulário mostra o mesmo significado em inglês e espanhol lado a lado, e o teste é cruzado entre idiomas de propósito
 - **Andaime na revisão** — quando o significado já firmou em outro idioma, o card fraco oferece a palavra que você domina como dica, em vez de reensinar o conceito do zero
 - **Produção cruzada semanal** — escrever a mesma frase nos dois idiomas, sem alternativas, com a correção olhando as duas juntas
 - **Interferência com culpado nomeado** — o erro registra de qual idioma veio, e a tela de Estruturas mostra o contraste que resolve aquele par
@@ -383,7 +383,7 @@ Nenhum módulo fala com MiMo ou OpenRouter diretamente. Tarefas complexas (avali
 - **Tutor de mãos livres** — conversa por voz sem tocar na tela, na mesma conversa do tutor escrito: os erros continuam indo para o perfil e ficam legíveis depois
 - **Shadowing** — o app fala, você repete na hora, e a correção é palavra a palavra contra a frase original; sem IA, porque o gabarito é a própria frase
 - **Armadilhas cruzadas** — pares mínimos entre idiomas, em que a alternativa errada é a frase que sai quando outra língua vaza; a maior parte vem dos seus próprios erros, e acertar várias vezes **fecha** o erro
-- **Drill de casos** — em alemão, a tabela viva de uma palavra que você já conhece, e a frase com a forma escondida; os distratores são as outras formas da mesma palavra
+- **Drill de casos** (guardado; só existe para alemão e russo) — a tabela viva de uma palavra que você já conhece, e a frase com a forma escondida; os distratores são as outras formas da mesma palavra
 - **Chefe de fase** — o exame que sobe o idioma de nível: abre quando o desempenho chega lá, cobra três rodadas com gabarito e, se você passar, todo o conteúdo daquele idioma sobe junto
 - **Leitura paralela** — a MESMA história lida nos dois idiomas, alinhada frase a frase: tocar numa frase mostra o que ela diz e como ela fica no outro
 - **Captura de texto** — cole um artigo e o vocabulário dele entra como conceito, já nos dois idiomas

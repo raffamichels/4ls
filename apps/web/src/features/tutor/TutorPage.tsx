@@ -20,7 +20,7 @@ interface CorrectionResult {
 }
 
 export function TutorPage() {
-  const [languageCode, setLanguageCode] = useState('de');
+  const [languageCode, setLanguageCode] = useState('es');
   const [conversationId, setConversationId] = useState<string | undefined>();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');

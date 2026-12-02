@@ -20,7 +20,7 @@ import { TopicSummary } from './types';
  */
 const LANGUAGES = [
   { code: 'en', label: 'Inglês', short: 'EN' },
-  { code: 'de', label: 'Alemão', short: 'DE' },
+  { code: 'es', label: 'Espanhol', short: 'ES' },
 ];
 
 /**

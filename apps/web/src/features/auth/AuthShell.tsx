@@ -2,21 +2,21 @@ import { InputHTMLAttributes, ReactNode, useState } from 'react';
 
 /*
  * As frases que correm no fundo. Nao sao enfeite generico: e o que o app
- * ensina -- o mesmo pedido em ingles e em alemao, palavra com o seu par. Ingles
- * em caramelo cheio, alemao em contorno, e as duas faixas correm em sentidos
+ * ensina -- o mesmo pedido em ingles e em espanhol, palavra com o seu par. Ingles
+ * em caramelo cheio, espanhol em contorno, e as duas faixas correm em sentidos
  * opostos.
  */
 const EN_BAND = ['Could you help me?', 'the', 'Thank you', 'I would like…', 'th'];
-const DE_BAND = ['Könnten Sie mir helfen?', 'der · die · das', 'Danke', 'Straße'];
+const ES_BAND = ['¿Me puede ayudar?', 'el · la · los · las', 'Gracias', 'Mañana'];
 const PAIR_BAND = [
   'Hello',
-  'Hallo',
+  'Hola',
   'suitcase',
-  'der Koffer',
+  'la maleta',
   'Good evening',
-  'Guten Abend',
+  'Buenas noches',
   'Excuse me',
-  'Entschuldigung',
+  'Disculpe',
 ];
 
 /**
@@ -59,18 +59,18 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
       <div className="relative h-[22.5rem] shrink-0 overflow-hidden bg-espresso" aria-hidden>
         <div className="absolute -left-32 top-32 flex w-[180%] -rotate-[9deg] flex-col gap-3.5 font-display sm:-rotate-[4deg]">
           <Band items={EN_BAND} className="animate-marquee-l text-[22px] font-semibold text-bee opacity-50" />
-          <Band items={DE_BAND} className="text-outline animate-marquee-r text-4xl font-bold opacity-70" />
+          <Band items={ES_BAND} className="text-outline animate-marquee-r text-4xl font-bold opacity-70" />
           <Band items={PAIR_BAND} className="animate-marquee-l-fast text-lg text-honey opacity-35" />
         </div>
 
         <span className="text-outline absolute right-5 top-10 animate-float font-display text-[120px] font-bold leading-none opacity-55">
-          ß
+          ñ
         </span>
         <span className="text-outline absolute left-8 top-60 animate-float-slow font-display text-6xl font-bold leading-none opacity-40">
           W
         </span>
         <span className="text-outline absolute right-32 top-56 animate-float font-display text-5xl font-bold leading-none opacity-35">
-          ü
+          ¿
         </span>
 
         <div className="absolute -bottom-8 -left-[10%] h-[170px] w-[120%] -rotate-[9deg] sm:-rotate-[3deg]">
@@ -95,7 +95,7 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
         {/* Por cima das faixas, alinhado com a coluna do formulario. */}
         <div className="absolute inset-x-0 top-[calc(env(safe-area-inset-top)+3.5rem)] mx-auto max-w-sm px-6">
           <p className="font-display text-[28px] font-bold tracking-tight text-white">4L</p>
-          <p className="mt-1.5 text-sm text-latte">Inglês e alemão, uma frase de cada vez.</p>
+          <p className="mt-1.5 text-sm text-latte">Inglês e espanhol, uma frase de cada vez.</p>
         </div>
       </div>
 

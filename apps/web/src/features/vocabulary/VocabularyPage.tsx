@@ -41,7 +41,7 @@ const STATUS: Record<VocabStatus, { label: string; chip: string; bar: string }> 
 const LANGUAGE_FILTERS = [
   { value: '', label: 'Todos' },
   { value: 'en', label: 'Inglês' },
-  { value: 'de', label: 'Alemão' },
+  { value: 'es', label: 'Espanhol' },
 ];
 
 const STATUS_FILTERS = [

@@ -6,9 +6,9 @@ import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { LoginDto, RegisterDto } from './auth.dto';
 
 /**
- * Estado inicial dos idiomas, conforme o perfil do produto: ingles e alemao.
+ * Estado inicial dos idiomas, conforme o perfil do produto: ingles e espanhol.
  *
- * Espanhol e russo ja fizeram parte desta lista. Sairam do estudo, mas o
+ * Alemao e russo ja fizeram parte desta lista. Sairam do estudo, mas o
  * conteudo deles continua nos catalogos e o historico de quem os estudou
  * continua no banco (ver prisma/retire-languages.ts).
  *
@@ -24,7 +24,7 @@ export const DEFAULT_LANGUAGE_SETUP: Array<{
   priority: number;
 }> = [
   { code: 'en', currentLevel: CefrLevel.B2, targetLevel: CefrLevel.C1, priority: 1 },
-  { code: 'de', currentLevel: CefrLevel.A1, targetLevel: CefrLevel.B1, priority: 2 },
+  { code: 'es', currentLevel: CefrLevel.A2, targetLevel: CefrLevel.B2, priority: 2 },
 ];
 
 /**

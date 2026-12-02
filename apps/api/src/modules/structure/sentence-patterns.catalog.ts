@@ -45,7 +45,7 @@ export const SENTENCE_PATTERNS: SentencePattern[] = [
     behavior:
       'O ingles marca a funcao pela POSICAO, nao pela forma da palavra: sujeito, verbo, objeto, nessa ordem, sempre. O sujeito e obrigatorio mesmo quando nao existe ninguem agindo ("it is raining"). O adverbio de tempo vai para o inicio ou para o fim da frase, nunca entre o verbo e o objeto.',
     contrast:
-      'O portugues move elementos por enfase e ainda pode omitir o sujeito, porque a terminacao do verbo diz quem fala. O alemao fixa o verbo na 2a posicao e deixa o resto se mover, porque marca a funcao das palavras com casos. O ingles perdeu os casos -- e por isso so a ORDEM diz quem faz o que.',
+      'Portugues e espanhol movem elementos por enfase e ainda podem omitir o sujeito, porque a terminacao do verbo diz quem fala ("llego tarde ayer Juan" ainda se entende). O ingles quase nao conjuga o verbo -- e por isso so a ORDEM diz quem faz o que.',
     level: 'A1',
   },
   {
@@ -56,7 +56,7 @@ export const SENTENCE_PATTERNS: SentencePattern[] = [
     behavior:
       'A pergunta em ingles se constroi com auxiliar + sujeito + verbo principal no infinitivo sem "to": "Do you work here?". O auxiliar (do/does/did) carrega o tempo e a pessoa, entao o verbo principal fica na forma nua. Com "be" e com modais nao ha auxiliar extra: o proprio verbo pula na frente do sujeito.',
     contrast:
-      'O portugues pergunta so pela entonacao ("Voce trabalha aqui?"). O alemao inverte sujeito e verbo, sem auxiliar ("Arbeitest du hier?"). O ingles esta sozinho neste ponto: ele precisa de um auxiliar (do, does, did) que nao existe nos outros dois.',
+      'Portugues e espanhol perguntam so pela entonacao ("Voce trabalha aqui?", "Trabajas aqui?"), no maximo invertendo o sujeito ("Trabaja usted aqui?"). O ingles esta sozinho neste ponto: ele precisa de um auxiliar (do, does, did) que nao existe nos outros dois.',
     level: 'A1',
   },
   {
@@ -67,7 +67,7 @@ export const SENTENCE_PATTERNS: SentencePattern[] = [
     behavior:
       'O adjetivo vem sempre ANTES do substantivo, e quando ha varios a ordem e fixa: opiniao, tamanho, idade, forma, cor, origem, material. "a nice big old round red Italian wooden table". Nao ha virgula entre adjetivos de categorias diferentes.',
     contrast:
-      'O portugues poe o adjetivo depois ("mesa vermelha") e a ordem entre varios e bem mais livre. O alemao tambem poe antes, como o ingles, mas ainda declina cada adjetivo por genero, numero e caso -- o ingles nao muda a forma nunca.',
+      'Portugues e espanhol poem o adjetivo depois ("mesa vermelha", "mesa roja") e a ordem entre varios e bem mais livre. Os dois ainda concordam o adjetivo em genero e numero; o ingles nao muda a forma nunca.',
     level: 'A2',
   },
   {
@@ -78,7 +78,7 @@ export const SENTENCE_PATTERNS: SentencePattern[] = [
     behavior:
       'A ordem padrao dos adjuntos em ingles e MODO, LUGAR, TEMPO -- nessa sequencia, depois do objeto: "She spoke quietly in the office yesterday." O adjunto de tempo tambem pode abrir a frase, para dar enfase. O que nao se faz e separar o verbo do objeto direto com um adjunto.',
     contrast:
-      'O alemao usa a ordem oposta na parte central da frase -- tempo, causa, modo, lugar (TeKaMoLo) --, e e daqui que vem metade dos erros de quem estuda os dois. O portugues e flexivel e nao cobra ordem nenhuma.',
+      'Portugues e espanhol sao flexiveis e aceitam o adjunto entre o verbo e o objeto ("leio todo dia o jornal", "leo cada dia el periodico"). E daqui que vem o erro classico do brasileiro em ingles: "I read every day the newspaper".',
     level: 'B1',
   },
 
@@ -91,7 +91,7 @@ export const SENTENCE_PATTERNS: SentencePattern[] = [
     behavior:
       'A terminacao do verbo ja diz quem fala, entao o pronome sujeito so aparece para dar enfase ou desfazer ambiguidade: "hablo espanol" e a forma normal, "yo hablo espanol" contrasta com outra pessoa. A ordem e sujeito-verbo-objeto, mas move-se com facilidade por enfase.',
     contrast:
-      'E igual ao portugues -- este e o seu maior atalho no espanhol. Ja ingles e alemao exigem o sujeito sempre, mesmo quando nao ha ninguem agindo. O russo tambem conjuga o verbo por pessoa, mas na pratica mantem o pronome com muito mais frequencia que o espanhol.',
+      'E igual ao portugues -- este e o seu maior atalho no espanhol, e o espanhol ate omite mais que o portugues falado do Brasil. Ja o ingles exige o sujeito sempre, mesmo quando nao ha ninguem agindo ("it is raining"): o "yo" que sobra no espanhol costuma ser o ingles vazando.',
     level: 'A1',
   },
   {
@@ -102,7 +102,7 @@ export const SENTENCE_PATTERNS: SentencePattern[] = [
     behavior:
       'Verbos como gustar, encantar, interesar, doler invertem os papeis: quem sente vira objeto indireto (me, te, le, nos, os, les) e o que se gosta vira SUJEITO -- e e ele que manda no verbo. Por isso "me gustan los libros" leva o verbo no plural.',
     contrast:
-      'O portugues resolve com o sujeito normal ("eu gosto de cafe"), e e essa semelhanca enganosa que produz o erro. O alemao tem a mesma inversao em "mir gefaellt" e "mir tut weh". O russo faz igual em "мне нравится" -- quem gosta vai para o dativo. Contra a sua intuicao portuguesa, tres dos quatro idiomas invertem.',
+      'O portugues resolve com o sujeito normal ("eu gosto de cafe"), e o ingles tambem ("I like coffee") -- as duas linguas que voce ja tem empurram para "yo gusto". A pista esta no proprio portugues antigo e formal: "isso me agrada" tem exatamente a ordem do espanhol, com a coisa como sujeito e voce como objeto.',
     level: 'A2',
   },
   {
@@ -113,7 +113,7 @@ export const SENTENCE_PATTERNS: SentencePattern[] = [
     behavior:
       'O pronome atono vem ANTES do verbo conjugado ("lo veo") e DEPOIS, colado, no infinitivo, no gerundio e no imperativo afirmativo ("verlo", "viendolo", "hazlo"). Com perifrase (verbo + infinitivo) as duas posicoes valem: "lo quiero hacer" ou "quiero hacerlo". No imperativo negativo volta para antes: "no lo hagas".',
     contrast:
-      'O portugues brasileiro poe quase tudo antes e evita a enclise, entao a forma "hazlo" soa estranha. O ingles nunca move o pronome objeto: ele fica onde o objeto ficaria. O alemao move o pronome para bem perto do verbo conjugado. O russo tambem mantem o pronome na posicao do objeto, mas no caso certo.',
+      'O portugues brasileiro poe quase tudo antes e evita a enclise, entao a forma "hazlo" soa estranha. O ingles nunca move o pronome objeto: ele fica depois do verbo, onde o objeto ficaria ("I see it", "do it").',
     level: 'A2',
   },
   {
@@ -124,7 +124,7 @@ export const SENTENCE_PATTERNS: SentencePattern[] = [
     behavior:
       'Verbos de desejo, duvida, emocao, ordem e negacao pedem subjuntivo na oracao introduzida por "que": "quiero que vengas", "no creo que sea verdad". Constatacao de fato mantem o indicativo: "creo que es verdad". O gatilho esta na oracao PRINCIPAL, nao na subordinada.',
     contrast:
-      'O portugues faz quase igual, forma por forma -- e o seu maior atalho aqui. Ingles e alemao praticamente perderam o subjuntivo e resolvem com infinitivo ou modal ("I want you to come", "ich will, dass du kommst"). O russo usa a particula "бы" com o passado para o mesmo efeito.',
+      'O portugues faz quase igual, forma por forma -- e o seu maior atalho aqui. O ingles praticamente perdeu o subjuntivo e resolve com infinitivo ou modal ("I want you to come", "I hope he comes").',
     level: 'B1',
   },
 

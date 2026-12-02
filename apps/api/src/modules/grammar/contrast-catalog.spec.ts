@@ -65,22 +65,42 @@ describe('supportFor', () => {
 
   it('cai no portugues quando nenhum idioma ativo confirma a intuicao', () => {
     // Artigos: portugues, espanhol e alemao usam artigo; o ingles nao. O
-    // espanhol saiu do estudo, entao o portugues vem antes dele: so idioma
+    // alemao saiu do estudo, entao o portugues vem antes dele: idioma
     // aposentado nao e aliado enquanto a lingua materna servir.
     const topic = CONTRAST_TOPICS.find((t) => t.id === 'articles-usage')!;
-    expect(supportFor(topic, 'de').ally).toBe('pt');
-    expect(supportFor(topic, 'de').contrast).toBe('en');
+    expect(supportFor(topic, 'es').ally).toBe('pt');
+    expect(supportFor(topic, 'es').contrast).toBe('en');
   });
 
-  it('nunca usa espanhol ou russo como apoio de um idioma ativo', () => {
-    // Os dois sairam do estudo. Antes eles voltavam como contraste quando nenhum
-    // idioma ativo servia, e o aluno lia "o russo faz diferente" estudando so
-    // ingles e alemao.
+  it('nunca usa alemao ou russo como apoio de um idioma ativo', () => {
+    // Os dois estao fora do estudo. Antes um idioma aposentado voltava como
+    // contraste quando nenhum ativo servia, e o aluno lia "o russo faz
+    // diferente" sem estudar russo.
     for (const topic of CONTRAST_TOPICS) {
       for (const target of topic.targets.filter((t) => ACTIVE_LANGUAGES.includes(t))) {
         const { ally, contrast } = supportFor(topic, target);
-        expect([null, 'en', 'de', 'pt'], `${topic.id}/${target} aliado`).toContain(ally);
-        expect([null, 'en', 'de', 'pt'], `${topic.id}/${target} contraste`).toContain(contrast);
+        expect([null, 'en', 'es', 'pt'], `${topic.id}/${target} aliado`).toContain(ally);
+        expect([null, 'en', 'es', 'pt'], `${topic.id}/${target} contraste`).toContain(contrast);
+      }
+    }
+  });
+
+  it('o texto mostrado a quem estuda ingles ou espanhol nao fala de alemao nem de russo', () => {
+    // As notas, a ponte e a armadilha sao compartilhadas entre os alvos do
+    // topico. Se o topico serve ingles ou espanhol, nenhuma delas pode
+    // comparar com um idioma que o aluno nao estuda.
+    const foreign = /alem[aã]|russ[oa]|german/i;
+    for (const topic of CONTRAST_TOPICS) {
+      if (!topic.targets.some((t) => ACTIVE_LANGUAGES.includes(t))) continue;
+      const texts = [
+        topic.title,
+        topic.question,
+        topic.bridge ?? '',
+        topic.trap?.why ?? '',
+        ...topic.examples.map((e) => e.note ?? ''),
+      ];
+      for (const text of texts) {
+        expect(text, topic.id).not.toMatch(foreign);
       }
     }
   });

@@ -5,13 +5,13 @@ const prisma = new PrismaClient();
 
 const LANGUAGES = [
   { code: 'en', name: 'English', flag: 'GB' },
-  { code: 'de', name: 'Deutsch', flag: 'DE' },
+  { code: 'es', name: 'Espanol', flag: 'ES' },
 ];
 
 /**
  * Os idiomas em que TODO conceito precisa existir.
  *
- * Os conceitos abaixo ainda trazem `es` e `ru`: e conteudo de quando o produto
+ * Os conceitos abaixo ainda trazem `de` e `ru`: e conteudo de quando o produto
  * ensinava quatro idiomas. Fica escrito, mas so os idiomas ativos sao semeados.
  */
 const STUDY_CODES = LANGUAGES.map((l) => l.code);
@@ -62,7 +62,7 @@ const CONCEPTS: SeedConcept[] = [
     slug: 'trabalho',
     gloss: 'o trabalho',
     level: CefrLevel.A1,
-    note: 'Os quatro dizem "ir ao trabalho" com preposicao, mas alemao e russo ainda marcam o caso do substantivo depois dela.',
+    note: 'Em ingles "go to work" vai sem artigo, como uma rotina; em espanhol "al trabajo" leva o artigo, como em portugues.',
     entries: {
       en: { term: 'work', meaning: 'o trabalho', example: 'I go to work by bus.', translation: 'Vou para o trabalho de onibus.' },
       es: { term: 'el trabajo', meaning: 'o trabalho', example: 'Voy al trabajo en autobus.', translation: 'Vou para o trabalho de onibus.' },
@@ -74,7 +74,7 @@ const CONCEPTS: SeedConcept[] = [
     slug: 'casa',
     gloss: 'a casa, o lar',
     level: CefrLevel.A1,
-    note: 'Ingles, alemao e russo tem uma forma propria para "em casa" (at home / zu Hause / дома) que nao e o substantivo comum.',
+    note: 'O ingles tem uma forma propria para "em casa" (at home) e outra para "para casa" (go home, sem "to"). O espanhol diz "en casa" e "a casa", sem artigo, como o portugues.',
     entries: {
       en: { term: 'home', meaning: 'a casa, o lar', example: 'I am at home.', translation: 'Estou em casa.' },
       es: { term: 'la casa', meaning: 'a casa', example: 'Estoy en casa.', translation: 'Estou em casa.' },
@@ -108,7 +108,7 @@ const CONCEPTS: SeedConcept[] = [
     slug: 'precisar',
     gloss: 'precisar de',
     level: CefrLevel.A1,
-    note: 'Aqui o russo troca de estrutura: nao existe "eu preciso", e sim "a mim e necessario" -- quem precisa vai para o dativo.',
+    note: 'Ingles e espanhol dispensam o "de" do portugues: "I need time", "necesito tiempo" -- nunca "need of" nem "necesito de".',
     entries: {
       en: { term: 'to need', meaning: 'precisar de', example: 'I need more time.', translation: 'Preciso de mais tempo.' },
       es: { term: 'necesitar', meaning: 'precisar de', example: 'Necesito mas tiempo.', translation: 'Preciso de mais tempo.' },
@@ -153,7 +153,7 @@ const CONCEPTS: SeedConcept[] = [
     slug: 'ir',
     gloss: 'ir',
     level: CefrLevel.A1,
-    note: 'O russo separa ir a pe (идти) de ir em veiculo (ехать). O alemao faz algo parecido com gehen e fahren.',
+    note: 'Para o futuro proximo os tres usam "ir": vou fazer, voy a hacer, I am going to do. O espanhol exige o "a" no meio.',
     entries: {
       en: { term: 'to go', meaning: 'ir', example: 'We are going to the cinema.', translation: 'Nos vamos ao cinema.' },
       es: { term: 'ir', meaning: 'ir', example: 'Vamos al cine.', translation: 'Nos vamos ao cinema.' },
@@ -187,7 +187,7 @@ const CONCEPTS: SeedConcept[] = [
     slug: 'porque',
     gloss: 'porque (a causa)',
     level: CefrLevel.A2,
-    note: 'So o alemao muda a ordem da frase: "weil" manda o verbo para o fim. Ingles, espanhol e russo mantem a ordem normal.',
+    note: 'Na pergunta o espanhol separa e acentua: "por que" vira "por qué", e a resposta e "porque". O ingles troca de palavra: "why" pergunta, "because" responde.',
     entries: {
       en: { term: 'because', meaning: 'porque', example: 'I am staying home because I am sick.', translation: 'Fico em casa porque estou doente.' },
       es: { term: 'porque', meaning: 'porque', example: 'Me quedo en casa porque estoy enfermo.', translation: 'Fico em casa porque estou doente.' },
@@ -254,7 +254,7 @@ const CONCEPTS: SeedConcept[] = [
     slug: 'mesmo-assim',
     gloss: 'mesmo assim',
     level: CefrLevel.A2,
-    note: 'Em alemao "trotzdem" ocupa a primeira posicao e empurra o sujeito para depois do verbo -- os outros tres nao mexem na ordem.',
+    note: 'Nenhum dos tres mexe na ordem da frase depois de "mesmo assim". Cuidado no espanhol: "aun" sem acento e "mesmo/ate"; "aún" com acento e "ainda".',
     entries: {
       en: { term: 'even so', meaning: 'mesmo assim', example: 'It was hard, but even so I made it.', translation: 'Foi dificil, mesmo assim eu consegui.' },
       es: { term: 'aun asi', meaning: 'mesmo assim', example: 'Fue dificil, aun asi lo logre.', translation: 'Foi dificil, mesmo assim eu consegui.' },
@@ -266,7 +266,7 @@ const CONCEPTS: SeedConcept[] = [
     slug: 'sentir-falta',
     gloss: 'sentir falta de',
     level: CefrLevel.B1,
-    note: 'Ingles e alemao tratam como objeto direto; espanhol e russo pedem preposicao.',
+    note: 'O ingles trata como objeto direto (I miss you); o espanhol pede "a" antes de pessoa (echo de menos a mi familia).',
     entries: {
       en: { term: 'to miss', meaning: 'sentir falta de', example: 'I miss my family.', translation: 'Sinto falta da minha familia.' },
       es: { term: 'echar de menos', meaning: 'sentir falta de', example: 'Echo de menos a mi familia.', translation: 'Sinto falta da minha familia.' },

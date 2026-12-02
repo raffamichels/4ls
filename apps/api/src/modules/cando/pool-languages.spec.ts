@@ -6,7 +6,7 @@ import { CanDoSentence, lessonFitsLanguages } from './can-do.service';
  * Os pools de can-do e de leitura sao compartilhados por (conteudo, nivel), nao
  * por idioma. As aulas de quando o aluno estudava quatro idiomas continuam no
  * banco -- e estes filtros sao o que impede que elas voltem para a tela depois
- * da reducao para ingles e alemao.
+ * da reducao para dois idiomas.
  */
 
 const sentence = (...codes: string[]): CanDoSentence => ({
