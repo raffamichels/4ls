@@ -649,6 +649,12 @@ export class ConceptsService {
     // mostrar a resposta.
     if (!anchor || anchor.language.code === languageCode) return null;
 
+    // A ancora pode ser um idioma que ele ja largou (alemao, russo): o
+    // significado firmou la, mas mostrar a palavra num idioma fora do estudo
+    // so confunde. Sem ancora ativa, sem dica.
+    const codes = await this.studyCodes(userId);
+    if (!codes.includes(anchor.language.code)) return null;
+
     return {
       languageCode: anchor.language.code,
       languageName: anchor.language.name,

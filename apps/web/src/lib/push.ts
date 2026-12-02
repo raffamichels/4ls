@@ -42,14 +42,22 @@ export async function enablePush(): Promise<PushState> {
   if (!data.publicKey) throw new Error('As notificações ainda não foram configuradas na API.');
 
   const reg = await registration();
-  const sub =
-    (await reg.pushManager.getSubscription()) ??
-    (await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: base64UrlToBytes(data.publicKey),
-    }));
+  let sub: PushSubscription;
+  try {
+    sub =
+      (await reg.pushManager.getSubscription()) ??
+      (await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: base64UrlToBytes(data.publicKey),
+      }));
+  } catch (err) {
+    // Erro do proprio navegador (servico de push do Chrome), nao da API:
+    // vira mensagem legivel em vez de um "Error" sem pista.
+    throw new Error(`O navegador recusou a inscrição: ${(err as Error).message || (err as Error).name}`);
+  }
 
-  await api.post('/notifications/subscribe', sub.toJSON());
+  const json = sub.toJSON();
+  await api.post('/notifications/subscribe', { endpoint: json.endpoint, keys: json.keys });
   // A prova de que o caminho inteiro funciona e a notificacao chegar agora,
   // e nao as 18h de amanha.
   await api.post('/notifications/test');

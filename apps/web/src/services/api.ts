@@ -60,5 +60,6 @@ export function errorMessage(error: unknown): string {
     if (data?.message) return data.message;
     return error.message;
   }
+  if (error instanceof Error && error.message) return error.message;
   return 'Erro inesperado.';
 }

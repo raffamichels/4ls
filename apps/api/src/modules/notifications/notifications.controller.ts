@@ -22,9 +22,14 @@ class SubscriptionKeysDto {
   @IsString() @MaxLength(100) auth!: string;
 }
 
-class SubscribeDto {
+export class SubscribeDto {
   @IsUrl({ protocols: ['https'], require_tld: false }) @MaxLength(1000) endpoint!: string;
   @ValidateNested() @Type(() => SubscriptionKeysDto) keys!: SubscriptionKeysDto;
+  /**
+   * O `PushSubscription.toJSON()` do navegador manda este campo (quase sempre
+   * null). Sem declara-lo, o `forbidNonWhitelisted` recusava a inscricao.
+   */
+  @IsOptional() expirationTime?: number | null;
 }
 
 class UnsubscribeDto {
