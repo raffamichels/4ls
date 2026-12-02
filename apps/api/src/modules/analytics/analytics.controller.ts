@@ -27,4 +27,10 @@ export class AnalyticsController {
   weeklyReview(@CurrentUser('id') userId: string) {
     return this.service.weeklyReview(userId);
   }
+
+  /** O que ele ja consegue dizer e como a fala mudou mes a mes. */
+  @Get('evolution')
+  evolution(@CurrentUser('id') userId: string) {
+    return this.service.evolution(userId);
+  }
 }

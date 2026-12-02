@@ -5,7 +5,7 @@ import { AiRouterService } from '../../infrastructure/ai/ai-router.service';
 import { planPrompt } from '../../infrastructure/ai/prompts';
 import { ErrorsService } from '../errors/errors.service';
 import { GamificationService } from '../gamification/gamification.service';
-import { SESSION_COMPLETION_XP, xpForActivity } from '../gamification/xp.rules';
+import { SESSION_COMPLETION_XP, xpForEffort } from '../gamification/xp.rules';
 import { ReviewService } from '../review/review.service';
 import { AlphabetService } from '../alphabet/alphabet.service';
 import { AssessmentService } from '../assessment/assessment.service';
@@ -403,7 +403,25 @@ export class StudyService {
     };
   }
 
-  /** Marca uma atividade como concluida e credita o XP correspondente. */
+  /**
+   * Credita XP ganho fora dos blocos do dia (a conversa ao vivo) na sessao de
+   * hoje -- e la que o XP do dia, da semana e o nivel sao somados.
+   */
+  async creditXp(userId: string, xp: number) {
+    if (xp <= 0) return;
+    const today = await this.todaySession(userId);
+    await this.prisma.studySession.update({
+      where: { id: today.id },
+      data: { xpEarned: { increment: xp } },
+    });
+  }
+
+  /**
+   * Marca uma atividade como concluida e credita o XP pelo esforco.
+   *
+   * Sem nota significa bloco pulado: ele sai da fila, mas nao rende XP (ver
+   * `xpForEffort`).
+   */
   async completeActivity(
     userId: string,
     activityId: string,
@@ -415,7 +433,7 @@ export class StudyService {
     if (!activity) throw new NotFoundException('Atividade nao encontrada.');
     if (activity.completed) return activity;
 
-    const xpEarned = xpForActivity(activity.type);
+    const xpEarned = xpForEffort(activity.type, input.score);
 
     const [updated] = await this.prisma.$transaction([
       this.prisma.activity.update({
@@ -454,12 +472,16 @@ export class StudyService {
       return { session, newAchievements: [], streak: await this.gamification.getStreak(userId) };
     }
 
+    // O bonus do dia e por ter feito a sessao, nao por ter passado por ela:
+    // uma sessao inteira pulada fecha, mas sem bonus.
+    const didSomething = session.activities.some((a) => a.completed && a.score !== null);
+
     const updated = await this.prisma.studySession.update({
       where: { id: session.id },
       data: {
         completed: true,
         completedAt: new Date(),
-        xpEarned: { increment: SESSION_COMPLETION_XP },
+        xpEarned: { increment: didSomething ? SESSION_COMPLETION_XP : 0 },
       },
       include: { activities: { include: { language: true }, orderBy: { order: 'asc' } } },
     });

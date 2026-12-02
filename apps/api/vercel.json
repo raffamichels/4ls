@@ -14,5 +14,15 @@
       "source": "/(.*)",
       "destination": "/api"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/reminder?kind=daily",
+      "schedule": "0 21 * * *"
+    },
+    {
+      "path": "/api/cron/reminder?kind=rescue",
+      "schedule": "0 0 * * *"
+    }
   ]
 }

@@ -7,9 +7,17 @@ import { api } from '../../services/api';
 import { useAuthStore } from '../../stores/auth.store';
 import { DashboardData, DashboardLanguage, SessionActivity, XpSummary } from '../../types';
 import { BossCard } from './BossCard';
+import { GoalCard } from './GoalCard';
 import { PracticePicker } from './PracticePicker';
+import { ReminderRow } from './ReminderRow';
 
-/** XP de cada tipo de bloco -- a mesma tabela do backend (`xp.rules.ts`). */
+/**
+ * Peso de cada tipo de bloco -- a mesma tabela do backend (`xp.rules.ts`).
+ *
+ * O XP de verdade e o peso x desempenho (0,5x a 1,5x) e zero se o bloco for
+ * pulado. Por isso a tela mostra o TETO ("ate +30"): o XP agora e algo a
+ * conquistar, nao a receber.
+ */
 const XP_BY_TYPE: Record<string, number> = {
   review: 10,
   listening: 10,
@@ -31,6 +39,11 @@ const XP_BY_TYPE: Record<string, number> = {
   tutor: 50,
   promotion: 60,
 };
+
+/** O maximo que um bloco rende: nota 100 vale 1,5x o peso (ver `xpForEffort`). */
+function maxXp(type: string): number {
+  return Math.round((XP_BY_TYPE[type] ?? 10) * 1.5);
+}
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -61,11 +74,11 @@ export function DashboardPage() {
   const nextIndex = session.activities.findIndex((a) => !a.completed);
   const allDone = total > 0 && done === total;
 
-  // O XP que ainda esta em jogo hoje: e o que transforma a lista de blocos numa
-  // recompensa pendente em vez de uma lista de tarefas.
+  // O XP que ainda esta em jogo hoje -- o teto, porque o valor real depende de
+  // quanto ele acerta: e o que transforma a lista numa recompensa a conquistar.
   const xpLeft = session.activities
     .filter((a) => !a.completed)
-    .reduce((sum, a) => sum + (XP_BY_TYPE[a.type] ?? 10), 0);
+    .reduce((sum, a) => sum + maxXp(a.type), 0);
 
   const languageNames = [...new Set(session.activities.map((a) => a.languageName))];
 
@@ -117,6 +130,14 @@ export function DashboardPage() {
           </ol>
         </section>
       )}
+
+      <ReminderRow />
+
+      {/*
+        A meta vem junto do chefe: os dois falam de subir de nivel. A meta e o
+        destino que o aluno escolheu; o chefe, o degrau que esta perto.
+      */}
+      <GoalCard languages={languages} />
 
       {/*
         O chefe vem DEPOIS da missao do dia e ANTES da pratica livre: e a
@@ -255,7 +276,7 @@ function MissionCard({
   const details = [
     new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(languages),
     minutes ? `cerca de ${minutes} min` : null,
-    xpLeft > 0 ? `+${xpLeft} XP` : null,
+    xpLeft > 0 ? `até +${xpLeft} XP` : null,
   ].filter(Boolean);
 
   return (
@@ -300,7 +321,9 @@ function MissionRow({
   onStart: () => void;
 }) {
   const theme = activityTheme(activity.type);
-  const xpValue = XP_BY_TYPE[activity.type] ?? 10;
+  const xpValue = maxXp(activity.type);
+  // Feito: o que ele de fato ganhou. Sem nota e pulado -- e pulado nao rende.
+  const skipped = activity.completed && activity.score === null;
   const done = activity.completed;
 
   return (
@@ -366,7 +389,9 @@ function MissionRow({
             <path d="M9 5l7 7-7 7" />
           </svg>
         ) : (
-          !done && <span className="shrink-0 text-xs font-medium text-hare">+{xpValue}</span>
+          <span className="shrink-0 text-xs font-medium text-hare">
+            {!done ? `até +${xpValue}` : skipped ? 'pulado' : `+${activity.xpEarned}`}
+          </span>
         )}
       </button>
     </li>

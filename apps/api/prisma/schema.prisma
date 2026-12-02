@@ -27,17 +27,19 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  userLanguages    UserLanguage[]
-  userVocabulary   UserVocabulary[]
-  studySessions    StudySession[]
-  errors           ErrorRecord[]
-  assessments      Assessment[]
-  conversations    Conversation[]
-  userAchievements UserAchievement[]
-  grammarProgress  GrammarProgress[]
-  conceptProgress  ConceptProgress[]
-  streak           Streak?
-  aiCalls          AiCallLog[]
+  userLanguages     UserLanguage[]
+  userVocabulary    UserVocabulary[]
+  studySessions     StudySession[]
+  errors            ErrorRecord[]
+  assessments       Assessment[]
+  conversations     Conversation[]
+  userAchievements  UserAchievement[]
+  grammarProgress   GrammarProgress[]
+  conceptProgress   ConceptProgress[]
+  streak            Streak?
+  pushSubscriptions PushSubscription[]
+  goals             Goal[]
+  aiCalls           AiCallLog[]
 
   @@map("users")
 }
@@ -377,12 +379,18 @@ model Assessment {
 // =========================== Tutor ===========================
 
 model Conversation {
-  id         String    @id @default(uuid())
-  userId     String
-  languageId String
-  title      String    @default("Nova conversa")
-  startedAt  DateTime  @default(now())
-  endedAt    DateTime?
+  id              String    @id @default(uuid())
+  userId          String
+  languageId      String
+  title           String    @default("Nova conversa")
+  startedAt       DateTime  @default(now())
+  endedAt         DateTime?
+  /// "chat" (tutor por texto) ou "live" (conversa ao vivo por voz).
+  kind            String    @default("chat")
+  /// So na conversa ao vivo: o que a comparacao mes a mes mede.
+  durationSeconds Int?
+  userWords       Int?
+  score           Float?
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   language Language  @relation(fields: [languageId], references: [id], onDelete: Cascade)
@@ -635,15 +643,12 @@ model SentencePattern {
 
 /**
  * O paradigma de UMA palavra: ela escrita em todos os casos do idioma.
- *
  * O bloco de estrutura ensina a ordem das pecas e o de vocabulario ensina o
  * significado; nenhum dos dois ensina que a palavra MUDA DE FORMA conforme a
  * funcao -- e em alemao e russo ela muda em toda frase.
- *
  * A palavra vem do vocabulario do proprio aluno, e nao de uma lista de exemplo:
  * declinar "стол" para quem nunca viu "стол" ensina duas coisas ao mesmo tempo,
  * e a terminacao e a que se perde.
- *
  * Os exemplos guardados junto sao o que torna o exercicio corrigivel sem IA: a
  * frase tem a palavra num caso, e os distratores sao as OUTRAS formas da mesma
  * tabela -- os concorrentes certos, de graca.
@@ -695,17 +700,14 @@ model MorphologyParadigm {
 
 /**
  * A MESMA historia, escrita nos quatro idiomas e alinhada frase a frase.
- *
  * Nao e uma tabela por idioma, pela mesma razao da `CanDoLesson`: o texto nao
  * pertence a idioma nenhum -- ele existe no espaco entre os quatro. Quebra-lo
  * em quatro linhas perderia o unico dado que importa, que e o de as quatro
  * versoes serem a mesma historia, com a frase N dizendo a mesma coisa em todas.
- *
  * O aluno le primeiro no idioma mais forte. Quando o texto voltar em russo, ele
  * ja sabe o que esta escrito ali, e e isso que o deixa ler acima do proprio
  * nivel sem travar na terceira linha -- o mesmo andaime da revisao, aplicado a
  * texto.
- *
  * Gerada fora do horario de estudo, como todo pool: sao quatro versoes numa
  * resposta so, com cirilico dentro, e a funcao da Vercel morre aos 60s.
  */
@@ -790,4 +792,41 @@ model CanDoLesson {
 
   @@index([canDoId, level])
   @@map("can_do_lessons")
+}
+
+// =========================== Engajamento ===========================
+
+/// Uma inscricao de notificacao push (um navegador/aparelho).
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String
+  /// URL do servico de push do navegador. Unica: o mesmo aparelho reinscrito atualiza a linha.
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+/// Meta pessoal do aluno: chegar a um nivel num idioma ate uma data.
+model Goal {
+  id           String    @id @default(uuid())
+  userId       String
+  languageCode String
+  targetLevel  CefrLevel
+  deadline     DateTime
+  createdAt    DateTime  @default(now())
+  /// Preenchido quando o nivel atual alcanca o alvo.
+  achievedAt   DateTime?
+  /// Meta substituida por outra antes de terminar.
+  archivedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("goals")
 }

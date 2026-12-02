@@ -8,6 +8,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { livePrompt, LIVE_PERSONAS } from '../../infrastructure/ai/prompts/live';
+import { xpForLiveConversation } from '../gamification/xp.rules';
+import { StudyService } from '../study/study.service';
 import { TutorService } from './tutor.service';
 
 /**
@@ -61,6 +63,7 @@ export class LiveService {
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
     private readonly tutor: TutorService,
+    private readonly study: StudyService,
   ) {}
 
   status() {
@@ -123,6 +126,7 @@ export class LiveService {
         userId,
         languageId: await this.languageId(languageCode),
         title: `Ao vivo com ${persona.name}`,
+        kind: 'live',
       },
     });
 
@@ -140,6 +144,11 @@ export class LiveService {
       include: { language: true },
     });
     if (!conversation) throw new NotFoundException('Conversa nao encontrada.');
+    // Encerrar duas vezes (toque duplo, nova tentativa apos erro de rede) nao
+    // pode gravar a transcricao em dobro nem pagar o XP de novo.
+    if (conversation.endedAt) {
+      return { evaluated: conversation.score !== null, words: conversation.userWords ?? 0, seconds, xp: 0, evaluation: null };
+    }
 
     const clean = turns
       .map((t) => ({ role: t.role, content: t.content.trim() }))
@@ -154,9 +163,16 @@ export class LiveService {
 
     const spoken = clean.filter((t) => t.role === 'user').map((t) => t.content);
     const words = spoken.join(' ').split(/\s+/).filter(Boolean).length;
+    const xp = xpForLiveConversation(words);
+
+    await this.prisma.conversation.update({
+      where: { id: conversationId },
+      data: { durationSeconds: seconds, userWords: words },
+    });
+    await this.study.creditXp(userId, xp);
 
     if (words < MIN_WORDS_TO_EVALUATE) {
-      return { evaluated: false, words, seconds, evaluation: null };
+      return { evaluated: false, words, seconds, xp, evaluation: null };
     }
 
     /*
@@ -171,11 +187,15 @@ export class LiveService {
         mission,
         transcript: spoken.join(' / '),
       });
-      return { evaluated: true, words, seconds, evaluation };
+      await this.prisma.conversation.update({
+        where: { id: conversationId },
+        data: { score: evaluation.average },
+      });
+      return { evaluated: true, words, seconds, xp, evaluation };
     } catch (err) {
       // A conversa ja esta salva; perder a avaliacao nao pode perder a conversa.
       this.logger.warn(`Avaliacao da conversa ao vivo falhou: ${(err as Error).message}`);
-      return { evaluated: false, words, seconds, evaluation: null };
+      return { evaluated: false, words, seconds, xp, evaluation: null };
     }
   }
 

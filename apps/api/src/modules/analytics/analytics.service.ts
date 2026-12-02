@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { appDayKey } from '../../common/timezone';
+import { CAN_DOS, canDoTopicId } from '../cando/can-do.catalog';
+import { liveByMonth, MASTERED } from './evolution';
 
 @Injectable()
 export class AnalyticsService {
@@ -166,6 +168,67 @@ export class AnalyticsService {
       recommendation: worst
         ? `Priorize ${worst.weakestSkill} em ${worst.name} na proxima semana (nota atual: ${worst.weakestScore}%).`
         : 'Continue com a distribuicao atual.',
+    };
+  }
+
+  /**
+   * O que o aluno ja consegue fazer em cada idioma, e como a fala dele mudou.
+   * Ver `evolution.ts` para o porque de cada medida.
+   */
+  async evolution(userId: string) {
+    const [enrolled, progress, live] = await Promise.all([
+      this.prisma.userLanguage.findMany({
+        where: { userId },
+        include: { language: true },
+        orderBy: { priority: 'asc' },
+      }),
+      this.prisma.grammarProgress.findMany({
+        where: { userId, topicId: { startsWith: 'cando:' } },
+        select: { topicId: true, languageCode: true, mastery: true },
+      }),
+      this.prisma.conversation.findMany({
+        where: { userId, kind: 'live', endedAt: { not: null } },
+        select: {
+          startedAt: true,
+          durationSeconds: true,
+          userWords: true,
+          score: true,
+          language: { select: { code: true } },
+        },
+        orderBy: { startedAt: 'asc' },
+      }),
+    ]);
+
+    const mastery = new Map(progress.map((p) => [`${p.topicId}|${p.languageCode}`, p.mastery]));
+    const languages = enrolled.map((ul) => ({ code: ul.language.code, name: ul.language.name }));
+
+    const canDos = CAN_DOS.map((c) => ({
+      id: c.id,
+      question: c.question,
+      goal: c.goal,
+      level: c.level,
+      languages: languages.map((l) => {
+        const value = mastery.get(`${canDoTopicId(c.id)}|${l.code}`);
+        return { code: l.code, mastery: value === undefined ? null : Math.round(value) };
+      }),
+    }));
+
+    return {
+      masteredAt: MASTERED,
+      languages: languages.map((l) => {
+        const scores = canDos.map((c) => c.languages.find((x) => x.code === l.code)?.mastery ?? null);
+        const rows = live
+          .filter((r) => r.language.code === l.code)
+          .map((r) => ({ ...r, languageCode: l.code }));
+        return {
+          ...l,
+          canDosTotal: canDos.length,
+          canDosMastered: scores.filter((s) => s !== null && s >= MASTERED).length,
+          canDosLearning: scores.filter((s) => s !== null && s < MASTERED).length,
+          live: liveByMonth(rows),
+        };
+      }),
+      canDos,
     };
   }
 }

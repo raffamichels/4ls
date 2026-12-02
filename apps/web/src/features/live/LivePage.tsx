@@ -23,6 +23,7 @@ interface FinishResponse {
   evaluated: boolean;
   words: number;
   seconds: number;
+  xp: number;
   evaluation: {
     average: number;
     corrected: string;
@@ -295,6 +296,7 @@ function Debrief({
         {result && (
           <p className="text-sm text-wolf">
             {formatTime(result.seconds)} · {result.words} palavras suas
+            {result.xp > 0 && <span className="font-mono text-eel"> · +{result.xp} XP</span>}
           </p>
         )}
       </header>

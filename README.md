@@ -157,6 +157,13 @@ Em **Base → Tutor → Conversa ao vivo** (`/conversa`) você conversa por voz,
 - **Correções:** ninguém corrige durante a conversa. A persona só repete a forma certa de passagem. No fim, as suas falas passam pela mesma avaliação do Speaking Lab. Os erros entram no Error Intelligence e passam a puxar o foco das lições seguintes. A conversa fica salva no histórico do tutor.
 - **Configuração:** `OPENAI_REALTIME_API_KEY` com uma chave **direta** da OpenAI, porque o OpenRouter não oferece esse modo. O modelo padrão é o `gpt-realtime-2.1-mini`, trocável por `OPENAI_REALTIME_MODEL`. Cada conversa tem teto de 30 min.
 
+## Motivação: lembrete, meta e evolução
+
+- **Lembrete diário (Web Push):** às 18h (BRT) chega uma notificação com o que tem na sessão do dia; às 21h, um segundo aviso só se ainda não tiver estudado. Quem dispara é o Vercel Cron (`apps/api/vercel.json`, horários em UTC) chamando `GET /api/cron/reminder?kind=daily|rescue` com `Authorization: Bearer $CRON_SECRET`. A inscrição é por aparelho: ligue no painel (convite "Lembrete às 18h") e desligue/teste em Progresso. Precisa de `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (gere com `npx web-push generate-vapid-keys`; trocar invalida as inscrições) e `CRON_SECRET`. No Plano Hobby o cron roda dentro da hora marcada, não no minuto.
+- **XP por esforço:** o XP de um bloco vai de 50% a 150% da base conforme a nota; bloco pulado (sem nota) vale 0, e o bônus de sessão só vem se algo foi feito de verdade. Conversa ao vivo vale 1 XP a cada 4 palavras suas, até 120.
+- **Meta:** "chegar ao B1 em espanhol até junho" (`GET /goals/current`, `PUT /goals`). O cartão no painel mostra o destino e o passo de agora — quantos pontos faltam para abrir o próximo exame de promoção.
+- **Evolução real** (`GET /analytics/evolution`): em Progresso, as situações (can-dos) que você já monta sozinho por idioma (domínio ≥ 70), e a conversa ao vivo mês a mês — palavras por minuto, nota e minutos, primeiro mês contra o atual.
+
 ## Deploy na Vercel
 
 São **dois projetos**, apontando para o mesmo repositório, cada um com sua *Root Directory*:
@@ -178,6 +185,9 @@ Settings → Environment Variables. O `.env` é local e está fora do git:
 DATABASE_URL           a URL com -pooler do Neon (com pgbouncer=true)
 DIRECT_DATABASE_URL    a mesma, sem o -pooler
 JWT_SECRET             um segredo longo e aleatório
+VAPID_PUBLIC_KEY       lembrete diário (Web Push)
+VAPID_PRIVATE_KEY      idem
+CRON_SECRET            o Vercel Cron manda no Authorization
 ```
 
 **`CORS_ORIGINS` pode ficar em branco.** Vazia, a API libera `localhost` e qualquer `*.vercel.app` — o que já cobre o site. Definindo, ela passa a valer *exatamente*, e é o que você deve fazer quando o site tiver domínio próprio.
@@ -417,7 +427,8 @@ Nenhum módulo fala com MiMo ou OpenRouter diretamente. Tarefas complexas (avali
 - **Speaking Lab** — grava, transcreve, avalia gramática/vocabulário/fluência e joga os erros no Error Intelligence
 - AI Tutor por idioma, que corrige e alimenta o Error Intelligence automaticamente
 - Writing Lab (`POST /tutor/writing`) com notas por dimensão e extração de erros
-- Gamificação: XP por tipo de atividade, streak com virada de dia correta, 7 conquistas
+- **Lembrete diário, meta de nível e evolução real** (ver "Motivação" acima)
+- Gamificação: XP por esforço (nota do bloco), streak com virada de dia correta, 7 conquistas
 - Analytics: tempo por idioma, consistência, Weekly Review com recomendação, custo de IA por modelo
 - **Prática livre** — o planejador continua mandando no que você *deveria* fazer, mas você pode pedir um bloco específico e ele entra na sessão de hoje valendo XP igual
 - **Instalável como app** (PWA) — manifest, service worker e um guia de instalação por plataforma, alcançável a qualquer momento pelo botão 📲 no cabeçalho
@@ -428,7 +439,7 @@ Nenhum módulo fala com MiMo ou OpenRouter diretamente. Tarefas complexas (avali
 Estes itens da especificação ficaram fora desta entrega:
 
 - **Avaliação de pronúncia** — o Speaking Lab avalia o que a transcrição revela (gramática, vocabulário, fluência, cumprimento da missão). Pronúncia em si exige análise do áudio, não do texto, e não está feita — o prompt é explícito em tratar qualquer suspeita de pronúncia como hipótese.
-- Notificações, A/B testing, biblioteca de conteúdo (MVP 5).
+- A/B testing, biblioteca de conteúdo (MVP 5).
 
 ## Instalar no celular
 

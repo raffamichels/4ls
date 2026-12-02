@@ -1,3 +1,5 @@
+import { EvolutionSection } from './EvolutionSection';
+import { ReminderSettings } from './ReminderSettings';
 import { useQuery } from '@tanstack/react-query';
 import { ProgressBar } from '../../components/ProgressBar';
 import { languageTheme, scoreTone, SKILL_LABEL } from '../../lib/ui';
@@ -78,7 +80,7 @@ export function AnalyticsPage() {
     <div className="space-y-6">
       <header>
         <h1 className="section-title">Progresso</h1>
-        <p className="text-sm text-wolf">XP mede consistência. CEFR mede competência.</p>
+        <p className="text-sm text-wolf">XP mede esforço. O que você consegue dizer mede o progresso.</p>
       </header>
 
       {weekly.data && (
@@ -88,6 +90,10 @@ export function AnalyticsPage() {
           <Stat value={`${weekly.data.xpEarned}`} label="xp" />
         </div>
       )}
+
+      <EvolutionSection />
+
+      <ReminderSettings />
 
       <section className="card space-y-3">
         <h2 className="section-title">Tempo por idioma</h2>

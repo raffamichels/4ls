@@ -1,4 +1,9 @@
-/** Tabela de XP do produto. XP mede consistencia, nao proficiencia. */
+/**
+ * Tabela de XP do produto: o peso de cada bloco, pelo esforco que ele custa.
+ *
+ * O peso e so o ponto de partida. O XP de verdade sai de `xpForEffort`, que
+ * multiplica o peso pelo desempenho -- e paga zero por bloco pulado.
+ */
 export const XP_BY_ACTIVITY: Record<string, number> = {
   review: 10,
   listening: 10,
@@ -51,4 +56,36 @@ export const SESSION_COMPLETION_XP = 25;
 
 export function xpForActivity(type: string): number {
   return XP_BY_ACTIVITY[type] ?? 10;
+}
+
+/**
+ * XP de um bloco concluido, pelo esforco: peso do bloco x desempenho.
+ *
+ * Antes o XP era fixo por tipo e pago ate para bloco pulado -- media presenca,
+ * e presenca e justamente o que nao faz ninguem se esforcar. Agora:
+ *
+ * - Pulado (sem nota) vale ZERO. Pular continua livre; so nao rende.
+ * - Feito vale de 0,5x a 1,5x o peso, linear na nota. O piso de metade e de
+ *   proposito: errar tudo tentando de verdade ainda vale mais que pular, senao
+ *   o bloco dificil vira o bloco que se pula.
+ */
+export function xpForEffort(type: string, score: number | null | undefined): number {
+  if (typeof score !== 'number' || Number.isNaN(score)) return 0;
+  const performance = Math.min(100, Math.max(0, score)) / 100;
+  return Math.round(xpForActivity(type) * (0.5 + performance));
+}
+
+/**
+ * XP de uma conversa ao vivo: pelo que o aluno FALOU, nao pelo tempo de tela.
+ *
+ * Uma palavra dita vale mais que um minuto ouvindo: conversa em que so a
+ * persona fala nao rende quase nada. Tem teto para uma conversa longa nao
+ * valer uma semana de sessoes.
+ */
+export const LIVE_WORDS_PER_XP = 4;
+export const LIVE_MAX_XP = 120;
+
+export function xpForLiveConversation(userWords: number): number {
+  if (userWords <= 0) return 0;
+  return Math.min(LIVE_MAX_XP, Math.round(userWords / LIVE_WORDS_PER_XP));
 }

@@ -5,6 +5,8 @@ import { PrismaModule } from './infrastructure/database/prisma.module';
 import { SpeechModule } from './infrastructure/speech/speech.module';
 import { AlphabetModule } from './modules/alphabet/alphabet.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { GoalsModule } from './modules/goals/goals.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AssessmentModule } from './modules/assessment/assessment.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CanDoModule } from './modules/cando/can-do.module';
@@ -60,6 +62,8 @@ import { VocabularyModule } from './modules/vocabulary/vocabulary.module';
     SpeechFeatureModule,
     DashboardModule,
     AnalyticsModule,
+    GoalsModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}

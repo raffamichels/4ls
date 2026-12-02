@@ -19,7 +19,7 @@
  * aluno com o app ja instalado pode continuar vendo a interface velha depois
  * de um deploy, concluindo que a correcao nao saiu.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = `4l-shell-${VERSION}`;
 const ASSETS = `4l-assets-${VERSION}`;
 
@@ -122,5 +122,51 @@ self.addEventListener('fetch', (event) => {
         return response;
       })
       .catch(async () => (await caches.match(request)) ?? Response.error()),
+  );
+});
+
+/*
+ * Lembrete diario (Web Push).
+ *
+ * Chega aqui mesmo com o app fechado. O conteudo vem pronto da API -- titulo,
+ * texto e para onde ir --, porque so ela sabe o que tem na sessao de hoje.
+ */
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : '' };
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || '4L', {
+      body: data.body || '',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      // Mesmo tag: o aviso das 21h substitui o das 18h em vez de empilhar.
+      tag: data.tag || 'daily-session',
+      renotify: true,
+      data: { url: data.url || '/' },
+    }),
+  );
+});
+
+/* Tocar na notificacao abre o app ja na tela certa (a sessao do dia). */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      // App ja aberto em algum lugar: reaproveita a janela em vez de abrir outra.
+      for (const client of windows) {
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          client.navigate(target).catch(() => undefined);
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(target);
+    }),
   );
 });
