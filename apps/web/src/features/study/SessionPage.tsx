@@ -189,6 +189,7 @@ export function SessionPage() {
         {current.type === 'review' ? (
           <ReviewRunner
             languageCode={current.languageCode}
+            minutes={current.plannedMinutes}
             onSkip={() => completeActivity.mutate({ id: current.id })}
             onFinish={(score) => completeActivity.mutate({ id: current.id, score })}
           />

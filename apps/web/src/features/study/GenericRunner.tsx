@@ -10,6 +10,7 @@ import { api, errorMessage } from '../../services/api';
 import { SessionActivity } from '../../types';
 import { AlphabetRunner } from './AlphabetRunner';
 import { AssessmentRunner } from './AssessmentRunner';
+import { ITEM_RULES, itemsFor } from './itemsFor';
 import { CanDoCompareRunner } from './CanDoCompareRunner';
 import { CanDoContrastRunner } from './CanDoContrastRunner';
 import { DictationRunner } from './DictationRunner';
@@ -156,7 +157,7 @@ function ExerciseRunner({
       const { data } = await api.post('/tutor/exercises', {
         languageCode: activity.languageCode,
         type: activity.type,
-        count: 5,
+        count: itemsFor(activity.plannedMinutes, ITEM_RULES.exercise),
       });
       return data.exercises as Exercise[];
     },

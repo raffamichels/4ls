@@ -5,6 +5,8 @@ import {
   pillarForType,
   planSession,
   PRACTICABLE_TYPES,
+  REVIEW_CARDS,
+  SESSION_MAX_MINUTES,
 } from './mission.engine';
 
 function language(overrides: Partial<LanguageState> = {}): LanguageState {
@@ -59,69 +61,121 @@ describe('revisao vencida', () => {
     expect(types(language({ dueReviews: 0 }))).not.toContain('review');
   });
 
-  it('cresce com a quantidade de itens, mas nao engole a sessao', () => {
-    const poucos = planSession([language({ dueReviews: 4 })], 30).activities[0];
-    const muitos = planSession([language({ dueReviews: 200 })], 30).activities[0];
+  it('e curta mesmo com muitos itens vencidos, e diz quantos ficaram', () => {
+    const review = planSession([language({ dueReviews: 200 })], 30).activities[0];
 
-    expect(muitos.plannedMinutes).toBeGreaterThan(poucos.plannedMinutes);
-
-    // A alocacao inicial tem teto de 40% do tempo do idioma (12 de 30), mas o
-    // fechamento devolve a sobra ao primeiro bloco para o total bater exato --
-    // entao a revisao pode passar um pouco do teto. O que nao pode e dominar.
-    expect(muitos.plannedMinutes).toBeLessThan(15);
+    expect(review.plannedMinutes).toBe(1);
+    expect(review.reason).toContain(`${REVIEW_CARDS} dos 200`);
   });
 });
 
-describe('orcamento de tempo', () => {
-  it('entrega exatamente os minutos pedidos', () => {
-    const plan = planSession([language({ dueReviews: 5 })], 30);
-    const total = plan.activities.reduce((sum, a) => sum + a.plannedMinutes, 0);
+const doisIdiomas = (overrides: Partial<LanguageState> = {}) => [
+  language({ code: 'en', ...overrides }),
+  language({ code: 'es', name: 'Español', ...overrides }),
+];
 
-    expect(total).toBe(30);
-    expect(plan.totalMinutes).toBe(30);
+/** Tipos que nao sao o foco do dia. */
+const NUCLEO = new Set([
+  'assessment',
+  'contrast',
+  'review',
+  'alphabet',
+  'foundation',
+  'structure',
+  'vocabulary',
+  'production',
+  'compare',
+]);
+
+describe('sessao curta', () => {
+  const total = (plan: ReturnType<typeof planSession>) =>
+    plan.activities.reduce((sum, a) => sum + a.plannedMinutes, 0);
+
+  it.each([
+    ['dia comum', {}, {}],
+    ['revisao nos dois idiomas', { dueReviews: 40 }, {}],
+    ['dia de producao', { dueReviews: 40 }, { includeProduction: true }],
+    ['dia de prova', { dueReviews: 40 }, { includeAssessment: true }],
+    [
+      'prova e producao juntas',
+      { dueReviews: 40 },
+      { includeAssessment: true, includeProduction: true },
+    ],
+  ])('nunca passa de 15 minutos (%s)', (_caso, state, options) => {
+    const plan = planSession(doisIdiomas(state), 60, options);
+
+    expect(total(plan)).toBeLessThanOrEqual(SESSION_MAX_MINUTES);
+    expect(plan.totalMinutes).toBe(total(plan));
   });
 
-  it('divide entre os idiomas na proporcao declarada', () => {
-    const plan = planSession(
+  it('nao cai abaixo de 5 minutos num dia comum', () => {
+    expect(planSession(doisIdiomas(), 60).totalMinutes).toBeGreaterThanOrEqual(5);
+  });
+
+  it('o tempo declarado acima do teto nao alonga o dia', () => {
+    expect(planSession(doisIdiomas(), 120).activities).toEqual(
+      planSession(doisIdiomas(), 15).activities,
+    );
+  });
+
+  it('um dia mais curto que o teto perde o foco, nunca o nucleo', () => {
+    const tipos = planSession(doisIdiomas({ dueReviews: 5 }), 10).activities.map((a) => a.type);
+
+    expect(tipos).toEqual([
+      'contrast',
+      'review',
+      'structure',
+      'vocabulary',
+      'review',
+      'structure',
+      'vocabulary',
+      'compare',
+    ]);
+  });
+
+  it('tem exatamente um foco de competencia por dia', () => {
+    const foco = planSession(doisIdiomas(), 60).activities.filter((a) => !NUCLEO.has(a.type));
+
+    expect(foco).toHaveLength(1);
+  });
+
+  it('o foco nunca e um bloco sem fim definido', () => {
+    const skills = { listening: 95, reading: 95, writing: 1, speaking: 95, vocabScore: 95, grammar: 95 };
+    const tipos = planSession(doisIdiomas({ skills }), 60).activities.map((a) => a.type);
+
+    expect(tipos).not.toContain('writing');
+    expect(tipos).not.toContain('tutor');
+  });
+
+  it('o foco roda: a competencia de ontem cede a vez, nos dois idiomas', () => {
+    const skills = { ...language().skills, listening: 10 };
+    const foco = (plan: ReturnType<typeof planSession>) =>
+      plan.activities.find((a) => !NUCLEO.has(a.type))?.type;
+
+    expect(foco(planSession(doisIdiomas({ skills }), 60))).toBe('listening');
+
+    const amanha = planSession(
       [
-        language({ code: 'en', minutesPerDay: 30 }),
-        language({ code: 'es', name: 'Español', minutesPerDay: 15 }),
-        language({ code: 'de', name: 'Deutsch', minutesPerDay: 15 }),
+        language({ code: 'en', skills, recentTypes: ['listening'] }),
+        language({ code: 'es', name: 'Español', skills }),
       ],
       60,
     );
 
-    // A moldura cross-language sai do total antes da divisao, entao o que se
-    // reparte sao os 51 minutos restantes -- na mesma proporcao 2:1:1.
-    const perLanguage = (code: string) =>
-      plan.activities
-        .filter((a) => a.languageCode === code && a.type !== 'contrast' && a.type !== 'compare')
-        .reduce((sum, a) => sum + a.plannedMinutes, 0);
-
-    expect(perLanguage('en') + perLanguage('es') + perLanguage('de')).toBe(51);
-    expect(perLanguage('en')).toBe(26);
-    expect(perLanguage('es')).toBe(12);
-    expect(perLanguage('de')).toBe(13);
+    // Ontem foi escuta em ingles: escuta em espanhol tambem perde a vez, porque
+    // o rodizio e da competencia antes de ser do idioma.
+    expect(foco(amanha)).not.toBe('listening');
   });
 
-  it('ignora idioma cujo tempo nao cabe num bloco minimo', () => {
+  it('idioma com zero minutos esta pausado', () => {
     const plan = planSession(
-      [
-        language({ code: 'en', minutesPerDay: 60 }),
-        language({ code: 'de', name: 'Deutsch', minutesPerDay: 1 }),
-      ],
-      20,
+      [language({ code: 'en' }), language({ code: 'es', minutesPerDay: 0 })],
+      60,
     );
 
-    expect(plan.activities.some((a) => a.languageCode === 'de')).toBe(false);
-  });
-
-  it('respeita o bloco maximo de 10 minutos', () => {
-    const plan = planSession([language({ minutesPerDay: 60 })], 60);
-    // A sobra volta para o primeiro bloco, entao so os demais tem o teto.
-    for (const activity of plan.activities.slice(1)) {
-      expect(activity.plannedMinutes).toBeLessThanOrEqual(10);
-    }
+    expect(plan.activities.some((a) => a.languageCode === 'es')).toBe(false);
+    // Com um idioma so nao ha moldura cross-language.
+    expect(plan.activities.some((a) => a.type === 'contrast')).toBe(false);
   });
 });
 
@@ -192,10 +246,8 @@ describe('modo alfabeto', () => {
 
   it('ocupa a vaga de estrutura, sem virar um terceiro obrigatorio', () => {
     const plan = planSession([russo()], 30);
-    const obrigatorios = plan.activities.filter((a) => a.type !== 'review');
 
-    expect(obrigatorios.map((a) => a.type)).toEqual(['alphabet', 'vocabulary']);
-    expect(plan.totalMinutes).toBe(30);
+    expect(plan.activities.map((a) => a.type)).toEqual(['alphabet', 'vocabulary']);
   });
 
   it('nao devolve estrutura pelo ranqueamento', () => {
@@ -259,10 +311,8 @@ describe('modo fundamentos', () => {
 
   it('ocupa a vaga de estrutura, sem virar um terceiro obrigatorio', () => {
     const plan = planSession([alemao()], 30);
-    const obrigatorios = plan.activities.filter((a) => a.type !== 'review');
 
-    expect(obrigatorios.map((a) => a.type)).toEqual(['foundation', 'vocabulary']);
-    expect(plan.totalMinutes).toBe(30);
+    expect(plan.activities.map((a) => a.type)).toEqual(['foundation', 'vocabulary']);
   });
 
   it('nao devolve estrutura pelo ranqueamento', () => {
@@ -370,15 +420,15 @@ describe('ranqueamento antes da estrutura', () => {
     expect(tipos).not.toContain('speaking');
   });
 
-  it('devolve o tempo aos obrigatorios em vez de encurtar o dia', () => {
-    const plan = planSession([zerado({ code: 'de', needsFoundation: true })], 15);
+  it('o foco vai para o idioma que ja passou dos dois degraus', () => {
+    const plan = planSession(
+      [zerado({ code: 'en' }), zerado({ code: 'de', name: 'Deutsch', needsFoundation: true })],
+      60,
+    );
+    const foco = plan.activities.filter((a) => !NUCLEO.has(a.type));
 
-    expect(plan.totalMinutes).toBe(15);
-    // Antes eram quatro blocos de 3 a 4 minutos; agora os dois que ele consegue
-    // acompanhar dividem o tempo inteiro entre si.
-    for (const activity of plan.activities) {
-      expect(activity.plannedMinutes).toBeGreaterThanOrEqual(7);
-    }
+    expect(foco).toHaveLength(1);
+    expect(foco[0].languageCode).toBe('en');
   });
 
   it('a revisao vencida continua passando na frente', () => {
@@ -394,7 +444,7 @@ describe('ranqueamento antes da estrutura', () => {
     const tipos = types(zerado({ code: 'en' }), 15);
 
     expect(tipos).toContain('structure');
-    // O ranqueamento continua preenchendo o tempo que sobra, como sempre fez.
+    // O foco do dia continua entrando, como sempre.
     expect(tipos.length).toBeGreaterThan(2);
   });
 });
@@ -427,29 +477,16 @@ describe('producao quadrupla', () => {
     expect(pillarForType('production')).toBe(Pillar.LIVE);
   });
 
-  it('sai do total, sem estourar o tempo do dia', () => {
-    const plan = planSession(quatro(), 60, { includeProduction: true });
-    const total = plan.activities.reduce((sum, a) => sum + a.plannedMinutes, 0);
-
-    expect(total).toBe(60);
-  });
-
-  it('nao rouba os blocos obrigatorios de nenhum idioma', () => {
+  it('ocupa o lugar do foco e dos conceitos novos, nunca da estrutura', () => {
     const plan = planSession(quatro(), 60, { includeProduction: true });
 
     for (const code of ['en', 'es', 'de', 'ru']) {
       const tipos = plan.activities.filter((a) => a.languageCode === code).map((a) => a.type);
       expect(tipos, `${code} sem estrutura`).toContain('structure');
-      expect(tipos, `${code} sem vocabulario`).toContain('vocabulary');
+      // Dia de producao e dia de usar o que ja assentou.
+      expect(tipos, `${code} com vocabulario`).not.toContain('vocabulary');
     }
-  });
-
-  it('nao aparece num dia curto demais para comportar os dois lados', () => {
-    // Com 10 minutos, o bloco de producao consumiria quase a sessao inteira e
-    // sobraria um resto que nao ensina nada. Melhor ficar de fora.
-    const plan = planSession(quatro(), 10, { includeProduction: true });
-
-    expect(plan.activities.some((a) => a.type === 'production')).toBe(false);
+    expect(plan.activities.filter((a) => !NUCLEO.has(a.type))).toHaveLength(0);
   });
 
   it('nao aparece com um idioma so -- nao ha o que comparar', () => {
@@ -489,12 +526,6 @@ describe('moldura cross-language', () => {
     expect(tipos.filter((t) => t === 'compare')).toHaveLength(1);
   });
 
-  it('sai do total, sem estourar o tempo do dia', () => {
-    const plan = planSession(quatro(), 60);
-
-    expect(plan.activities.reduce((sum, a) => sum + a.plannedMinutes, 0)).toBe(60);
-  });
-
   it('nao rouba os blocos obrigatorios de nenhum idioma', () => {
     const plan = planSession(quatro(), 60);
 
@@ -512,11 +543,11 @@ describe('moldura cross-language', () => {
     expect(tipos).not.toContain('compare');
   });
 
-  it('nao entra num dia curto demais, onde comeria a sessao', () => {
-    const tipos = planSession(quatro(), 20).activities.map((a) => a.type);
+  it('entra mesmo num dia curto: e o nucleo, nao preenchimento', () => {
+    const tipos = planSession(quatro(), 10).activities.map((a) => a.type);
 
-    expect(tipos).not.toContain('contrast');
-    expect(tipos).not.toContain('compare');
+    expect(tipos[0]).toBe('contrast');
+    expect(tipos.at(-1)).toBe('compare');
   });
 
   it('pertence nominalmente ao idioma prioritario, com o conteudo dos quatro', () => {
@@ -695,38 +726,30 @@ describe('avaliacao periodica', () => {
     expect(plan.activities[0].type).toBe('assessment');
   });
 
-  it('entra uma vez so e nao estoura o tempo do dia', () => {
+  it('entra uma vez so', () => {
     const plan = planSession(quatro(), 60, { includeAssessment: true });
 
     expect(plan.activities.filter((a) => a.type === 'assessment')).toHaveLength(1);
-    expect(plan.totalMinutes).toBe(60);
   });
 
-  it('sai do total, sem roubar os blocos obrigatorios de nenhum idioma', () => {
+  it('ocupa o lugar do foco e dos conceitos novos, nunca da estrutura', () => {
     const plan = planSession(quatro(), 60, { includeAssessment: true });
 
     for (const code of ['en', 'es', 'de', 'ru']) {
       const tipos = plan.activities.filter((a) => a.languageCode === code).map((a) => a.type);
       expect(tipos).toContain('structure');
-      expect(tipos).toContain('vocabulary');
+      expect(tipos).not.toContain('vocabulary');
     }
   });
 
-  it('cabe junto com a producao quadrupla sem estourar', () => {
+  it('no dia em que vence junto com a producao, a producao espera', () => {
     const plan = planSession(quatro(), 60, {
       includeAssessment: true,
       includeProduction: true,
     });
 
-    expect(plan.totalMinutes).toBe(60);
     expect(plan.activities.filter((a) => a.type === 'assessment')).toHaveLength(1);
-    expect(plan.activities.filter((a) => a.type === 'production')).toHaveLength(1);
-  });
-
-  it('nao aparece num dia curto demais para comporta-la', () => {
-    const plan = planSession(quatro(), 12, { includeAssessment: true });
-
-    expect(plan.activities.some((a) => a.type === 'assessment')).toBe(false);
+    expect(plan.activities.some((a) => a.type === 'production')).toBe(false);
   });
 
   it('esta sob LEVEL_UP e diz que nao depende de opiniao', () => {
@@ -771,8 +794,18 @@ describe('morfologia (casos)', () => {
     expect(plan.activities.some((a) => a.type === 'morphology')).toBe(false);
   });
 
+  /** Alemao com gramatica fraca e gramatica feita ontem: a vaga do foco abre para os casos. */
+  const alemao = (overrides: Partial<LanguageState> = {}) =>
+    language({
+      code: 'de',
+      name: 'Deutsch',
+      hasMorphology: true,
+      recentTypes: ['grammar'],
+      ...overrides,
+    });
+
   it('concorre no idioma que marca caso', () => {
-    const plan = planSession([fraco({ code: 'de', name: 'Deutsch', hasMorphology: true })], 60);
+    const plan = planSession([alemao({ skills: { ...language().skills, grammar: 10 } })], 60);
 
     expect(plan.activities.some((a) => a.type === 'morphology')).toBe(true);
   });
@@ -783,17 +816,11 @@ describe('morfologia (casos)', () => {
    * quase sempre o mesmo erro: o caso errado.
    */
   it('erro de artigo puxa os casos para cima onde eles existem', () => {
-    const comErro = planSession(
-      [fraco({ code: 'de', hasMorphology: true, errorCounts: { ARTICLE: 9 } })],
-      60,
-    ).activities;
-    const semErro = planSession([fraco({ code: 'de', hasMorphology: true })], 60).activities;
+    const comErro = planSession([alemao({ errorCounts: { ARTICLE: 9 } })], 60).activities;
+    const semErro = planSession([alemao()], 60).activities;
 
-    const posicao = (blocos: typeof comErro) =>
-      blocos.findIndex((a) => a.type === 'morphology');
-
-    expect(posicao(comErro)).toBeGreaterThanOrEqual(0);
-    expect(posicao(comErro)).toBeLessThanOrEqual(posicao(semErro));
+    expect(comErro.some((a) => a.type === 'morphology')).toBe(true);
+    expect(semErro.some((a) => a.type === 'morphology')).toBe(false);
   });
 
   it('erro de artigo continua puxando gramatica onde nao ha caso', () => {

@@ -6,6 +6,7 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { languageTheme } from '../../lib/ui';
 import { api } from '../../services/api';
 import { ReviewGrade, ReviewItem } from '../../types';
+import { ITEM_RULES, itemsFor } from './itemsFor';
 
 const GRADES: Array<{ grade: ReviewGrade; label: string; className: string }> = [
   { grade: 'again', label: 'Errei', className: 'border-cardinal bg-cardinal text-snow' },
@@ -17,10 +18,13 @@ const GRADES: Array<{ grade: ReviewGrade; label: string; className: string }> = 
 /** Flashcards com repeticao espacada, para atividades do tipo "review". */
 export function ReviewRunner({
   languageCode,
+  minutes,
   onFinish,
   onSkip,
 }: {
   languageCode: string;
+  /** Minutos planejados: decidem quantos cards o bloco serve (ver `itemsFor`). */
+  minutes: number;
   onFinish: (score: number) => void;
   onSkip: () => void;
 }) {
@@ -31,11 +35,12 @@ export function ReviewRunner({
   /** O aluno pediu o andaime neste card -- ele so aparece a pedido. */
   const [hinted, setHinted] = useState(false);
 
+  const limit = itemsFor(minutes, ITEM_RULES.review);
   const { data: items, isLoading } = useQuery<ReviewItem[]>({
-    queryKey: ['review', 'due', languageCode],
+    queryKey: ['review', 'due', languageCode, limit],
     queryFn: async () => {
       const { data } = await api.get('/review/due', {
-        params: { language: languageCode, limit: 15 },
+        params: { language: languageCode, limit },
       });
       return data;
     },

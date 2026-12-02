@@ -7,6 +7,7 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { languageTheme } from '../../lib/ui';
 import { api, errorMessage } from '../../services/api';
 import { ConceptCard, SessionActivity } from '../../types';
+import { ITEM_RULES, itemsFor } from './itemsFor';
 
 /**
  * Bloco de vocabulario.
@@ -38,7 +39,10 @@ export function VocabularyRunner({
     queryKey: ['concepts', 'lesson', activity.languageCode],
     queryFn: async () => {
       const { data } = await api.get('/concepts/lesson', {
-        params: { language: activity.languageCode, count: 5 },
+        params: {
+          language: activity.languageCode,
+          count: itemsFor(activity.plannedMinutes, ITEM_RULES.vocabulary),
+        },
       });
       return data;
     },

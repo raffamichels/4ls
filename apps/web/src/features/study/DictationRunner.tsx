@@ -6,6 +6,7 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { useSpeaker } from '../../lib/speech';
 import { api, errorMessage } from '../../services/api';
 import { SessionActivity } from '../../types';
+import { ITEM_RULES, itemsFor } from './itemsFor';
 
 interface Sentence {
   text: string;
@@ -40,7 +41,7 @@ export function DictationRunner({
     mutationFn: async () => {
       const { data } = await api.post('/tutor/dictation', {
         languageCode: activity.languageCode,
-        count: 5,
+        count: itemsFor(activity.plannedMinutes, ITEM_RULES.exercise),
       });
       return data.sentences as Sentence[];
     },

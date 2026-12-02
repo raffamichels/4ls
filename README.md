@@ -1,6 +1,6 @@
 # Raffael 4L
 
-Sistema operacional pessoal para aquisição de idiomas — inglês e alemão em 1 hora por dia.
+Sistema operacional pessoal para aquisição de idiomas — inglês e espanhol em 12 a 15 minutos por dia.
 
 > **Alemão e russo saíram do estudo.** O produto nasceu com quatro idiomas (inglês, espanhol, alemão, russo), passou por um curto período só com inglês e alemão, e hoje ensina inglês e espanhol. Boa parte deste documento ainda descreve o design da época dos quatro. Cadastro, seed e sessão usam só inglês e espanhol. O conteúdo escrito de alemão e russo continua nos catálogos, e o histórico de quem os estudou continua no banco — só a matrícula foi removida (`npm run db:retire-languages`; quem já tinha conta volta ao espanhol com `npm run db:enroll-languages`).
 
@@ -337,11 +337,25 @@ Duas consequências que o módulo trata e são fáceis de esquecer:
 O bloco nunca é planejado pelo Daily Mission Engine: ele aparece no painel quando o portão abre, e quem decide encarar é o aluno.
 
 **Daily Mission Engine** (`apps/api/src/modules/study/mission.engine.ts`)
-Planejador determinístico e auditável. Cada tipo de atividade recebe uma pontuação de necessidade a partir de três forças: fraqueza da competência, erros recorrentes abertos e variedade em relação às sessões recentes. Revisão vencida sempre vem primeiro. É isso que permite responder *por que* cada bloco foi recomendado — o motivo aparece na tela.
+Planejador determinístico e auditável. A sessão do dia é **curta e de forma fixa: 12 a 15 minutos** (`SESSION_MAX_MINUTES`). A sessão antiga distribuía uma hora e passava de doze blocos. O que a alongava não era a profundidade de cada exercício, e sim a largura: cada idioma passava por quase todas as competências, todo dia.
 
-Dois blocos **não** passam pela pontuação: `structure` e `vocabulary` entram em todo idioma, todo dia. Não são os mais "necessários" pelo score — são os dois que sustentam a promessa do produto (o mesmo conceito nos quatro idiomas, e a regra de frase de cada um), e por isso não competem por vaga. O planejador reserva o tempo deles antes de distribuir o resto, para que uma revisão acumulada não engula a aula do dia.
+| Bloco | Min | Quando |
+|---|---|---|
+| `contrast`: a frase do dia nos dois idiomas | 1 | todo dia, abre |
+| `review` por idioma (até 6 cards, os mais atrasados primeiro) | 1 | se houver vencidos |
+| `structure` por idioma (a lição inteira, 3 frases para montar) | 2 | todo dia |
+| `vocabulary` por idioma (3 conceitos, os mesmos nos dois) | 2 | todo dia, menos dia de produção/prova |
+| **foco do dia**: uma competência, num idioma | 2–3 | todo dia, menos dia de produção/prova |
+| `production` (semanal) ou `assessment` (mensal) | 5–6 | no lugar do foco e dos conceitos novos |
+| `compare`: produzir a frase do dia nos dois, de memória | 2 | todo dia, fecha |
 
-A IA é refinamento **opcional** por cima disso (`?ai=true`). Se o plano da IA perder um idioma, remover um dos blocos obrigatórios ou estourar o tempo, ele é rejeitado e o plano determinístico prevalece.
+O **foco** é a única vaga disputada. Cada competência candidata (escuta, ditado, leitura, fala, shadowing, gramática, e casos/armadilhas quando se aplicam) recebe uma pontuação a partir de três forças: fraqueza, erros recorrentes abertos e variedade. A penalidade de repetição lembra mais de uma semana de focos e pesa também entre os idiomas (escuta em inglês ontem empurra escuta em espanhol hoje para trás). É ela que faz as competências se revezarem ao longo da semana. Escrita livre e tutor não entram no foco porque não têm fim definido; seguem disponíveis na prática livre.
+
+O número de itens de cada bloco vem dos minutos planejados (`apps/web/src/features/study/itemsFor.ts`): o bloco de estrutura do dia serve 3 frases, e o mesmo bloco aberto pela prática livre (5 min) serve a lição inteira. O que encolhe é a quantidade, nunca o exercício.
+
+O `dailyMinutes` do usuário vale só como teto **menor**: num dia de 10 minutos o foco sai e o núcleo fica. Um idioma com `minutesPerDay = 0` fica pausado.
+
+A IA é refinamento **opcional** por cima disso (`?ai=true`). Se o plano da IA perder um idioma, remover um dos blocos obrigatórios ou passar de 15 minutos, ele é rejeitado e o plano determinístico prevalece.
 
 **Spaced Repetition Engine** (`apps/api/src/modules/review/srs.engine.ts`)
 Derivado do SM-2, mas ancorado na escada 1-3-7-14-30-60 dias definida no produto; o ease factor apenas estica ou encolhe essa escada. Intervalos ficam previsíveis e legíveis, sem abrir mão da adaptação por item.

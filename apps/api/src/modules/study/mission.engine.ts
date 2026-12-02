@@ -8,9 +8,10 @@ import { Pillar } from '@prisma/client';
  * opcional (ver StudyService.planWithAi), e se ela falhar o usuario ainda
  * recebe uma sessao coerente.
  *
- * A logica central e simples e auditavel: cada tipo de atividade recebe uma
- * pontuacao de necessidade, e o tempo do idioma e distribuido entre os tipos
- * mais necessarios. Isso e o que permite responder "por que isto hoje?".
+ * A logica central e simples e auditavel: o dia tem forma fixa e curta (ver
+ * `SESSION_MAX_MINUTES`) e uma unica vaga variavel, o foco, que vai para a
+ * competencia de maior necessidade. Isso e o que permite responder "por que
+ * isto hoje?".
  */
 
 export interface LanguageState {
@@ -82,9 +83,6 @@ export interface MissionPlan {
   rationale: string;
   activities: PlannedActivity[];
 }
-
-const MIN_BLOCK = 3;
-const MAX_BLOCK = 10;
 
 /** De qual pilar cada tipo de atividade faz parte. */
 const PILLAR_BY_TYPE: Record<string, Pillar> = {
@@ -217,9 +215,6 @@ const DAILY_TYPES = ['structure', 'vocabulary'] as const;
 const ALPHABET_TYPE = 'alphabet';
 const FOUNDATION_TYPE = 'foundation';
 
-/** Os tipos que substituem `structure`, na ordem em que se sobrepoem. */
-const PRE_STRUCTURE_TYPES = [ALPHABET_TYPE, FOUNDATION_TYPE] as const;
-
 /**
  * Qual bloco ocupa a vaga de `structure` neste idioma hoje.
  *
@@ -266,48 +261,64 @@ export const PRACTICABLE_TYPES = [
 ] as const;
 
 /**
- * Minutos do bloco de producao quadrupla.
+ * Teto da sessao do dia, em minutos.
  *
- * Mais que um bloco comum porque ele e outra coisa: escrever a mesma frase em
- * quatro idiomas, sem alternativa na tela, e o exercicio mais lento e mais
- * caro do produto. Tambem e o unico que mede o que o resto so treina.
+ * A sessao antiga distribuia uma hora: cada idioma recebia revisao, estrutura,
+ * vocabulario e mais dois blocos de competencia, e o dia passava de doze
+ * blocos. O que alongava o dia nao era a profundidade de cada exercicio, era
+ * a LARGURA -- cada idioma passava por quase todas as competencias, todo dia.
+ *
+ * Agora o dia tem forma fixa e curta: um nucleo que nunca sai (a frase do dia
+ * nos dois idiomas, a regra de frase de cada um, os conceitos do dia) e UM foco
+ * de competencia, que roda entre os dias. A profundidade de cada bloco e a
+ * mesma de antes; o que caiu foi a repeticao diaria de todas as competencias,
+ * que agora se cobrem ao longo da semana.
+ *
+ * O `dailyMinutes` do aluno continua valendo como teto menor (um dia de 10
+ * minutos perde o foco e fica so com o nucleo), mas nunca como teto maior:
+ * quem quer mais abre a pratica livre.
  */
-const PRODUCTION_MINUTES = 8;
+export const SESSION_MAX_MINUTES = 15;
 
 /**
- * Os dois blocos que atravessam os idiomas e emolduram o dia.
+ * Minutos de cada bloco do dia.
  *
- * Eles sao a resposta a exigencia central do aluno: aprender no mesmo dia as
- * MESMAS coisas nos quatro idiomas. O resto da sessao continua organizado por
- * idioma, e e assim que deve ser -- a pesquisa e explicita: bloquear DENTRO de
- * cada lingua, intercalar ENTRE elas, e so tornar o contraste explicito no fim.
- *
- * Dai a moldura, e nesta ordem:
- *
- * - `contrast` ABRE o dia. Os quatro idiomas lado a lado na can-do de hoje. Vem
- *   antes porque e apresentacao guiada, nao teste: intercalar sem apoio no
- *   comeco atrapalha quem ainda esta no inicio, em vez de ajudar.
- * - `compare` FECHA o dia. Ele produz a mesma coisa nos quatro de memoria e so
- *   depois revela. E o contraste explicito no fim, quando ja ha o que comparar.
- *
- * Nenhum dos dois concorre por vaga no ranqueamento: sao a promessa do produto,
- * nao um preenchimento de tempo que sobrou.
+ * Sao estimativas do tempo REAL, e e por elas que os blocos se dimensionam: o
+ * front deriva o numero de itens de `plannedMinutes` (ver `itemsFor` no web).
+ * Um bloco de 2 minutos serve 3 drills; o mesmo bloco aberto pela pratica livre,
+ * com 5 minutos, serve a licao inteira.
  */
-const CONTRAST_MINUTES = 5;
-const COMPARE_MINUTES = 4;
+const MINUTES = {
+  contrast: 1,
+  compare: 2,
+  review: 1,
+  structure: 2,
+  vocabulary: 2,
+  focus: 3,
+  focusMin: 2,
+  production: 5,
+  assessment: 6,
+} as const;
 
 /**
- * Minutos da avaliacao periodica.
+ * Competencias que podem ocupar o foco do dia.
  *
- * Ela ABRE o dia, antes ate do contraste, e isso nao e ordem de conveniencia:
- * a prova cobra material com tres semanas de descanso, e servi-la depois da
- * aula de hoje deixaria o conteudo recem-visto vazar para a medida. Medir
- * primeiro, ensinar depois.
+ * Ficam de fora os blocos sem fim definido: escrita livre e conversa com o
+ * tutor abrem outra tela e duram o quanto o aluno quiser -- num dia de quinze
+ * minutos eles sozinhos estourariam o teto. A escrita continua presente todo
+ * dia na comparacao (produzir a frase nos dois de memoria) e toda semana na
+ * producao; os dois seguem alcancaveis pela pratica livre.
  */
-const ASSESSMENT_MINUTES = 6;
-
-/** Tipos que atravessam os idiomas e por isso ficam fora do ranqueamento. */
-const CROSS_LANGUAGE_TYPES = ['contrast', 'compare'] as const;
+const FOCUS_TYPES = [
+  'listening',
+  'dictation',
+  'reading',
+  'speaking',
+  'shadowing',
+  'grammar',
+  'morphology',
+  'traps',
+] as const;
 
 export interface PlanOptions {
   /**
@@ -319,7 +330,7 @@ export interface PlanOptions {
    */
   includeAssessment?: boolean;
   /**
-   * Inclui o bloco de producao quadrupla nesta sessao.
+   * Inclui o bloco de producao cruzada nesta sessao.
    *
    * Quem decide e o StudyService, olhando quando foi a ultima: semanal, nao
    * diaria. Diaria cansaria e, pior, mediria memoria de curto prazo -- a
@@ -328,259 +339,182 @@ export interface PlanOptions {
   includeProduction?: boolean;
 }
 
+/**
+ * Monta o dia. A ordem, e o porque de cada posicao:
+ *
+ * 1. `assessment` (mensal) -- medir antes de ensinar, para a aula de hoje nao
+ *    vazar para a prova.
+ * 2. `contrast` -- a frase do dia nos dois idiomas, lado a lado. Apresentacao
+ *    guiada, por isso abre.
+ * 3. Por idioma, em bloco: revisao vencida, regra de frase, conceitos do dia.
+ *    Bloquear DENTRO da lingua e intercalar ENTRE elas.
+ * 4. Foco do dia -- uma competencia, num idioma, escolhida pela necessidade.
+ * 5. `production` (semanal) -- livre, sem alternativa na tela; exige o
+ *    aquecimento dos blocos anteriores.
+ * 6. `compare` -- produzir a frase do dia nos dois de memoria. Fecha o dia.
+ *
+ * Producao e prova nao SOMAM ao dia: ocupam o lugar do foco e dos conceitos
+ * novos. Dia de producao e dia de usar o que ja assentou, nao de receber
+ * conceito novo -- e e isso que mantem o teto de quinze minutos.
+ */
 export function planSession(
-  languages: LanguageState[],
+  allLanguages: LanguageState[],
   totalMinutes: number,
   options: PlanOptions = {},
 ): MissionPlan {
+  // Idioma com zero minutos declarados esta pausado pelo aluno.
+  const languages = allLanguages.filter((l) => l.minutesPerDay > 0);
+  if (languages.length === 0) {
+    return { totalMinutes: 0, rationale: 'Nenhum idioma ativo hoje.', activities: [] };
+  }
+
+  const cap = Math.min(totalMinutes, SESSION_MAX_MINUTES);
+  const owner = languages[0].code;
+  const multi = languages.length >= 2;
+
+  // A prova e mensal e a producao semanal; no raro dia em que as duas vencem
+  // juntas, a prova vai e a producao espera ate amanha (ela e contada pela
+  // atividade criada, entao continua vencida).
+  const assessment = Boolean(options.includeAssessment && multi);
+  const production = Boolean(options.includeProduction && multi && !assessment);
+  const special = assessment || production;
+
   const activities: PlannedActivity[] = [];
-  const highlights: string[] = [];
 
-  /*
-   * A prova sai do total antes de qualquer divisao, como a producao e a
-   * moldura: ela nao pertence a idioma nenhum -- cobra os quatro de uma vez.
-   */
-  const assessment =
-    options.includeAssessment && languages.length >= 2 && totalMinutes >= ASSESSMENT_MINUTES * 3
-      ? ASSESSMENT_MINUTES
-      : 0;
-
-  if (assessment > 0) {
-    activities.push({
-      languageCode: languages[0].code,
-      pillar: PILLAR_BY_TYPE.assessment,
-      type: 'assessment',
-      plannedMinutes: assessment,
-      reason: DAILY_REASON.assessment,
-    });
+  if (assessment) {
+    activities.push(block(owner, 'assessment', MINUTES.assessment, DAILY_REASON.assessment));
   }
 
-  /*
-   * A producao atravessa os idiomas, entao ela sai do total ANTES da divisao
-   * por idioma -- nao pertence a nenhum deles. O idioma prioritario entra so
-   * como dono nominal do bloco, porque toda atividade precisa de um.
-   */
-  const production =
-    options.includeProduction &&
-    languages.length >= 2 &&
-    totalMinutes - assessment >= PRODUCTION_MINUTES * 2
-      ? Math.min(PRODUCTION_MINUTES, Math.floor(totalMinutes * 0.2))
-      : 0;
-
-  /*
-   * A moldura cross-language sai do total ANTES da divisao por idioma, pela
-   * mesma razao da producao: ela nao pertence a nenhum deles.
-   *
-   * So entra com pelo menos dois idiomas (sem dois nao ha contraste) e com
-   * tempo para sobrar pelo menos o dobro dela aos idiomas -- num dia de dez
-   * minutos a moldura comeria a sessao e o aluno ficaria comparando frases que
-   * nao estudou.
-   */
-  const frame =
-    languages.length >= 2 &&
-    totalMinutes - production - assessment >= (CONTRAST_MINUTES + COMPARE_MINUTES) * 3
-      ? CONTRAST_MINUTES + COMPARE_MINUTES
-      : 0;
-
-  const budget = totalMinutes - production - frame - assessment;
-
-  if (frame > 0) {
-    // Dono nominal: `languageCode` nao aceita nulo, e a convencao ja usada pela
-    // producao e apontar o idioma prioritario. O conteudo e dos quatro.
-    activities.push({
-      languageCode: languages[0].code,
-      pillar: PILLAR_BY_TYPE.contrast,
-      type: 'contrast',
-      plannedMinutes: CONTRAST_MINUTES,
-      reason: DAILY_REASON.contrast,
-    });
+  if (multi) {
+    activities.push(block(owner, 'contrast', MINUTES.contrast, DAILY_REASON.contrast));
   }
-
-  // O tempo declarado por idioma e normalizado para bater com o total real.
-  const declared = languages.reduce((sum, l) => sum + l.minutesPerDay, 0) || 1;
-  const scale = budget / declared;
-
-  /*
-   * A distribuicao e acumulada, e nao um arredondamento por idioma.
-   *
-   * Arredondar cada idioma isoladamente erra o total por alguns minutos sempre
-   * que a escala nao e redonda -- e com a moldura e a producao saindo do bolo,
-   * ela quase nunca e. Distribuir pela diferenca entre acumulados soma
-   * exatamente o orcamento, que e o que a sessao promete ao aluno.
-   */
-  let consumed = 0;
-  let allocated = 0;
 
   for (const language of languages) {
-    consumed += language.minutesPerDay;
-    const upTo = Math.round(consumed * scale);
-    const minutes = upTo - allocated;
-    if (minutes < MIN_BLOCK) continue;
-    allocated = upTo;
+    if (language.dueReviews > 0) {
+      const shown = Math.min(language.dueReviews, REVIEW_CARDS);
+      activities.push(
+        block(
+          language.code,
+          'review',
+          MINUTES.review,
+          language.dueReviews > REVIEW_CARDS
+            ? `${shown} dos ${language.dueReviews} itens vencidos -- os mais atrasados primeiro.`
+            : `${language.dueReviews} ${language.dueReviews === 1 ? 'item vencido' : 'itens vencidos'} de revisao.`,
+        ),
+      );
+    }
 
-    const { blocks, highlight } = planLanguage(language, minutes);
-    activities.push(...blocks);
-    if (highlight) highlights.push(highlight);
+    for (const type of dailyTypesFor(language)) {
+      // Em dia de producao ou prova os conceitos novos esperam: o dia e de usar
+      // o que ja foi aprendido, e somar os dois estouraria o teto.
+      if (type === 'vocabulary' && special) continue;
+      const minutes = type === 'vocabulary' ? MINUTES.vocabulary : MINUTES.structure;
+      activities.push(block(language.code, type, minutes, DAILY_REASON[type]));
+    }
   }
 
-  if (production > 0) {
-    // No fim da sessao de proposito: producao livre exige o aquecimento que os
-    // blocos anteriores deram, e falha feio como primeira tarefa do dia.
+  const compareMinutes = multi ? MINUTES.compare : 0;
+  const specialMinutes = production ? MINUTES.production : 0;
+  const used = sum(activities) + compareMinutes + specialMinutes;
+
+  /*
+   * O foco so entra se couber, e encolhe antes de sumir: num dia com revisao
+   * nos dois idiomas ele cai para dois minutos, num dia de dez minutos ele sai.
+   * O nucleo nunca cede a vez a ele -- e o nucleo que cumpre a promessa.
+   */
+  let highlight: string | null = null;
+  const room = cap - used;
+  if (!special && room >= MINUTES.focusMin) {
+    const focus = pickFocus(languages);
+    if (focus) {
+      activities.push(
+        block(focus.language.code, focus.type, Math.min(MINUTES.focus, room), focus.reason),
+      );
+      highlight = `${focus.language.name} em ${FOCUS_LABEL[focus.type] ?? focus.type}`;
+    }
+  }
+
+  if (production) {
     activities.push({
-      languageCode: languages[0].code,
+      ...block(owner, 'production', MINUTES.production, 'Dizer a mesma coisa nos dois idiomas, sem alternativa na tela.'),
       pillar: Pillar.LIVE,
-      type: 'production',
-      plannedMinutes: production,
-      reason: 'Dizer a mesma coisa nos dois idiomas, sem alternativa na tela.',
     });
   }
 
-  if (frame > 0) {
-    // Depois de tudo, inclusive da producao: e o fechamento do dia, o momento
-    // em que o contraste entre os quatro vira explicito.
-    activities.push({
-      languageCode: languages[0].code,
-      pillar: PILLAR_BY_TYPE.compare,
-      type: 'compare',
-      plannedMinutes: COMPARE_MINUTES,
-      reason: DAILY_REASON.compare,
-    });
+  if (multi) {
+    activities.push(block(owner, 'compare', MINUTES.compare, DAILY_REASON.compare));
   }
 
-  const base = highlights.length
-    ? `Os mesmos conceitos em todos os idiomas, cada um com a sua regra de frase. Foco extra: ${highlights.join('; ')}.`
-    : 'Os mesmos conceitos em todos os idiomas, cada um com a sua regra de frase.';
+  const base = 'A mesma frase nos dois idiomas, a regra de cada um e os conceitos do dia.';
+  const rationale = production
+    ? `${base} Hoje tem producao cruzada no lugar do foco.`
+    : assessment
+      ? `${base} Hoje tem a prova do mes no lugar do foco.`
+      : highlight
+        ? `${base} Foco do dia: ${highlight}.`
+        : base;
 
+  return { totalMinutes: sum(activities), rationale, activities };
+}
+
+/**
+ * Cartoes de revisao por idioma num dia normal.
+ *
+ * Cabe em um minuto e nao deixa a revisao engolir o dia. Os vencidos que
+ * sobram nao se perdem: continuam vencidos, os mais atrasados saem primeiro
+ * amanha, e a pratica livre de revisao serve quantos o aluno quiser.
+ */
+export const REVIEW_CARDS = 6;
+
+const FOCUS_LABEL: Record<string, string> = {
+  listening: 'escuta',
+  dictation: 'ditado',
+  reading: 'leitura',
+  speaking: 'fala',
+  shadowing: 'shadowing',
+  grammar: 'gramatica',
+  morphology: 'casos',
+  traps: 'armadilhas',
+};
+
+function block(languageCode: string, type: string, minutes: number, reason: string): PlannedActivity {
   return {
-    totalMinutes: activities.reduce((sum, a) => sum + a.plannedMinutes, 0),
-    rationale: production > 0 ? `${base} Hoje tem producao cruzada.` : base,
-    activities,
+    languageCode,
+    pillar: PILLAR_BY_TYPE[type] ?? Pillar.LEARN,
+    type,
+    plannedMinutes: minutes,
+    reason,
   };
 }
 
-function planLanguage(
-  language: LanguageState,
-  minutes: number,
-): { blocks: PlannedActivity[]; highlight: string | null } {
-  const blocks: PlannedActivity[] = [];
-  let remaining = minutes;
-  let highlight: string | null = null;
+function sum(activities: PlannedActivity[]): number {
+  return activities.reduce((total, a) => total + a.plannedMinutes, 0);
+}
 
-  // Os blocos obrigatorios tem a vaga garantida, entao o resto do plano nao
-  // pode gastar o tempo deles. Reservar aqui e o que impede uma revisao enorme
-  // de engolir a aula de estrutura do dia.
-  const reserved = MIN_BLOCK * DAILY_TYPES.length;
+/**
+ * O foco do dia: a competencia mais necessaria, entre TODOS os idiomas.
+ *
+ * Uma vaga so, disputada pelos dois idiomas. A penalidade de repeticao e o que
+ * faz o foco rodar: competencia e idioma que acabaram de ser servidos caem na
+ * fila, e ao longo da semana todas voltam.
+ *
+ * Idioma ainda antes da estrutura (alfabeto ou fundamentos) nao concorre:
+ * escuta, leitura e fala pressupoem um idioma que o aluno ja tem por baixo, e o
+ * ranqueamento por `100 - competencia` poria justamente esse idioma no topo.
+ */
+function pickFocus(
+  languages: LanguageState[],
+): (RankedType & { language: LanguageState }) | null {
+  let best: (RankedType & { language: LanguageState }) | null = null;
 
-  // 1. Revisao vencida vem primeiro -- e o que trava a progressao.
-  if (language.dueReviews > 0 && remaining - reserved >= MIN_BLOCK) {
-    // ~30s por item, entre MIN_BLOCK e 40% do tempo do idioma, e nunca
-    // avancando sobre o que os blocos obrigatorios ainda vao precisar.
-    const reviewMinutes = Math.min(
-      clamp(
-        Math.ceil(language.dueReviews * 0.5),
-        MIN_BLOCK,
-        Math.max(MIN_BLOCK, Math.floor(minutes * 0.4)),
-      ),
-      remaining - reserved,
-    );
-    blocks.push({
-      languageCode: language.code,
-      pillar: Pillar.LEARN,
-      type: 'review',
-      plannedMinutes: reviewMinutes,
-      reason: `${language.dueReviews} ${language.dueReviews === 1 ? 'item vencido' : 'itens vencidos'} de revisao.`,
-    });
-    remaining -= reviewMinutes;
+  for (const language of languages) {
+    if (language.needsAlphabet || language.needsFoundation) continue;
+    const others = languages.filter((l) => l !== language);
+    const [top] = rankTypes(language, others);
+    if (top && (!best || top.score > best.score)) best = { ...top, language };
   }
 
-  // 2. Os dois blocos do dia, sem passar pelo ranqueamento.
-  const dailyTypes = dailyTypesFor(language);
-
-  /*
-   * O idioma ainda esta antes da aula de estrutura -- alfabeto ou fundamentos.
-   *
-   * Isto muda as duas etapas seguintes, e nao so uma delas, porque o problema
-   * que elas causam juntas e maior que a soma: o ranqueamento pontua
-   * `100 - competencia`, entao um idioma que o aluno nao fala ganha escuta e
-   * gramatica NO TOPO da fila, justamente por ele nao saber nada. Com 15
-   * minutos por idioma isso enchia metade do tempo de alemao e de russo com
-   * dialogo falado e exercicio de gramatica gerado por IA -- para quem estava
-   * na primeira licao do alfabeto. O motor foi desenhado para atacar a
-   * competencia mais fraca, o que e certo quando a fraqueza e uma lacuna e
-   * exatamente errado quando a fraqueza e nao saber o idioma.
-   */
-  const preStructure = dailyTypes.some((type) =>
-    (PRE_STRUCTURE_TYPES as readonly string[]).includes(type),
-  );
-
-  dailyTypes.forEach((type, index) => {
-    if (remaining < MIN_BLOCK) return;
-
-    // O que os obrigatorios seguintes ainda vao precisar.
-    const stillReserved = MIN_BLOCK * (dailyTypes.length - index - 1);
-
-    /*
-     * Quanto este bloco pede, antes dos limites.
-     *
-     * Fora do modo pre-estrutura sao 20% do tempo do idioma, e o resto vai para
-     * o ranqueamento. Dentro dele nao ha ranqueamento adiante, entao os
-     * obrigatorios dividem entre si o que sobrou: segurar os 20% aqui deixaria
-     * o tempo restante sem destino nenhum.
-     */
-    const share = preStructure
-      ? Math.floor(remaining / (dailyTypes.length - index))
-      : Math.round(minutes * 0.2);
-
-    const blockMinutes = Math.min(
-      MAX_BLOCK,
-      Math.max(MIN_BLOCK, remaining - stillReserved),
-      Math.max(MIN_BLOCK, share),
-    );
-
-    blocks.push({
-      languageCode: language.code,
-      pillar: PILLAR_BY_TYPE[type] ?? Pillar.LEARN,
-      type,
-      plannedMinutes: blockMinutes,
-      reason: DAILY_REASON[type],
-    });
-    remaining -= blockMinutes;
-  });
-
-  /*
-   * 3. O tempo restante vai para os tipos com maior necessidade -- exceto antes
-   *    da estrutura.
-   *
-   * Nenhum dos candidatos do ranqueamento e acompanhavel por quem ainda nao le
-   * o alfabeto ou nao monta a frase: escuta, ditado, fala, escrita, leitura,
-   * gramatica e tutor pressupoem, todos, um idioma que o aluno ja tem por baixo.
-   * Nao ha um subconjunto seguro a salvar aqui -- por isso a etapa inteira e
-   * pulada, e nao filtrada. O tempo ja foi para os obrigatorios na etapa 2.
-   */
-  const ranked = preStructure ? [] : rankTypes(language, dailyTypes);
-
-  for (const candidate of ranked) {
-    if (remaining < MIN_BLOCK) break;
-    const blockMinutes = Math.min(MAX_BLOCK, remaining, Math.max(MIN_BLOCK, Math.round(remaining / 2)));
-
-    blocks.push({
-      languageCode: language.code,
-      pillar: PILLAR_BY_TYPE[candidate.type] ?? Pillar.LEARN,
-      type: candidate.type,
-      plannedMinutes: blockMinutes,
-      reason: candidate.reason,
-    });
-    remaining -= blockMinutes;
-
-    if (!highlight) highlight = `${language.name} em ${candidate.type}`;
-  }
-
-  // 4. Sobra pequena volta para o primeiro bloco, para fechar o tempo exato.
-  if (remaining > 0 && blocks.length > 0) {
-    blocks[0].plannedMinutes += remaining;
-  }
-
-  return { blocks, highlight };
+  return best;
 }
 
 /** Por que cada bloco obrigatorio esta ali -- a sessao sempre se explica. */
@@ -605,53 +539,35 @@ interface RankedType {
 }
 
 /**
- * Pontua cada tipo de atividade. Score maior = mais necessario hoje.
- * Tres forcas: fraqueza da competencia, erros recorrentes e variedade.
+ * Pontua as competencias que podem ser o foco do dia. Score maior = mais
+ * necessario hoje. Tres forcas: fraqueza da competencia, erros recorrentes e
+ * variedade.
+ *
+ * So concorrem os `FOCUS_TYPES`: o nucleo (estrutura, conceitos, moldura) ja
+ * entrou por regra, e alfabeto e fundamentos sao escadas de uma licao por dia.
  */
-function rankTypes(language: LanguageState, dailyTypes: string[]): RankedType[] {
-  // Os obrigatorios ja entraram: deixa-los concorrer de novo duplicaria o
-  // bloco e ainda tiraria a vaga de uma competencia nao atendida hoje.
-  //
-  // Alfabeto e fundamentos saem da disputa mesmo quando nao sao obrigatorios
-  // hoje: os dois sao escadas com uma licao por vez, entao um segundo bloco no
-  // mesmo dia repetiria a mesma licao -- e, com a trilha fechada, nao ha o que
-  // servir.
-  //
-  // `DAILY_TYPES` entra inteiro junto com os de hoje: em modo alfabeto ou
-  // fundamentos, `structure` perdeu a vaga obrigatoria e voltaria pela porta do
-  // ranqueamento, devolvendo ao aluno exatamente a aula que ele ainda nao
-  // consegue acompanhar.
-  //
-  // `contrast` e `compare` tambem ficam de fora, e por um motivo diferente:
-  // eles nao sao blocos DESTE idioma. Ja foram criados uma vez, fora da divisao
-  // por idioma, e deixa-los concorrer aqui daria um bloco de comparacao por
-  // idioma -- quatro vezes a mesma tela, cada uma dizendo pertencer a uma
-  // lingua so, que e o oposto do que eles fazem.
-  const excluded = new Set<string>([
-    ...DAILY_TYPES,
-    ...dailyTypes,
-    ...PRE_STRUCTURE_TYPES,
-    ...CROSS_LANGUAGE_TYPES,
-  ]);
+function rankTypes(language: LanguageState, others: LanguageState[] = []): RankedType[] {
+  const own = recentFocus(language);
+  const elsewhere = others.map(recentFocus);
+  const excluded = new Set<string>();
   /*
    * Morfologia so existe onde a lingua marca caso. Ingles e espanhol nao marcam,
    * e servir o bloco neles seria inventar assunto -- ainda por cima gastando a
-   * vaga de um bloco util.
+   * vaga do foco.
    */
   if (!language.hasMorphology) excluded.add('morphology');
 
   /*
    * Armadilhas so entram com interferencia diagnosticada. O bloco e movido pela
    * EVIDENCIA, nao pela competencia: sem par confuso para desambiguar, ele
-   * treinaria uma confusao que este aluno nao tem -- e ainda tomaria a vaga de
-   * um bloco escolhido pela fraqueza real.
+   * treinaria uma confusao que este aluno nao tem.
    *
    * Continua alcancavel pela pratica livre, onde o catalogo curado preenche a
    * rodada sozinho. O que a bandeira governa e a entrada AUTOMATICA.
    */
   if (language.interferenceErrors <= 0) excluded.add('traps');
 
-  const candidates = Object.keys(SKILL_BY_TYPE).filter((type) => !excluded.has(type));
+  const candidates = (FOCUS_TYPES as readonly string[]).filter((type) => !excluded.has(type));
 
   const ranked = candidates.map<RankedType>((type) => {
     const skill = SKILL_BY_TYPE[type];
@@ -693,11 +609,18 @@ function rankTypes(language: LanguageState, dailyTypes: string[]): RankedType[] 
       reasons.push(`${relatedErrors} ${relatedErrors === 1 ? 'erro aberto' : 'erros abertos'} nesta area`);
     }
 
-    // Penaliza o que ele acabou de fazer, para a sessao nao repetir.
-    const recentIndex = language.recentTypes.indexOf(type);
-    if (recentIndex !== -1) {
-      score -= (language.recentTypes.length - recentIndex) * 6;
-    }
+    /*
+     * Penaliza o que ele acabou de fazer, para o foco rodar. A janela e de
+     * dias, nao de blocos: o foco aparece uma vez por dia, entao a penalidade
+     * precisa lembrar da semana para todas as competencias voltarem.
+     */
+    score -= recencyPenalty(own.indexOf(type));
+    /*
+     * A mesma competencia no OUTRO idioma pesa metade: ontem foi escuta em
+     * ingles, hoje escuta em espanhol ainda e escuta -- melhor rodar a
+     * competencia antes de rodar o idioma.
+     */
+    for (const list of elsewhere) score -= recencyPenalty(list.indexOf(type)) / 2;
 
     return {
       type,
@@ -711,8 +634,21 @@ function rankTypes(language: LanguageState, dailyTypes: string[]): RankedType[] 
   return ranked.sort((a, b) => b.score - a.score);
 }
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
+/**
+ * Quantos focos para tras a penalidade de repeticao lembra.
+ *
+ * Um foco por dia, entao isto e "uma semana e pouco": o bastante para as oito
+ * competencias candidatas voltarem antes de alguma se repetir por inercia.
+ */
+const RECENT_WINDOW = 8;
+
+/** Os focos recentes deste idioma, do mais novo ao mais antigo. */
+function recentFocus(language: LanguageState): string[] {
+  return language.recentTypes.filter((t) => (FOCUS_TYPES as readonly string[]).includes(t));
+}
+
+function recencyPenalty(index: number): number {
+  return index === -1 ? 0 : Math.max(0, RECENT_WINDOW - index) * 6;
 }
 
 function capitalize(text: string): string {

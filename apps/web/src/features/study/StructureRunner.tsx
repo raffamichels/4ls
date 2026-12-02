@@ -5,6 +5,7 @@ import { LessonFooter, SkipButton } from '../../components/LessonFooter';
 import { ProgressBar } from '../../components/ProgressBar';
 import { api, errorMessage } from '../../services/api';
 import { SessionActivity, StructureLesson } from '../../types';
+import { ITEM_RULES, itemsFor } from './itemsFor';
 
 /**
  * Bloco de formacao de frase.
@@ -73,7 +74,12 @@ export function StructureRunner({
   }
 
   if (phase === 'drills') {
-    return <AssemblyDrills lesson={lesson.data} onFinish={onFinish} onSkip={onSkip} />;
+    // A explicacao e a mesma; o que o bloco curto do dia corta e o numero de
+    // frases para montar.
+    const drills = lesson.data.drills.slice(0, itemsFor(activity.plannedMinutes, ITEM_RULES.structure));
+    return (
+      <AssemblyDrills lesson={{ ...lesson.data, drills }} onFinish={onFinish} onSkip={onSkip} />
+    );;
   }
 
   return <Explanation lesson={lesson.data} onContinue={() => setPhase('drills')} onSkip={onSkip} />;

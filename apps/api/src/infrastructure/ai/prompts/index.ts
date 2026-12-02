@@ -176,9 +176,13 @@ ESTADO DO ALUNO:
 ${JSON.stringify(payload, null, 2)}
 
 Regras:
-- Respeite exatamente o total de minutos disponivel e os minutos por idioma.
-- Cada bloco tem no minimo 3 e no maximo 10 minutos.
+- A sessao e CURTA: no maximo 15 minutos no total, somando todos os blocos.
+  Um plano que passe disso sera descartado. Profundidade vem de cada bloco, nao da quantidade.
+- Minutos por bloco: contrast 1, review 1, structure 2, vocabulary 2, foco 2 a 3, compare 2.
 - Sempre comece cada idioma por revisao (pillar LEARN, type "review") se houver itens vencidos.
+- Alem do nucleo, a sessao tem UM unico bloco de foco, num idioma so: a competencia mais
+  necessaria hoje entre listening, dictation, reading, speaking, shadowing e grammar.
+  Nunca writing nem tutor (nao tem fim definido).
 - OBRIGATORIO: todo idioma recebe um bloco "structure" (formacao de frase) e um bloco
   "vocabulary" hoje. Sao os dois blocos que sustentam a promessa do produto -- o mesmo
   conceito aprendido em todos os idiomas, e a regra de montagem da frase de cada um.
@@ -188,8 +192,8 @@ Regras:
   de formacao de frase que ele nao consegue ler nao ensina nada. Nesse caso e o bloco
   "alphabet" que e obrigatorio, e o plano sem ele sera descartado.
 - OBRIGATORIO tambem, quando houver dois ou mais idiomas e o dia comportar: a sessao ABRE
-  com um bloco "contrast" (pillar LEARN, 5 minutos) e FECHA com um bloco "compare" (pillar
-  LIVE, 4 minutos). Os dois atravessam os idiomas -- sao a mesma frase em todos -- e
+  com um bloco "contrast" (pillar LEARN, 1 minuto) e FECHA com um bloco "compare" (pillar
+  LIVE, 2 minutos). Os dois atravessam os idiomas -- sao a mesma frase em todos -- e
   aparecem UMA vez cada na sessao inteira, nunca um por idioma. Ponha no "languageCode"
   deles o idioma prioritario, so porque todo bloco precisa de um dono.
   A ordem nao e detalhe: o contraste guiado vem antes porque intercalar os idiomas sem

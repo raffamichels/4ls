@@ -18,6 +18,7 @@ import {
   MissionPlan,
   pillarForType,
   planSession,
+  SESSION_MAX_MINUTES,
   PlannedActivity,
 } from './mission.engine';
 
@@ -86,12 +87,19 @@ export class StudyService {
     // dela, e pedir por idioma dentro do laco seriam quatro varreduras.
     const interference = await this.traps.interferenceCountByLanguage(userId);
 
-    // Tipos das ultimas 3 sessoes, por idioma, para forcar variedade.
+    /*
+     * Tipos das ultimas sessoes, por idioma, para o foco do dia rodar.
+     *
+     * A janela cobre mais de uma semana de sessoes curtas: o foco e uma vaga
+     * por dia, e o rodizio so funciona se o planejador lembrar das oito
+     * competencias candidatas -- com tres dias de memoria, as duas mais fracas
+     * se alternariam para sempre e o resto nunca voltaria.
+     */
     const recentActivities = await this.prisma.activity.findMany({
       where: { session: { userId } },
-      include: { language: { select: { code: true } } },
+      select: { type: true, language: { select: { code: true } } },
       orderBy: { createdAt: 'desc' },
-      take: 40,
+      take: 150,
     });
 
     const languages: LanguageState[] = [];
@@ -122,7 +130,6 @@ export class StudyService {
         interferenceErrors: interference[code] ?? 0,
         recentTypes: recentActivities
           .filter((a) => a.language.code === code)
-          .slice(0, 6)
           .map((a) => a.type),
       });
     }
@@ -164,7 +171,7 @@ export class StudyService {
 
     // A IA e refinamento opcional: se falhar, seguimos com o plano deterministico.
     if (useAi && this.ai.hasProvider()) {
-      plan = await this.refineWithAi(userId, languages, totalMinutes, plan);
+      plan = await this.refineWithAi(userId, languages, plan.totalMinutes, plan);
     }
 
     const languageIds = await this.languageIdMap();
@@ -198,7 +205,9 @@ export class StudyService {
         return tx.studySession.create({
           data: {
             userId,
-            plannedMinutes: totalMinutes,
+            // O que o dia realmente pede, e nao o teto: e esse o numero que o
+            // dashboard mostra ao aluno.
+            plannedMinutes: plan.totalMinutes,
             plan: plan as unknown as object,
             rationale: plan.rationale,
             activities: {
@@ -298,7 +307,9 @@ export class StudyService {
         !coversAll ||
         !keepsDaily ||
         !keepsFrame ||
-        Math.abs(planned - totalMinutes) > 10
+        // O teto do dia vale para a IA tambem: o refinamento existe para
+        // escolher melhor, nao para alongar a sessao.
+        planned > SESSION_MAX_MINUTES
       ) {
         this.logger.warn('Plano da IA rejeitado pela validacao; usando o plano deterministico.');
         return fallback;
