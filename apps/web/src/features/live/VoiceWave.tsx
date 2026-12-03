@@ -23,15 +23,27 @@ export function VoiceWave({ stream, active }: { stream: MediaStream | null; acti
       return;
     }
 
-    const AudioCtx =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const context = new AudioCtx();
-    void context.resume().catch(() => undefined);
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 64;
-    const source = context.createMediaStreamSource(stream);
-    source.connect(analyser);
+    // O audio da outra ponta chega como um stream ainda sem faixa por alguns
+    // instantes, e ligar o analisador nele lanca erro. As barras sao enfeite:
+    // se nao der para medir o volume, ficam paradas e a conversa segue.
+    if (stream.getAudioTracks().length === 0) return;
+
+    let context: AudioContext;
+    let analyser: AnalyserNode;
+    let source: MediaStreamAudioSourceNode;
+    try {
+      const AudioCtx =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      context = new AudioCtx();
+      void context.resume().catch(() => undefined);
+      analyser = context.createAnalyser();
+      analyser.fftSize = 64;
+      source = context.createMediaStreamSource(stream);
+      source.connect(analyser);
+    } catch {
+      return;
+    }
 
     const data = new Uint8Array(analyser.frequencyBinCount);
     let frame = 0;

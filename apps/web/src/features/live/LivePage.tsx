@@ -170,7 +170,7 @@ export function LivePage() {
 
           <Transcript turns={call.turns} />
 
-          <div className="sticky bottom-0 mt-4 flex gap-3 bg-snow pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+          <div className="sticky bottom-0 mt-4 flex gap-3 border-t-2 border-ink bg-snow pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
             <button className="btn-blue flex-1" onClick={call.toggleMute} disabled={call.state !== 'live'}>
               {call.muted ? 'Ligar microfone' : 'Silenciar'}
             </button>
@@ -366,7 +366,7 @@ function Debrief({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-[100dvh] bg-snow pt-[env(safe-area-inset-top)]">
+    <div className="min-h-[100dvh] pt-[env(safe-area-inset-top)]">
       <main className="mx-auto max-w-xl px-4 py-6">{children}</main>
     </div>
   );
