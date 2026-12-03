@@ -250,7 +250,11 @@ export function LivePage() {
 
 function Transcript({ turns }: { turns: TranscriptTurn[] }) {
   const bottom = useRef<HTMLDivElement>(null);
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [turns]);
+  // Com chaves de proposito: o Chrome novo devolve uma Promise do scrollIntoView,
+  // e um efeito que devolve algo que nao e funcao derruba a tela na limpeza.
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [turns]);
 
   return (
     <div className="flex-1 space-y-2 overflow-y-auto">
