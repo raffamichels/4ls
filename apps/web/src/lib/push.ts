@@ -42,18 +42,21 @@ export async function enablePush(): Promise<PushState> {
   if (!data.publicKey) throw new Error('As notificações ainda não foram configuradas na API.');
 
   const reg = await registration();
+  const options = { userVisibleOnly: true, applicationServerKey: base64UrlToBytes(data.publicKey.trim()) };
   let sub: PushSubscription;
   try {
-    sub =
-      (await reg.pushManager.getSubscription()) ??
-      (await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: base64UrlToBytes(data.publicKey),
-      }));
+    sub = (await reg.pushManager.getSubscription()) ?? (await subscribeWithRetry(reg, options));
   } catch (err) {
-    // Erro do proprio navegador (servico de push do Chrome), nao da API:
-    // vira mensagem legivel em vez de um "Error" sem pista.
-    throw new Error(`O navegador recusou a inscrição: ${(err as Error).message || (err as Error).name}`);
+    // Erro do proprio navegador (servico de push), nao da API. "push service
+    // error" e o navegador sem conseguir falar com o servidor de push dele:
+    // rede que bloqueia (Wi-Fi, VPN, DNS com bloqueador), Play Services parado,
+    // ou falha passageira.
+    const detail = (err as Error).message || (err as Error).name;
+    throw new Error(
+      /push service/i.test(detail)
+        ? 'O navegador não conseguiu falar com o serviço de notificações do Google. Tente de novo no 4G, com VPN e bloqueador de anúncios desligados. Se continuar, reinicie o celular.'
+        : `O navegador recusou a inscrição: ${detail}`,
+    );
   }
 
   const json = sub.toJSON();
@@ -62,6 +65,19 @@ export async function enablePush(): Promise<PushState> {
   // e nao as 18h de amanha.
   await api.post('/notifications/test');
   return 'on';
+}
+
+/** O servico de push falha de vez em quando sem motivo: uma segunda tentativa resolve a maioria. */
+async function subscribeWithRetry(
+  reg: ServiceWorkerRegistration,
+  options: PushSubscriptionOptionsInit,
+): Promise<PushSubscription> {
+  try {
+    return await reg.pushManager.subscribe(options);
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return reg.pushManager.subscribe(options);
+  }
 }
 
 export async function disablePush(): Promise<PushState> {
