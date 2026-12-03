@@ -48,7 +48,7 @@ export function InstallGuide({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-50 flex items-end justify-center bg-eel/40 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Instalar o 4L"
+      aria-label="Instalar o Postcards"
       onClick={onClose}
     >
       <div
@@ -161,12 +161,12 @@ const GUIDES: Record<InstallPlatform, Guide> = {
     title: 'Já está instalado',
     subtitle: 'Você está usando o app, não o navegador.',
     steps: [],
-    note: 'O ícone do 4L já está na sua tela de início.',
+    note: 'O ícone do Postcards já está na sua tela de início.',
   },
 
   prompt: {
     emoji: '📲',
-    title: 'Instalar o 4L',
+    title: 'Instalar o Postcards',
     subtitle: 'Abre em tela cheia, direto da tela de início.',
     steps: [],
     note: 'Seu navegador permite instalar com um toque. O app ocupa poucos megabytes e abre sem barra de endereço.',
@@ -193,7 +193,7 @@ const GUIDES: Record<InstallPlatform, Guide> = {
       'Abra o <strong>Safari</strong> e cole o endereço.',
       'Toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>.',
     ],
-    note: 'Chrome, Firefox e Edge no iPhone não conseguem instalar — é uma limitação do iOS, não do 4L.',
+    note: 'Chrome, Firefox e Edge no iPhone não conseguem instalar — é uma limitação do iOS, não do Postcards.',
   },
 
   'in-app': {
@@ -226,7 +226,7 @@ const GUIDES: Record<InstallPlatform, Guide> = {
     subtitle: 'Chrome e Edge instalam pela barra de endereço.',
     steps: [
       'Procure o ícone de <strong>instalar</strong> (um monitor com uma seta) no fim da barra de endereço.',
-      'Ou abra o menu <strong>⋮</strong> e escolha <strong>Instalar 4L</strong>.',
+      'Ou abra o menu <strong>⋮</strong> e escolha <strong>Instalar Postcards</strong>.',
       'Confirme em <strong>Instalar</strong>.',
     ],
   },
@@ -236,7 +236,7 @@ const GUIDES: Record<InstallPlatform, Guide> = {
     title: 'Este navegador não instala',
     subtitle: 'O Firefox no computador não suporta instalação de apps web.',
     steps: [
-      'Abra o 4L no <strong>Chrome</strong>, <strong>Edge</strong> ou no navegador do celular.',
+      'Abra o Postcards no <strong>Chrome</strong>, <strong>Edge</strong> ou no navegador do celular.',
       'Use o botão de instalar por lá.',
     ],
     note: 'No celular, o Firefox para Android consegue: use "Adicionar à tela inicial" no menu.',

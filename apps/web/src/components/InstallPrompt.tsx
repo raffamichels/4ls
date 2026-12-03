@@ -26,7 +26,7 @@ export function InstallPrompt() {
   if (banner === 'update') {
     return (
       <BannerShell tone="border-macaw bg-macaw-soft">
-        <p className="min-w-0 flex-1 text-sm font-medium text-macaw-dark">Tem uma versão nova do 4L.</p>
+        <p className="min-w-0 flex-1 text-sm font-medium text-macaw-dark">Tem uma versão nova do Postcards.</p>
         <button className="btn-blue shrink-0 px-5 py-2 text-sm" onClick={applyUpdate}>
           Atualizar
         </button>
@@ -36,8 +36,8 @@ export function InstallPrompt() {
 
   return (
     <BannerShell tone="border-swan bg-white">
-      {/* "Instale o 4L no celular" nao cabia ao lado do botao e chegava ao
-          aluno como "Instale o 4L no ...". Texto curto o bastante para nunca
+      {/* "Instale o Postcards no celular" nao cabia ao lado do botao e chegava ao
+          aluno como "Instale o Postcards no ...". Texto curto o bastante para nunca
           truncar; o detalhe fica para o guia, que tem a tela inteira. */}
       <p className="min-w-0 flex-1 truncate text-sm font-medium text-eel">
         Instalar o app

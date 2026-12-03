@@ -94,7 +94,7 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
 
         {/* Por cima das faixas, alinhado com a coluna do formulario. */}
         <div className="absolute inset-x-0 top-[calc(env(safe-area-inset-top)+3.5rem)] mx-auto max-w-sm px-6">
-          <p className="font-display text-[28px] font-bold tracking-tight text-white">4L</p>
+          <p className="font-display text-[28px] font-bold tracking-tight text-white">Postcards</p>
           <p className="mt-1.5 text-sm text-latte">Inglês e espanhol, uma frase de cada vez.</p>
         </div>
       </div>

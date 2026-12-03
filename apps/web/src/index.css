@@ -27,7 +27,7 @@
     color-scheme: light;
   }
   body {
-    @apply bg-snow font-sans text-eel antialiased;
+    @apply bg-snow font-sans font-semibold text-eel antialiased;
     /*
       Conteudo de estudo quebra palavra quando nao cabe (compostos alemaes em
       360px). `break-word` so quebra quando a palavra realmente nao cabe.
@@ -55,7 +55,7 @@
 @layer components {
   /* Painel: branco sobre o creme, sem borda -- o contraste ja separa. */
   .card {
-    @apply rounded-2xl bg-white p-5;
+    @apply rounded-3xl border-2 border-swan bg-white p-5;
   }
 
   /*
@@ -63,25 +63,36 @@
     tracos que denunciavam o visual gerado. O toque continua tendo resposta
     fisica -- o botao encolhe um pouco --, so que sem a espessura.
   */
+  /*
+    Botao de jogo: uma peca com espessura. A borda de baixo e o "lado" da peca;
+    no toque ela some e o botao desce os mesmos pixels, como tecla apertada.
+  */
   .btn {
     @apply relative inline-flex min-h-[3.25rem] select-none items-center justify-center gap-2
-           rounded-xl px-5 py-3
-           text-base font-semibold
-           transition-[transform,background-color,color,opacity] duration-150 ease-out
-           active:scale-[0.97]
+           rounded-2xl border-b-4 px-5 py-3
+           font-display text-[17px] font-bold leading-tight
+           transition-[transform,background-color,color,opacity,border-width] duration-100 ease-out
+           active:translate-y-1 active:border-b-0
            disabled:pointer-events-none disabled:opacity-45;
   }
   .btn-primary {
-    @apply btn bg-accent text-white hover:bg-accent-dark;
+    @apply btn border-accent-dark bg-accent text-white hover:brightness-105;
   }
   .btn-blue {
-    @apply btn bg-espresso text-white hover:bg-espresso-2;
+    @apply btn border-[#0E1830] bg-espresso text-white hover:bg-espresso-2;
   }
   .btn-danger {
-    @apply btn bg-cardinal text-white hover:bg-cardinal-dark;
+    @apply btn border-cardinal-dark bg-cardinal text-white;
   }
   .btn-ghost {
-    @apply btn border border-swan bg-transparent text-eel hover:bg-white;
+    @apply btn border-2 border-b-4 border-swan bg-white text-eel;
+  }
+  .btn-ghost:active {
+    @apply border-b-2;
+  }
+  /* O botao de jogar: amarelo, o mais chamativo da tela. So um por tela. */
+  .btn-play {
+    @apply btn border-[#B98600] bg-honey text-eel hover:brightness-105;
   }
   /* Acao secundaria discreta: sem peca -- ela nao compete. */
   .btn-plain {
@@ -104,11 +115,11 @@
            bg-accent-soft text-accent-dark;
   }
   .section-title {
-    @apply font-display text-base font-semibold text-eel;
+    @apply font-display text-lg font-bold leading-tight text-eel;
   }
   /* Rotulo menor, para subdivisoes dentro de uma secao ja titulada. */
   .section-label {
-    @apply text-[13px] font-medium text-wolf;
+    @apply text-[13px] font-bold uppercase tracking-wide text-wolf;
   }
   /* Titulo grande de tela, no lugar do cabecalho fixo que saiu. */
   .page-title {
@@ -120,18 +131,18 @@
     substituiu a grade de cartoes iguais.
   */
   .list-group {
-    @apply overflow-hidden rounded-xl bg-white;
+    @apply overflow-hidden rounded-3xl border-2 border-swan bg-white;
   }
   .list-row {
-    @apply flex min-h-14 items-center gap-3 px-4 transition-colors duration-150 active:bg-[#F6EEE8];
+    @apply flex min-h-14 items-center gap-3 px-4 transition-colors duration-150 active:bg-snow;
   }
   .list-row + .list-row {
-    @apply border-t border-[#F1EAE4];
+    @apply border-t-2 border-swan;
   }
 
   /* Seletor de duas ou tres opcoes, com o polegar branco. */
   .segmented {
-    @apply relative grid auto-cols-fr grid-flow-col gap-[3px] rounded-[10px] bg-[#EDE3DB] p-[3px];
+    @apply relative grid auto-cols-fr grid-flow-col gap-[3px] rounded-[10px] bg-swan p-[3px];
   }
   .segmented > button,
   .segmented > a {

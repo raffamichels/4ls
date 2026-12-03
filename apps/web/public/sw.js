@@ -19,7 +19,7 @@
  * aluno com o app ja instalado pode continuar vendo a interface velha depois
  * de um deploy, concluindo que a correcao nao saiu.
  */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = `4l-shell-${VERSION}`;
 const ASSETS = `4l-assets-${VERSION}`;
 
@@ -140,7 +140,7 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(data.title || '4L', {
+    self.registration.showNotification(data.title || 'Postcards', {
       body: data.body || '',
       icon: '/icon-192.png',
       badge: '/icon-192.png',

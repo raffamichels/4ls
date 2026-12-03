@@ -23,49 +23,49 @@ export default {
          * `hare` e `wolf` foram escolhidos para passar 4.5:1 sobre o creme --
          * texto apagado que ninguem consegue ler nao e discreto, e quebrado.
          */
-        snow: '#F9F2ED',
-        swan: '#E7DFD9',
-        hare: '#766D68',
-        wolf: '#5A524D',
-        eel: '#2B2826',
+        snow: '#FBF2DC',
+        swan: '#EADFC4',
+        hare: '#6E6858',
+        wolf: '#4D4A40',
+        eel: '#1B2A49',
         white: '#FFFFFF',
 
         // A cor da acao: todo botao principal, a aba ativa, o proximo passo.
-        accent: '#A9603A',
-        'accent-dark': '#7A4426',
-        'accent-soft': '#F2E3D7',
+        accent: '#D9531C',
+        'accent-dark': '#A83C0E',
+        'accent-soft': '#FCE3D2',
 
         // Os blocos escuros (topo do inicio, login, missao concluida). E o
         // mesmo tom do texto principal: o escuro do app e um so.
-        espresso: '#2B2826',
-        'espresso-2': '#3A3532',
-        'espresso-3': '#4A4440',
+        espresso: '#1B2A49',
+        'espresso-2': '#26375C',
+        'espresso-3': '#34487A',
         // Texto sobre espresso.
-        latte: '#D8CFC9',
+        latte: '#C9D3E8',
 
         // Acerto. Verde-oliva, nao verde de semaforo.
-        grass: '#5E7A4E',
-        'grass-dark': '#46613A',
-        'grass-soft': '#E6EDDF',
+        grass: '#3E8E5A',
+        'grass-dark': '#2B6B42',
+        'grass-soft': '#DDF0E2',
 
         // Informacao, selecao -- e o ingles.
-        macaw: '#3F6584',
-        'macaw-dark': '#2F5674',
-        'macaw-soft': '#DCE6EE',
+        macaw: '#1F7A80',
+        'macaw-dark': '#145A5E',
+        'macaw-soft': '#D8EEEE',
 
         // Erro. Tijolo, distinto do caramelo da acao.
-        cardinal: '#B54A3C',
-        'cardinal-dark': '#8E3328',
-        'cardinal-soft': '#F6DDD7',
+        cardinal: '#D0453A',
+        'cardinal-dark': '#A32F26',
+        'cardinal-soft': '#FADDD9',
 
         // Recompensa: XP, sequencia, nivel. Caramelo claro.
-        bee: '#B86E40',
-        'bee-dark': '#7A4426',
-        'bee-soft': '#F2E3D7',
+        bee: '#C47F00',
+        'bee-dark': '#8A5A00',
+        'bee-soft': '#FDF0C8',
         // O caramelo claro que brilha sobre o espresso.
-        honey: '#E3B392',
+        honey: '#F9C22E',
 
-        beak: '#B86E40',
+        beak: '#C47F00',
 
         // Ameixa: o que e raro/desbloqueavel.
         humpback: '#7B5A86',
@@ -78,21 +78,21 @@ export default {
         'forest-soft': '#DDEAE5',
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['Nunito', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         /*
          * `font-serif` era o titulo desde o diario de bordo e esta em quase 150
          * lugares. Ele agora aponta para a Sora: e o papel ("isto e titulo")
          * que se manteve, nao a serifa.
          */
-        serif: ['Sora', 'Inter', 'ui-sans-serif', 'sans-serif'],
-        display: ['Sora', 'Inter', 'ui-sans-serif', 'sans-serif'],
+        serif: ['"Baloo 2"', 'Sora', 'Inter', 'ui-sans-serif', 'sans-serif'],
+        display: ['"Baloo 2"', 'Sora', 'Inter', 'ui-sans-serif', 'sans-serif'],
         /*
          * Mesmo raciocinio: `font-mono` marcava NUMERO (XP, nivel, contagem).
          * Numero em fonte de terminal era um dos tracos de "app gerado". Ele
          * vira Inter com algarismos tabulares (ver index.css); codigo de
          * verdade usa `font-code`.
          */
-        mono: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['Nunito', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         code: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       borderRadius: {
@@ -107,6 +107,40 @@ export default {
         spring: 'cubic-bezier(.3,1.3,.5,1)',
       },
       keyframes: {
+        /* --- Jogo --- */
+        // O personagem parado: respira.
+        bob: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-5px)' },
+        },
+        // Quem esta falando: um pulinho curto.
+        talk: {
+          '0%, 100%': { transform: 'translateY(0) rotate(0)' },
+          '30%': { transform: 'translateY(-7px) rotate(-1.5deg)' },
+          '60%': { transform: 'translateY(0) rotate(1deg)' },
+        },
+        // Estrela caindo no lugar.
+        star: {
+          '0%': { transform: 'scale(0) rotate(-140deg)', opacity: '0' },
+          '65%': { transform: 'scale(1.3) rotate(12deg)', opacity: '1' },
+          '100%': { transform: 'none', opacity: '1' },
+        },
+        // O anel que chama para a fase do dia.
+        beacon: {
+          '0%': { transform: 'scale(0.9)', opacity: '0.7' },
+          '100%': { transform: 'scale(1.9)', opacity: '0' },
+        },
+        // O postal chegando: cai girando e assenta.
+        postcard: {
+          '0%': { transform: 'translateY(-60px) rotate(-14deg) scale(0.7)', opacity: '0' },
+          '60%': { transform: 'translateY(6px) rotate(3deg) scale(1.03)', opacity: '1' },
+          '100%': { transform: 'rotate(-2deg)', opacity: '1' },
+        },
+        confetti: {
+          '0%': { transform: 'translate3d(0,0,0) rotate(0)', opacity: '1' },
+          '100%': { transform: 'translate3d(var(--dx), 105vh, 0) rotate(var(--rot))', opacity: '0.9' },
+        },
+
         /* --- Entrada --- */
         rise: {
           from: { opacity: '0', transform: 'translateY(12px)' },
@@ -186,9 +220,9 @@ export default {
         },
         // O XP terminando de contar.
         glow: {
-          '0%': { textShadow: '0 0 0 rgba(227,179,146,0)' },
-          '40%': { textShadow: '0 0 24px rgba(227,179,146,.55)' },
-          '100%': { textShadow: '0 0 0 rgba(227,179,146,0)' },
+          '0%': { textShadow: '0 0 0 rgba(249,194,46,0)' },
+          '40%': { textShadow: '0 0 24px rgba(249,194,46,.55)' },
+          '100%': { textShadow: '0 0 0 rgba(249,194,46,0)' },
         },
 
         /* --- Fundo do login --- */
@@ -210,6 +244,12 @@ export default {
         },
       },
       animation: {
+        bob: 'bob 2.6s ease-in-out infinite',
+        talk: 'talk 0.55s ease-in-out',
+        star: 'star 0.5s cubic-bezier(.3,1.3,.5,1) both',
+        beacon: 'beacon 1.6s ease-out infinite',
+        postcard: 'postcard 0.7s cubic-bezier(.2,.7,.2,1) both',
+        confetti: 'confetti 2.4s cubic-bezier(.2,.6,.4,1) both',
         /*
          * As entradas usam `backwards` e nao `both`: o estado final da
          * animacao fica sendo o estilo normal do elemento. Com `both`, a

@@ -6,6 +6,8 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { activityTheme, languageTheme, PILLAR_LABEL } from '../../lib/ui';
 import { api } from '../../services/api';
 import { SessionActivity, StudySession } from '../../types';
+import { JOURNEY_KEY } from '../game/journey';
+import { Victory } from '../game/Victory';
 import { GenericRunner } from './GenericRunner';
 import { ReviewRunner } from './ReviewRunner';
 
@@ -68,6 +70,7 @@ export function SessionPage() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['session', 'today'] });
+      queryClient.invalidateQueries({ queryKey: JOURNEY_KEY });
       setFinished({
         xp: data.session?.xpEarned ?? 0,
         achievements: (data.newAchievements ?? []).map((a: { name: string }) => a.name),
@@ -79,14 +82,14 @@ export function SessionPage() {
     return (
       <Shell>
         <div className="mx-auto max-w-md space-y-3 pt-20 text-center">
-          <p className="animate-fade font-display text-lg font-semibold text-eel">Montando sua sessão...</p>
+          <p className="animate-fade font-display text-xl font-bold text-eel">Montando a fase...</p>
         </div>
       </Shell>
     );
   }
 
   if (finished) {
-    return <FinishedScreen xp={finished.xp} achievements={finished.achievements} onHome={() => navigate('/')} />;
+    return <Victory xp={finished.xp} achievements={finished.achievements} onHome={() => navigate('/')} />;
   }
 
   const done = session.activities.filter((a) => a.completed).length;
@@ -98,23 +101,21 @@ export function SessionPage() {
       <Shell>
         <div className="mx-auto max-w-md space-y-5 pt-12 text-center">
           <div>
-            <h1 className="font-serif text-2xl font-semibold text-eel">
-              Todos os blocos foram feitos
-            </h1>
+            <h1 className="font-serif text-3xl font-extrabold text-eel">Fase completa!</h1>
             <p className="text-sm text-wolf">
-              Feche a sessão para registrar o streak e receber o bônus de conclusão.
+              Carimbe o postal de hoje para contar as estrelas e manter a sequência.
             </p>
           </div>
           <button
-            className="btn-primary w-full py-4 text-base"
+            className="btn-play w-full py-4 text-xl"
             onClick={() => completeSession.mutate(session.id)}
             disabled={completeSession.isPending || session.completed}
           >
             {session.completed
-              ? 'Sessão já concluída'
+              ? 'Postal já carimbado'
               : completeSession.isPending
                 ? 'Fechando...'
-                : 'Concluir sessão'}
+                : 'Carimbar o postal'}
           </button>
           <button className="btn-plain w-full" onClick={() => navigate('/')}>
             Voltar
@@ -220,105 +221,6 @@ function Shell({ header, children }: { header?: React.ReactNode; children: React
         </header>
       )}
       <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
-    </div>
-  );
-}
-
-/**
- * Conta de 0 ate `target` com desaceleracao no fim.
- *
- * O numero do XP subindo e a recompensa da tela -- um "+110" parado le como
- * extrato, o mesmo numero chegando la le como ganho. Quem pediu menos
- * movimento recebe o valor final direto.
- */
-function useCountUp(target: number, delay = 250, duration = 1000): number {
-  const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || target <= 0) {
-      setValue(target);
-      return;
-    }
-    let raf = 0;
-    const start = performance.now() + delay;
-    const tick = (now: number) => {
-      const t = Math.max(0, Math.min(1, (now - start) / duration));
-      setValue(Math.round(target * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, delay, duration]);
-
-  return value;
-}
-
-/**
- * O fim do dia.
- *
- * Era o personagem grande comemorando; agora e o bloco escuro do app com o XP
- * contando em caramelo. O momento continua sendo o maior da sessao -- so que a
- * festa e o numero, nao um boneco.
- */
-function FinishedScreen({
-  xp,
-  achievements,
-  onHome,
-}: {
-  xp: number;
-  achievements: string[];
-  onHome: () => void;
-}) {
-  const shown = useCountUp(xp);
-  const date = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-
-  return (
-    <div className="flex min-h-[100dvh] flex-col bg-snow">
-      <section className="bg-espresso px-5 pb-8 pt-[calc(env(safe-area-inset-top)+3.5rem)]">
-        <div className="mx-auto max-w-md">
-          <p className="animate-fade text-[13px] text-latte first-letter:uppercase">{date}</p>
-          <h1 className="mt-1.5 animate-fade font-display text-3xl font-bold tracking-tight text-white">
-            Missão concluída
-          </h1>
-          <p
-            className={`mt-6 font-display text-[3.25rem] font-bold leading-none tabular-nums text-honey ${
-              shown === xp ? 'animate-glow' : ''
-            }`}
-            aria-label={`Mais ${xp} XP`}
-          >
-            +{shown} XP
-          </p>
-          <p className="mt-4 animate-rise text-sm text-latte [animation-delay:300ms]">
-            O dia de hoje entrou na sua sequência.
-          </p>
-        </div>
-      </section>
-
-      <div className="mx-auto w-full max-w-md flex-1 space-y-3 px-4 pt-6">
-        {achievements.length > 0 && (
-          <>
-            <p className="section-label animate-rise px-1 [animation-delay:600ms]">Novas conquistas</p>
-            <ul className="list-group animate-rise [animation-delay:660ms]">
-              {achievements.map((name, i) => (
-                <li
-                  key={name}
-                  className="list-row animate-rise text-[15px] font-medium text-eel"
-                  style={{ animationDelay: `${720 + i * 90}ms` }}
-                >
-                  {name}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
-
-      <div className="mx-auto w-full max-w-md animate-rise px-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-6 [animation-delay:900ms]">
-        <button className="btn-primary w-full" onClick={onHome}>
-          Voltar ao início
-        </button>
-      </div>
     </div>
   );
 }

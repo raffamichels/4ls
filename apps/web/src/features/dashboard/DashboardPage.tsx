@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { InstallButton } from '../../components/InstallPrompt';
 import { ProgressBar } from '../../components/ProgressBar';
 import { activityTheme, languageTheme, scoreTone, SKILL_LABEL } from '../../lib/ui';
 import { api } from '../../services/api';
-import { useAuthStore } from '../../stores/auth.store';
-import { DashboardData, DashboardLanguage, SessionActivity, XpSummary } from '../../types';
+import { DashboardData, DashboardLanguage, SessionActivity } from '../../types';
+import { Album } from '../game/Album';
+import { GameMap } from '../game/GameMap';
+import { useJourney } from '../game/journey';
 import { BossCard } from './BossCard';
 import { GoalCard } from './GoalCard';
 import { PracticePicker } from './PracticePicker';
@@ -47,8 +48,6 @@ function maxXp(type: string): number {
 
 export function DashboardPage() {
   const navigate = useNavigate();
-  const user = useAuthStore((s) => s.user);
-
   const { data, isLoading, isError } = useQuery<DashboardData>({
     queryKey: ['dashboard'],
     queryFn: async () => {
@@ -57,9 +56,11 @@ export function DashboardPage() {
     },
   });
 
-  if (isLoading) return <LoadingState />;
+  const journey = useJourney();
 
-  if (isError || !data) {
+  if (isLoading || journey.isLoading) return <LoadingState />;
+
+  if (isError || !data || !journey.data) {
     return (
       <div className="card bg-cardinal-soft">
         <p className="font-display font-semibold text-cardinal-dark">Não deu para carregar seu dia.</p>
@@ -72,32 +73,23 @@ export function DashboardPage() {
   const done = session.activities.filter((a) => a.completed).length;
   const total = session.activities.length;
   const nextIndex = session.activities.findIndex((a) => !a.completed);
-  const allDone = total > 0 && done === total;
-
+  
   // O XP que ainda esta em jogo hoje -- o teto, porque o valor real depende de
   // quanto ele acerta: e o que transforma a lista numa recompensa a conquistar.
   const xpLeft = session.activities
     .filter((a) => !a.completed)
     .reduce((sum, a) => sum + maxXp(a.type), 0);
 
-  const languageNames = [...new Set(session.activities.map((a) => a.languageName))];
-
   return (
     <div className="space-y-6">
-      <div>
-        <DayHeader name={user?.name} xp={xp} streak={streak.current} />
-
-        <MissionCard
-          allDone={allDone}
-          completed={session.completed}
-          done={done}
-          total={total}
-          languages={languageNames}
-          minutes={session.plannedMinutes}
-          xpLeft={xpLeft}
-          onStart={() => navigate('/sessao')}
-        />
-      </div>
+      <GameMap
+        data={data}
+        journey={journey.data}
+        blocksLeft={total - done}
+        blocksTotal={total}
+        xpLeft={xpLeft}
+        onPlay={() => navigate('/sessao')}
+      />
 
       {/*
         O "porque" da sessao continua sendo requisito do produto: o aluno precisa
@@ -112,7 +104,7 @@ export function DashboardPage() {
       {total > 0 && (
         <section className="space-y-2">
           <div className="flex items-baseline justify-between px-1">
-            <h2 className="section-label">Blocos de hoje</h2>
+            <h2 className="section-label">A fase de hoje, bloco a bloco</h2>
             <span className="text-[13px] text-wolf">
               {done} de {total}
             </span>
@@ -130,6 +122,8 @@ export function DashboardPage() {
           </ol>
         </section>
       )}
+
+      <Album journey={journey.data} />
 
       <ReminderRow />
 
@@ -167,134 +161,6 @@ export function DashboardPage() {
         </div>
       )}
     </div>
-  );
-}
-
-function greeting(date: Date): string {
-  const hour = date.getHours();
-  if (hour < 5) return 'Boa noite';
-  if (hour < 12) return 'Bom dia';
-  if (hour < 18) return 'Boa tarde';
-  return 'Boa noite';
-}
-
-/**
- * O topo escuro: quem voce e, a sequencia e quanto falta para o proximo nivel.
- *
- * Ele sangra ate a borda da tela no celular (as margens negativas desfazem o
- * `px-4`/`pt` do Layout) e vira um bloco arredondado a partir do `sm`, onde a
- * coluna de conteudo ja nao ocupa a largura toda.
- */
-function DayHeader({ name, xp, streak }: { name?: string; xp: XpSummary; streak: number }) {
-  const { progress } = xp;
-  const now = new Date();
-  const date = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const firstName = name?.split(' ')[0];
-
-  return (
-    <section className="-mx-4 -mt-[calc(env(safe-area-inset-top)+1.5rem)] bg-espresso px-5 pb-24 pt-[calc(env(safe-area-inset-top)+1.75rem)] sm:mx-0 sm:mt-0 sm:rounded-3xl sm:pt-6">
-      <div className="flex animate-fade items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs text-latte first-letter:uppercase">{date}</p>
-          <p className="truncate font-display text-lg font-semibold text-white">
-            {greeting(now)}
-            {firstName ? `, ${firstName}` : ''}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <InstallButton className="lg:hidden" />
-          <span
-            className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-espresso-3 font-semibold text-accent-soft"
-            aria-hidden
-          >
-            {firstName?.[0]?.toUpperCase() ?? '4'}
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-[18px] flex gap-2.5">
-        <div className="flex-1 animate-rise rounded-[14px] bg-espresso-2 px-3.5 py-3 [animation-delay:60ms]">
-          <p className="text-[11px] text-latte">Sequência</p>
-          <p className="mt-1 font-display text-base font-semibold text-white">
-            {streak} {streak === 1 ? 'dia' : 'dias'}
-          </p>
-        </div>
-        <div
-          className="min-w-0 flex-[1.6] animate-rise rounded-[14px] bg-espresso-2 px-3.5 py-3 [animation-delay:110ms]"
-          title={`Nível ${progress.level} — ${progress.title}`}
-        >
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="text-[11px] text-latte">Nível {progress.level}</p>
-            <p className="truncate text-[11px] text-honey">faltam {progress.xpRemaining} XP</p>
-          </div>
-          <div
-            className="mt-2 h-1.5 overflow-hidden rounded-full bg-espresso-3"
-            role="progressbar"
-            aria-label="Progresso do nível"
-            aria-valuenow={progress.percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div
-              className="h-full origin-left animate-fill rounded-full bg-bee transition-[width] duration-500 ease-out"
-              style={{ width: `${progress.percent}%` }}
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** O card caramelo da missao, sobreposto a borda de baixo do topo escuro. */
-function MissionCard({
-  allDone,
-  completed,
-  done,
-  total,
-  languages,
-  minutes,
-  xpLeft,
-  onStart,
-}: {
-  allDone: boolean;
-  completed: boolean;
-  done: number;
-  total: number;
-  languages: string[];
-  minutes: number;
-  xpLeft: number;
-  onStart: () => void;
-}) {
-  const left = total - done;
-  const title = allDone
-    ? 'Missão concluída'
-    : done > 0
-      ? `Faltam ${left} ${left === 1 ? 'bloco' : 'blocos'}`
-      : `${total} ${total === 1 ? 'bloco' : 'blocos'} para hoje`;
-
-  const details = [
-    new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(languages),
-    minutes ? `cerca de ${minutes} min` : null,
-    xpLeft > 0 ? `até +${xpLeft} XP` : null,
-  ].filter(Boolean);
-
-  return (
-    <section className="relative -mt-[4.5rem] animate-rise rounded-2xl bg-accent p-5 [animation-delay:160ms] sm:mx-4">
-      <span className="inline-block rounded-lg bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent-dark">
-        Missão de hoje
-      </span>
-      <p className="mt-3 font-display text-xl font-semibold leading-snug text-white">{title}</p>
-      {details.length > 0 && <p className="mt-1.5 text-xs text-[#F8E9DE]">{details.join(' · ')}</p>}
-
-      <button
-        className="press mt-4 inline-flex min-h-11 items-center rounded-xl bg-white px-5 text-sm font-semibold text-accent-dark transition-colors hover:bg-accent-soft disabled:opacity-60"
-        onClick={onStart}
-        disabled={completed || total === 0}
-      >
-        {completed ? 'Tudo feito por hoje' : done > 0 ? `Continuar · ${done} de ${total}` : 'Começar missão'}
-      </button>
-    </section>
   );
 }
 
@@ -477,7 +343,7 @@ function LanguageCard({ language }: { language: DashboardLanguage }) {
 function LoadingState() {
   return (
     <div className="space-y-4">
-      <div className="h-40 animate-pulse rounded-2xl bg-white" />
+      <div className="h-[70vh] animate-pulse rounded-3xl bg-white" />
       <div className="h-8 w-56 animate-pulse rounded-xl bg-white" />
       <div className="space-y-2">
         <div className="h-20 animate-pulse rounded-xl bg-white" />

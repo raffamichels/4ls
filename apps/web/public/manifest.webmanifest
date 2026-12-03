@@ -1,14 +1,14 @@
 {
-  "name": "4L — um idioma por dia",
-  "short_name": "4L",
-  "description": "Inglês e espanhol em blocos curtos, todo dia.",
+  "name": "Postcards",
+  "short_name": "Postcards",
+  "description": "Duas cidades, dois idiomas, uma fase por dia.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F9F2ED",
-  "theme_color": "#F9F2ED",
+  "background_color": "#1B2A49",
+  "theme_color": "#1B2A49",
   "lang": "pt-BR",
   "categories": ["education"],
   "icons": [
@@ -23,8 +23,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Estudar agora",
-      "short_name": "Estudar",
+      "name": "Jogar a fase de hoje",
+      "short_name": "Jogar",
       "url": "/sessao",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },

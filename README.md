@@ -1,6 +1,16 @@
-# Raffael 4L
+# Postcards (antes "4L")
 
-Sistema operacional pessoal para aquisição de idiomas — inglês e espanhol em 12 a 15 minutos por dia.
+Jogo mobile de aprendizado de idiomas — inglês e espanhol, uma fase de 12 a 15 minutos por dia.
+
+## O jogo
+
+Você é um viajante escrevendo um guia de duas cidades. Maya te guia por Portland (inglês) e Lucía por Valência (espanhol); as duas são rivais e você é o juiz.
+
+- **Mapa** (tela inicial): um capítulo por semana, sete fases. A fase do dia é a sessão de estudo de sempre; concluída, vira medalha com 1 a 3 estrelas pela nota média (≥ 65 dá duas, ≥ 85 dá três).
+- **Postais:** cada fase rende um postal com uma frase, a mesma em inglês e em espanhol. O álbum fica no início, abaixo do mapa.
+- **História:** cenas de abertura e fim de capítulo e duas falas antes de cada fase (Maya em inglês, Lucía em espanhol, tradução atrás de um toque). O roteiro está em `apps/web/src/features/game/story.ts`; depois do último capítulo escrito, eles voltam em ciclo.
+- **Nada tem tabela própria:** a jornada é derivada das sessões concluídas (`GET /game/journey`, regra em `apps/api/src/modules/game/journey.ts`), a partir de `JOURNEY_EPOCH`. As cenas já vistas ficam no `localStorage` do aparelho.
+- **Arte:** `apps/web/public/game/`. Os personagens são recortes de UMA imagem aprovada; o movimento é CSS sobre a mesma imagem, para o personagem nunca mudar entre cenas. As posições das plataformas do mapa (`NODE_SPOTS`) são medidas da imagem.
 
 > **Alemão e russo saíram do estudo.** O produto nasceu com quatro idiomas (inglês, espanhol, alemão, russo), passou por um curto período só com inglês e alemão, e hoje ensina inglês e espanhol. Boa parte deste documento ainda descreve o design da época dos quatro. Cadastro, seed e sessão usam só inglês e espanhol. O conteúdo escrito de alemão e russo continua nos catálogos, e o histórico de quem os estudou continua no banco — só a matrícula foi removida (`npm run db:retire-languages`; quem já tinha conta volta ao espanhol com `npm run db:enroll-languages`).
 

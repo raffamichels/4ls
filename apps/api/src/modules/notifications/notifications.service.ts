@@ -62,7 +62,7 @@ export class NotificationsService {
   async test(userId: string) {
     const sent = await this.sendToUser(userId, {
       title: 'Lembrete ativado',
-      body: 'É assim que o 4L vai te chamar às 18h, com o que tem na sessão do dia.',
+      body: 'É assim que o Postcards vai te chamar às 18h, com o que tem na sessão do dia.',
       tag: 'test',
       url: '/',
     });

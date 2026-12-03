@@ -7,7 +7,7 @@ import { BaseIcon, CardsIcon, HomeIcon, LogoutIcon, PuzzleIcon } from './Icons';
 import { InstallButton, InstallPrompt } from './InstallPrompt';
 
 const NAV = [
-  { to: '/', label: 'Hoje', Icon: HomeIcon },
+  { to: '/', label: 'Mapa', Icon: HomeIcon },
   { to: '/vocabulario', label: 'Palavras', Icon: CardsIcon },
   { to: '/estruturas', label: 'Estruturas', Icon: PuzzleIcon },
   /*
@@ -60,7 +60,7 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-snow">
       {/* Barra lateral (desktop) */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-swan bg-snow px-3 py-6 lg:flex">
-        <span className="mb-6 px-3 font-display text-2xl font-bold tracking-tight text-eel">4L</span>
+        <span className="mb-6 px-3 font-display text-2xl font-bold tracking-tight text-eel">Postcards</span>
 
         <nav className="flex flex-1 flex-col gap-1">
           {NAV.map(({ to, label, Icon }) => (
@@ -71,7 +71,7 @@ export function Layout({ children }: { children: ReactNode }) {
               className={({ isActive }) =>
                 `press flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
                   isActive
-                    ? 'bg-accent-soft font-semibold text-accent-dark'
+                    ? 'bg-honey font-extrabold text-eel'
                     : 'text-wolf hover:bg-white hover:text-eel'
                 }`
               }
@@ -113,7 +113,7 @@ export function Layout({ children }: { children: ReactNode }) {
       */}
       <nav
         ref={tabbarRef}
-        className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t border-swan bg-white pb-[env(safe-area-inset-bottom)] pt-2 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t-2 border-swan bg-white pb-[env(safe-area-inset-bottom)] pt-2 lg:hidden"
       >
         {NAV.map(({ to, label, Icon }) => (
           <NavLink
@@ -122,7 +122,7 @@ export function Layout({ children }: { children: ReactNode }) {
             end={to === '/'}
             className={({ isActive }) =>
               `tab flex min-w-0 flex-col items-center gap-0.5 pb-2 text-[11px] leading-tight transition-colors ${
-                isActive ? 'font-semibold text-accent-dark' : 'font-medium text-hare'
+                isActive ? 'font-extrabold text-eel' : 'font-bold text-hare'
               }`
             }
           >
@@ -135,7 +135,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 */}
                 <span
                   className={`tab-ico flex h-8 w-14 items-center justify-center rounded-full ${
-                    isActive ? 'animate-pill bg-accent-soft' : ''
+                    isActive ? 'animate-pill border-b-[3px] border-[#B98600] bg-honey' : ''
                   }`}
                 >
                   <Icon className="h-[22px] w-[22px]" />

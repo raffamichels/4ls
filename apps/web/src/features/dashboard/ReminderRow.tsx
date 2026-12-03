@@ -23,7 +23,7 @@ export function ReminderRow() {
   if (state === 'denied') {
     return (
       <p className="rounded-xl border border-swan bg-white px-4 py-3 text-xs leading-snug text-wolf">
-        As notificações do 4L estão bloqueadas neste aparelho. Para receber o lembrete das 18h,
+        As notificações do Postcards estão bloqueadas neste aparelho. Para receber o lembrete das 18h,
         libere em Configurações do Chrome → Notificações.
       </p>
     );
