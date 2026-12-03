@@ -23,6 +23,8 @@ export interface Line {
   text: string;
   /** Traducao, quando a fala nao e em portugues. */
   pt?: string;
+  /** Pose de quem fala. Sem ela, a cena escolhe pela pontuacao (`poseFor`). */
+  pose?: 'idle' | 'talk' | 'cheer' | 'think';
 }
 
 export interface FaseStory {
@@ -64,6 +66,7 @@ export const CHAPTERS: Chapter[] = [
       },
       {
         who: 'lucia',
+        pose: 'cheer',
         text: '¡Hola! Soy Lucía. No le hagas caso: Valencia es mejor. Ya lo verás.',
         pt: 'Oi! Eu sou a Lucía. Não liga pra ela: Valência é melhor. Você vai ver.',
       },
@@ -77,7 +80,7 @@ export const CHAPTERS: Chapter[] = [
         text: 'Pero primero tienes que aprender a hablar. Una fase al día.',
         pt: 'Mas primeiro você precisa aprender a falar. Uma fase por dia.',
       },
-      { who: 'you', text: 'Fechado. Uma fase por dia, um postal por fase.' },
+      { who: 'you', text: 'Fechado. Uma fase por dia, um postal por fase.', pose: 'cheer' },
     ],
     fases: [
       {
@@ -184,7 +187,7 @@ export const CHAPTERS: Chapter[] = [
     outro: [
       { who: 'narrator', text: 'Você já tem rotina em duas cidades. O guia ganhou o segundo capítulo.' },
       { who: 'lucia', text: 'Ahora viene lo importante: la gente.', pt: 'Agora vem o importante: as pessoas.' },
-      { who: 'maya', text: 'For once, she is right.', pt: 'Pela primeira vez, ela tem razão.' },
+      { who: 'maya', text: 'For once, she is right.', pt: 'Pela primeira vez, ela tem razão.', pose: 'think' },
     ],
   },
   {

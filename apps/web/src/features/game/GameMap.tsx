@@ -7,6 +7,13 @@ import { SceneOverlay } from './SceneOverlay';
 import { chapterAt, faseScene, hasSeen, Line, markSeen } from './story';
 
 /**
+ * Quantos mapas existem em `public/game/map-N.webp`. Todos tem as plataformas
+ * nas mesmas posicoes (sao variacoes do primeiro), entao `NODE_SPOTS` vale
+ * para todos; os capitulos alternam entre eles.
+ */
+const MAPS = 2;
+
+/**
  * A tela inicial do jogo: o mapa da semana, com a fase de hoje esperando.
  *
  * O mapa mostra UM capitulo (sete fases, uma por dia). O que ja foi jogado
@@ -158,7 +165,7 @@ export function GameMap({
       {/* --------------------------------------------------------- mapa */}
       <div className="relative mx-auto aspect-[768/1376] w-full max-w-md overflow-hidden bg-macaw-dark">
         <img
-          src="/game/map-1.webp"
+          src={`/game/map-${(viewing % MAPS) + 1}.webp`}
           alt=""
           aria-hidden
           draggable={false}
@@ -206,7 +213,7 @@ export function GameMap({
                   {!dayOver && (
                     <span className="absolute bottom-0 h-6 w-16 animate-beacon rounded-[50%] border-4 border-white" aria-hidden />
                   )}
-                  <Character id="traveler" motion="idle" className="relative h-[5.25rem]" />
+                  <Character id="traveler" pose={dayOver ? 'cheer' : 'idle'} motion="idle" className="relative h-[5.25rem]" />
                   <span
                     className={`absolute top-2 whitespace-nowrap rounded-2xl border-b-4 px-3 py-1.5 font-display text-sm font-extrabold ${side} ${
                       dayOver ? 'border-black/20 bg-white text-wolf' : 'animate-pop border-[#B98600] bg-honey text-eel'

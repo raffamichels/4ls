@@ -126,7 +126,7 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
         </h1>
 
         <div className="mt-3 flex justify-center">
-          <Stars count={fase.stars} size="h-14 w-14" animate />
+          <Stars count={fase.stars} size="h-12 w-12" animate />
         </div>
 
         <p
@@ -146,13 +146,13 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
             <p lang="en" className="rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-sm font-bold text-eel">
               {cheer.maya}
             </p>
-            <Character id="maya" bust motion="idle" className="mt-1 h-20" />
+            <Character id="maya" pose={fase.stars === 3 ? 'cheer' : 'talk'} motion="idle" className="mt-1 h-36" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col items-end">
             <p lang="es" className="rounded-2xl rounded-br-sm bg-white px-3 py-2 text-sm font-bold text-eel">
               {cheer.lucia}
             </p>
-            <Character id="lucia" bust motion="idle" className="mt-1 h-20 [animation-delay:-0.9s]" />
+            <Character id="lucia" pose={fase.stars === 3 ? 'cheer' : 'talk'} motion="idle" className="mt-1 h-36 [animation-delay:-0.9s]" />
           </div>
         </div>
 
@@ -170,7 +170,7 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
         )}
       </div>
 
-      <div className="relative z-20 mx-auto w-full max-w-md px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-5">
+      <div className="sticky bottom-0 z-20 mx-auto w-full max-w-md bg-espresso px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-3">
         <button className="btn-play w-full text-xl" onClick={onHome}>
           Voltar ao mapa
         </button>

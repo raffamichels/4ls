@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AudioButton } from '../../components/AudioButton';
-import { Character, CharacterId } from './Character';
+import { Character, CharacterId, poseFor } from './Character';
 import { Line, Speaker, SPEAKER } from './story';
 
 const STAGE: Record<Speaker, { bg: string; character: CharacterId | null }> = {
@@ -76,6 +76,7 @@ export function SceneOverlay({ lines, onDone }: { lines: Line[]; onDone: () => v
           <Character
             key={`${line.who}-${index}`}
             id={stage.character}
+            pose={line.pose ?? poseFor(line.text)}
             motion="talk"
             className="max-h-full w-auto origin-bottom drop-shadow-[0_10px_0_rgba(0,0,0,0.18)]"
           />
