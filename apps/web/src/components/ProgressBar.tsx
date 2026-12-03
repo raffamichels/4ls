@@ -17,11 +17,11 @@ export function ProgressBar({
   trackClassName?: string;
 }) {
   const percentage = max === 0 ? 0 : Math.min(100, Math.max(0, Math.round((value / max) * 100)));
-  const height = size === 'lg' ? 'h-2.5' : size === 'sm' ? 'h-1.5' : 'h-2';
+  const height = size === 'lg' ? 'h-4' : size === 'sm' ? 'h-2.5' : 'h-3';
 
   return (
     <div
-      className={`${height} w-full overflow-hidden rounded-full ${trackClassName}`}
+      className={`${height} w-full overflow-hidden rounded-full border-[1.5px] border-ink ${trackClassName === 'bg-swan' ? 'bg-paper' : trackClassName}`}
       role="progressbar"
       aria-valuenow={percentage}
       aria-valuemin={0}

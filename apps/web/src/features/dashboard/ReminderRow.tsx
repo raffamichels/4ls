@@ -22,7 +22,7 @@ export function ReminderRow() {
 
   if (state === 'denied') {
     return (
-      <p className="rounded-xl border border-swan bg-white px-4 py-3 text-xs leading-snug text-wolf">
+      <p className="rounded-xl border border-ink bg-paper px-4 py-3 text-xs leading-snug text-wolf">
         As notificações do Postcards estão bloqueadas neste aparelho. Para receber o lembrete das 18h,
         libere em Configurações do Chrome → Notificações.
       </p>
@@ -47,7 +47,7 @@ export function ReminderRow() {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-eel">Lembrete às 18h</p>
           <p className="text-xs leading-snug text-wolf">
-            Com o que tem na sessão do dia. Se até as 21h não tiver estudado, mais um aviso.
+            Avisa o que tem na fase do dia. Se até as 21h você não tiver estudado, vem mais um aviso.
           </p>
         </div>
         <button className="btn-primary shrink-0 px-4" onClick={enable} disabled={busy}>

@@ -189,7 +189,7 @@ function Letters({
           {letter.trap && <TrapNote trap={letter.trap} />}
 
           {example && (
-            <div className="flex items-center gap-3 border-t border-swan pt-4">
+            <div className="flex items-center gap-3 border-t border-ink/25 pt-4">
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-hare">Onde ela aparece</p>
                 <p lang={lesson.languageCode} className="font-serif text-2xl text-eel">
@@ -303,7 +303,7 @@ function WordCard({
       </div>
 
       {open ? (
-        <div className="space-y-1 border-t border-swan pt-3">
+        <div className="space-y-1 border-t border-ink/25 pt-3">
           <p className="font-mono text-sm text-macaw-dark">{word.reading}</p>
           <p className="font-serif text-lg font-semibold text-eel">{word.meaning}</p>
         </div>
@@ -311,7 +311,7 @@ function WordCard({
         <button
           type="button"
           onClick={onReveal}
-          className="tap-target w-full rounded-md border border-swan bg-snow px-4 py-3 text-sm text-wolf transition-colors"
+          className="tap-target w-full rounded-md border border-ink/30 bg-snow px-4 py-3 text-sm text-wolf transition-colors"
         >
           Mostrar leitura e significado
         </button>

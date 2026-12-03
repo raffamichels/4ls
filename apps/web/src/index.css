@@ -27,7 +27,10 @@
     color-scheme: light;
   }
   body {
-    @apply bg-snow font-sans font-semibold text-eel antialiased;
+    @apply bg-snow font-sans font-medium text-eel antialiased;
+    /* Papel pontilhado de caderno de viagem: pontos de tinta bem fracos. */
+    background-image: radial-gradient(rgba(27, 42, 73, 0.13) 1px, transparent 1px);
+    background-size: 18px 18px;
     /*
       Conteudo de estudo quebra palavra quando nao cabe (compostos alemaes em
       360px). `break-word` so quebra quando a palavra realmente nao cabe.
@@ -55,7 +58,7 @@
 @layer components {
   /* Painel: branco sobre o creme, sem borda -- o contraste ja separa. */
   .card {
-    @apply rounded-3xl border-2 border-swan bg-white p-5;
+    @apply rounded-lg border-2 border-ink bg-paper p-4;
   }
 
   /*
@@ -69,30 +72,27 @@
   */
   .btn {
     @apply relative inline-flex min-h-[3.25rem] select-none items-center justify-center gap-2
-           rounded-2xl border-b-4 px-5 py-3
-           font-display text-[17px] font-bold leading-tight
-           transition-[transform,background-color,color,opacity,border-width] duration-100 ease-out
-           active:translate-y-1 active:border-b-0
+           rounded-xl border-2 border-ink px-5 py-3 shadow-ink
+           font-display text-[17px] font-extrabold leading-tight
+           transition-[transform,box-shadow,background-color,color,opacity] duration-100 ease-out
+           active:translate-y-1 active:shadow-none
            disabled:pointer-events-none disabled:opacity-45;
   }
   .btn-primary {
-    @apply btn border-accent-dark bg-accent text-white hover:brightness-105;
+    @apply btn bg-accent text-white;
   }
   .btn-blue {
-    @apply btn border-[#0E1830] bg-espresso text-white hover:bg-espresso-2;
+    @apply btn bg-ink text-white shadow-[0_4px_0_#0B1226];
   }
   .btn-danger {
-    @apply btn border-cardinal-dark bg-cardinal text-white;
+    @apply btn bg-cardinal text-white;
   }
   .btn-ghost {
-    @apply btn border-2 border-b-4 border-swan bg-white text-eel;
-  }
-  .btn-ghost:active {
-    @apply border-b-2;
+    @apply btn bg-paper text-eel;
   }
   /* O botao de jogar: amarelo, o mais chamativo da tela. So um por tela. */
   .btn-play {
-    @apply btn border-[#B98600] bg-honey text-eel hover:brightness-105;
+    @apply btn bg-honey text-eel;
   }
   /* Acao secundaria discreta: sem peca -- ela nao compete. */
   .btn-plain {
@@ -102,28 +102,28 @@
   }
 
   .input {
-    @apply w-full rounded-xl border border-swan bg-white px-4 py-3 text-base font-normal
+    @apply w-full rounded-lg border-2 border-ink bg-paper px-4 py-3 text-base font-medium
            text-eel placeholder:text-hare
-           outline-none transition-[border-color,box-shadow] duration-200
-           focus:border-accent focus:ring-1 focus:ring-accent;
+           outline-none transition-shadow duration-150
+           focus:shadow-[3px_3px_0_#F9C22E];
   }
   .label {
-    @apply mb-1.5 block text-[13px] font-semibold text-eel;
+    @apply mb-1 block text-sm font-bold text-eel;
   }
   .chip {
-    @apply inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold
-           bg-accent-soft text-accent-dark;
+    @apply inline-flex items-center gap-1 rounded border-[1.5px] border-current px-1.5 py-0.5 text-xs font-bold
+           text-accent-dark;
   }
   .section-title {
-    @apply font-display text-lg font-bold leading-tight text-eel;
+    @apply font-display text-[1.35rem] font-extrabold leading-tight tracking-[-0.01em] text-eel;
   }
   /* Rotulo menor, para subdivisoes dentro de uma secao ja titulada. */
   .section-label {
-    @apply text-[13px] font-bold uppercase tracking-wide text-wolf;
+    @apply font-hand text-[1.45rem] font-bold leading-none text-macaw-dark;
   }
   /* Titulo grande de tela, no lugar do cabecalho fixo que saiu. */
   .page-title {
-    @apply font-display text-[2rem] font-bold leading-tight tracking-[-0.02em] text-eel;
+    @apply font-display text-[2.4rem] font-extrabold leading-[0.95] tracking-[-0.03em] text-eel;
   }
 
   /*
@@ -131,18 +131,18 @@
     substituiu a grade de cartoes iguais.
   */
   .list-group {
-    @apply overflow-hidden rounded-3xl border-2 border-swan bg-white;
+    @apply border-y-2 border-ink;
   }
   .list-row {
-    @apply flex min-h-14 items-center gap-3 px-4 transition-colors duration-150 active:bg-snow;
+    @apply flex min-h-14 items-center gap-3 px-1 transition-colors duration-150 active:bg-honey/30;
   }
   .list-row + .list-row {
-    @apply border-t-2 border-swan;
+    @apply border-t-2 border-dashed border-ink/25;
   }
 
   /* Seletor de duas ou tres opcoes, com o polegar branco. */
   .segmented {
-    @apply relative grid auto-cols-fr grid-flow-col gap-[3px] rounded-[10px] bg-swan p-[3px];
+    @apply relative grid auto-cols-fr grid-flow-col gap-[3px] rounded-lg border-2 border-ink bg-paper p-[3px];
   }
   .segmented > button,
   .segmented > a {
@@ -154,7 +154,7 @@
     @apply font-semibold text-eel;
   }
   .segmented-thumb {
-    @apply absolute bottom-[3px] left-[3px] top-[3px] rounded-lg bg-white shadow-[0_1px_2px_rgba(43,40,38,.12)]
+    @apply absolute bottom-[3px] left-[3px] top-[3px] rounded-[5px] bg-honey
            transition-transform duration-300 ease-out;
   }
 

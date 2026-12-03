@@ -124,7 +124,7 @@ export function VocabularyRunner({
                 <div
                   key={entry.languageCode}
                   className={`rounded-md border px-3.5 py-3 ${
-                    isTarget ? `${theme.border} ${theme.soft}` : 'border-swan bg-white'
+                    isTarget ? `${theme.border} ${theme.soft}` : 'border-ink bg-paper'
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -168,7 +168,7 @@ export function VocabularyRunner({
       </div>
 
       <LessonFooter
-        detail="Os dois idiomas entram juntos — é assim que um segura a memória do outro."
+        detail="Os dois idiomas entram juntos."
       >
         <SkipButton onSkip={onSkip} />
         <button
@@ -332,7 +332,7 @@ function CrossCheck({
         title={checked ? (isCorrect ? 'Isso mesmo' : `Resposta certa: ${question.answer}`) : undefined}
         detail={
           checked
-            ? `"${question.gloss}" — o mesmo conceito nos dois idiomas.`
+            ? `"${question.gloss}": o mesmo conceito nos dois idiomas.`
             : 'Toque na alternativa para responder.'
         }
       >

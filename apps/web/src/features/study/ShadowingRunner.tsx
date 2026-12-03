@@ -86,7 +86,7 @@ export function ShadowingRunner({
       <div className="card flex min-h-[16rem] flex-col items-center justify-center gap-3 text-center">
         <p className="font-serif text-lg font-semibold text-eel">Separando as frases...</p>
         <p className="max-w-sm text-sm text-wolf">
-          Frases que você já estudou — é por já saber o que elas dizem que dá para imitar o ritmo.
+          São frases que você já estudou. Agora é imitar o ritmo.
         </p>
       </div>
     );
@@ -133,8 +133,8 @@ export function ShadowingRunner({
           <p className="font-serif text-lg font-semibold text-eel">das palavras saíram</p>
           <p className="max-w-sm text-sm text-wolf">
             {average >= 70
-              ? 'A frase está saindo inteira. É isso que a fala livre precisa por baixo.'
-              : 'Repetir a mesma frase várias vezes seguidas é o atalho aqui — não é trapaça, é o método.'}
+              ? 'A frase está saindo inteira.'
+              : 'Repita a mesma frase várias vezes seguidas. Aqui pode.'}
           </p>
         </div>
         <LessonFooter tone={average >= 70 ? 'correct' : 'neutral'} title={`${scores.length} frases`}>
@@ -265,13 +265,13 @@ export function ShadowingRunner({
             {result.extra.length > 0 && (
               <p className="text-xs text-wolf">
                 Também ouvi: {result.extra.join(', ')}. Se for tudo assim, provavelmente é o
-                microfone ou o idioma do reconhecimento — não a sua fala.
+                microfone ou o idioma do reconhecimento, e não a sua fala.
               </p>
             )}
           </div>
         ) : (
           <button className="btn-ghost w-full" onClick={() => setRevealed(true)} disabled={revealed}>
-            Não peguei — mostrar a frase
+            Não peguei, mostrar a frase
           </button>
         )}
 
@@ -294,8 +294,7 @@ export function ShadowingRunner({
 
         {!speaker.naturalVoice && (
           <p className="text-xs text-hare">
-            Usando a voz do navegador — configure um provider de voz no backend para imitar uma voz
-            natural.
+            Usando a voz do navegador.
           </p>
         )}
       </div>
@@ -324,7 +323,7 @@ export function ShadowingRunner({
               ? 'Ouça primeiro. Depois repita assim que o áudio terminar.'
               : busy === 'conferindo'
                 ? 'Conferindo o que você falou...'
-                : 'Fale agora, imitando o ritmo — não só as palavras.'
+                : 'Fale agora, imitando o ritmo e não só as palavras.'
           }
         >
           <SkipButton onSkip={onSkip} />
@@ -392,8 +391,7 @@ function Unscored({
         </div>
 
         <p className="rounded-md border border-bee bg-bee-soft px-3 py-2 text-xs leading-snug text-bee-dark">
-          Este navegador não reconhece fala, então a nota é sua. O exercício é o mesmo: ouça,
-          repita em voz alta e só depois confira o texto.
+          Este navegador não reconhece fala, então a nota é sua. Ouça, repita em voz alta e só depois confira o texto.
         </p>
 
         <div className="card space-y-3 text-center">
@@ -417,7 +415,7 @@ function Unscored({
           </div>
         ) : (
           <button className="btn-ghost w-full" onClick={() => setRevealed(true)}>
-            Já repeti — mostrar a frase
+            Já repeti, mostrar a frase
           </button>
         )}
 
@@ -436,7 +434,7 @@ function Unscored({
                   className={`tap-target flex items-center justify-center rounded-md border px-2 py-4 text-sm transition-colors ${
                     self === option.value
                       ? 'border-macaw bg-macaw-soft text-macaw-dark'
-                      : 'border-swan bg-white text-wolf'
+                      : 'border-ink bg-paper text-wolf'
                   }`}
                 >
                   {option.label}

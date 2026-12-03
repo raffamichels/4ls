@@ -154,7 +154,7 @@ function Explanation({
                 {example.parts.map((part, i) => (
                   <span
                     key={`${part.text}-${i}`}
-                    className="rounded-md border border-swan bg-snow px-2.5 py-1.5"
+                    className="rounded-md border border-ink/30 bg-snow px-2.5 py-1.5"
                   >
                     <span className="block text-sm font-medium leading-tight text-eel">
                       {part.text}
@@ -274,7 +274,7 @@ function AssemblyDrills({
           <p className="text-sm font-semibold text-wolf">
             {score >= 70
               ? 'Esse padrão está firmando.'
-              : 'Este padrão volta, porque ele destrava todas as outras frases.'}
+              : 'Este padrão ainda volta.'}
           </p>
         </div>
         <LessonFooter tone={score >= 70 ? 'correct' : 'neutral'} title={`${score}% de acerto`}>
@@ -320,7 +320,7 @@ function AssemblyDrills({
         </div>
 
         {/* Linha de montagem: o que ja foi escolhido, na ordem. */}
-        <div className="min-h-[5.5rem] rounded-lg border border-dashed border-swan bg-snow p-2.5">
+        <div className="min-h-[5.5rem] rounded-lg border border-dashed border-ink/30 bg-snow p-2.5">
           {picked.length === 0 ? (
             <p className="p-1 text-sm text-hare">Toque nas peças na ordem certa.</p>
           ) : (
@@ -332,7 +332,7 @@ function AssemblyDrills({
                   onClick={() => setPicked((p) => p.filter((_, i) => i !== position))}
                   lang={lesson.languageCode}
                   aria-label={`Remover ${drill.scrambled[pieceIndex]}`}
-                  className="min-h-11 rounded-md border border-macaw bg-white px-3 py-2 text-base text-macaw-dark transition-colors"
+                  className="min-h-11 rounded-md border border-macaw bg-paper px-3 py-2 text-base text-macaw-dark transition-colors"
                 >
                   {drill.scrambled[pieceIndex]}
                 </button>
@@ -356,7 +356,7 @@ function AssemblyDrills({
                 onClick={() => setPicked((p) => [...p, pieceIndex])}
                 lang={lesson.languageCode}
                 className={`min-h-11 rounded-md border px-3 py-2 text-base transition-colors ${
-                  used ? 'border-dashed border-swan bg-snow text-hare/40' : 'border-swan bg-white text-eel'
+                  used ? 'border-dashed border-ink/30 bg-snow text-hare/40' : 'border-ink bg-paper text-eel'
                 }`}
               >
                 {piece}

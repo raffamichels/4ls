@@ -154,7 +154,7 @@ function GoalForm({
       <div>
         <p className="section-label">{current ? 'Mudar a meta' : 'Defina uma meta'}</p>
         <p className="mt-1 text-sm text-wolf">
-          Aonde você quer chegar, e até quando. O app mede o caminho pelos exames de promoção.
+          Aonde você quer chegar, e até quando. Os exames de promoção marcam o caminho.
         </p>
       </div>
 

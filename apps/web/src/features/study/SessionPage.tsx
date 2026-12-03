@@ -163,7 +163,7 @@ export function SessionPage() {
       <div key={current.id} className="lesson-pad animate-page space-y-5">
         <div className="flex items-center gap-3">
           <span
-            className={`flex h-12 w-12 shrink-0 animate-pop items-center justify-center rounded-xl font-display text-lg font-semibold ${
+            className={`flex h-12 w-12 shrink-0 animate-pop items-center justify-center rounded-lg border-2 border-ink font-display text-lg font-extrabold ${
               crossLanguage ? 'bg-accent-soft text-accent-dark' : `${language.soft} ${language.text}`
             }`}
           >
@@ -214,9 +214,9 @@ function Shell({ header, children }: { header?: React.ReactNode; children: React
   return (
     // 100dvh, e nao 100vh: no celular a barra de endereco entra e sai, e com
     // `vh` a tela fica mais alta que o visivel e o fim do conteudo some.
-    <div className="min-h-[100dvh] bg-snow">
+    <div className="min-h-[100dvh]">
       {header && (
-        <header className="sticky top-0 z-10 bg-snow/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <header className="sticky top-0 z-10 border-b-2 border-ink bg-snow pt-[env(safe-area-inset-top)]">
           <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">{header}</div>
         </header>
       )}

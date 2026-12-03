@@ -173,7 +173,7 @@ export function AssessmentRunner({
           </button>
         </LessonFooter>
       ) : (
-        <LessonFooter detail="Sem dica e sem repetir — é isto que faz a nota valer.">
+        <LessonFooter detail="Sem dica e sem repetir.">
           <SkipButton onSkip={onSkip} label="Sair da prova" confirmLabel="Sair mesmo?" />
         </LessonFooter>
       )}
@@ -266,7 +266,7 @@ function Result({
           <p className="max-w-sm text-sm text-wolf">
             {score >= 75
               ? 'O que você aprendeu há um mês continua lá.'
-              : 'Parte do que você deu por aprendido escorregou — o plano dos próximos dias vai puxar para cá.'}
+              : 'Parte do que você deu por aprendido escorregou. Os próximos dias puxam para cá.'}
           </p>
         </div>
 
@@ -290,7 +290,7 @@ function Result({
 
       <LessonFooter
         tone={score >= 75 ? 'correct' : 'neutral'}
-        detail="Esta nota fica guardada. É com ela que dá para comparar este mês com o próximo."
+        detail="Esta nota fica guardada para comparar com a do mês que vem."
       >
         <button className="btn-primary flex-1 px-10 sm:flex-none" onClick={() => onFinish(score)}>
           Concluir

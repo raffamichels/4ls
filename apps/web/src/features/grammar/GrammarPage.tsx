@@ -79,8 +79,7 @@ export function GrammarPage() {
       <header className="space-y-1">
         <h1 className="page-title">Estruturas</h1>
         <p className="text-sm text-wolf">
-          Cada ponto aparece comparado com o português e com o outro idioma que você estuda: um
-          confirma sua intuição, o outro a quebra.
+          Cada ponto aparece ao lado do português e do outro idioma que você estuda.
         </p>
       </header>
 

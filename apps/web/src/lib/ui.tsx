@@ -35,7 +35,7 @@ const LANGUAGE_THEMES: Record<string, LanguageTheme> = {
     bg: 'bg-wolf',
     text: 'text-wolf',
     soft: 'bg-snow',
-    border: 'border-swan',
+    border: 'border-ink/25',
   },
   en: {
     mark: 'w',

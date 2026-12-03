@@ -103,7 +103,7 @@ export function DrillRunner({
           <p className="max-w-sm text-sm text-wolf">
             {generate.isError
               ? errorMessage(generate.error)
-              : 'Frases paralelas e armadilhas de interferência, feitas em cima deste contraste.'}
+              : 'Frases para completar e para corrigir, em cima deste contraste.'}
           </p>
         </div>
 
@@ -207,7 +207,7 @@ export function DrillRunner({
       {/* As versoes de apoio ficam ANTES da pergunta: e delas que o aluno deve
           deduzir a resposta, entao elas precisam ser lidas primeiro. */}
       {drill.shown.length > 0 && (
-        <div className="space-y-1.5 rounded-lg border border-swan bg-snow p-3">
+        <div className="space-y-1.5 rounded-lg border border-ink/30 bg-snow p-3">
           {drill.shown.map((line, i) => (
             <div key={`${line.lang}-${i}`} className="flex items-center gap-2.5">
               <span aria-hidden className="w-6 shrink-0 text-center font-serif">

@@ -12,7 +12,7 @@ function columnStyle(column: TopicColumn): string {
   if (column.isTarget) return 'border-macaw bg-macaw-soft';
   if (column.role === 'ally') return 'border-grass/40 bg-grass-soft';
   if (column.role === 'contrast') return 'border-cardinal/40 bg-cardinal-soft';
-  return 'border-swan bg-white';
+  return 'border-ink bg-paper';
 }
 
 function roleLabel(column: TopicColumn): string | null {
@@ -148,7 +148,7 @@ export function TopicView({
           <span className="font-mono text-xs text-hare">
             {Math.min(column + 1, data.columns.length)}/{data.columns.length}
           </span>
-          <span className="text-xs text-hare">idiomas — deslize para comparar</span>
+          <span className="text-xs text-hare">idiomas, deslize para comparar</span>
         </div>
       </section>
 

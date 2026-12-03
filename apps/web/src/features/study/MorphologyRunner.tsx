@@ -140,7 +140,7 @@ function Table({
               >
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="font-mono text-[11px] uppercase tracking-wide text-hare">
+                    <p className="text-xs font-bold text-hare">
                       {info.name}
                       {info.locked && ' · ainda não'}
                     </p>
@@ -175,7 +175,7 @@ function Table({
         </div>
       </div>
 
-      <LessonFooter detail="A tabela sai da tela no treino — é produzindo a forma que ela firma.">
+      <LessonFooter detail="No treino a tabela sai da tela.">
         <SkipButton onSkip={onSkip} />
         <button className="btn-primary flex-1 px-10 sm:flex-none" onClick={onContinue}>
           Treinar
@@ -241,8 +241,8 @@ function Drills({
           </p>
           <p className="max-w-sm text-sm text-wolf">
             {score >= 70
-              ? 'A terminação está firmando — e ela vale para todas as palavras deste padrão.'
-              : 'O caso mais fraco volta amanhã: é ele que trava as frases desta função.'}
+              ? 'A terminação está firmando. Ela vale para todas as palavras deste padrão.'
+              : 'O caso mais fraco volta amanhã.'}
           </p>
         </div>
         <LessonFooter tone={score >= 70 ? 'correct' : 'neutral'} title={`${score}% de acerto`}>
@@ -287,7 +287,7 @@ function Drills({
           a lista de formas seria só copiar de cima.
         */}
         <div>
-          <p className="font-mono text-xs uppercase tracking-wide text-hare">
+          <p className="text-xs font-bold text-hare">
             {info?.name ?? drill.slotId}
           </p>
           <p className="font-serif text-base italic text-wolf">{info?.question}</p>

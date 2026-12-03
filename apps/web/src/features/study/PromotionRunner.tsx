@@ -162,8 +162,7 @@ function Briefing({
         </div>
 
         <p className="rounded-md border border-bee bg-bee-soft px-4 py-3 text-sm leading-snug text-bee-dark">
-          Sem dica e sem segunda tentativa. Se não passar, o chefe volta em uma semana — e o plano
-          do dia ataca o que faltou até lá.
+          Sem dica e sem segunda tentativa. Se não passar, o chefe volta em uma semana e o plano do dia ataca o que faltou até lá.
         </p>
       </div>
 
@@ -240,7 +239,7 @@ function Exam({
         </div>
 
         {startsRound && (
-          <div className="rounded-md border border-swan bg-white px-4 py-2">
+          <div className="rounded-md border border-ink bg-paper px-4 py-2">
             <p className="section-title">{ROUND[item.round].title}</p>
             <p className="text-xs text-wolf">{ROUND[item.round].blurb}</p>
           </div>
@@ -288,7 +287,7 @@ function Exam({
           </button>
         </LessonFooter>
       ) : (
-        <LessonFooter detail="Sem dica e sem repetir — é isto que faz o nível valer.">
+        <LessonFooter detail="Sem dica e sem repetir.">
           <SkipButton onSkip={onSkip} label="Desistir" confirmLabel="Desistir mesmo?" />
         </LessonFooter>
       )}
@@ -433,8 +432,7 @@ function Result({
                 {exam.languageName} agora é {result.level}
               </p>
               <p className="max-w-sm text-sm text-wolf">
-                O conteúdo sobe junto: as frases, os textos e as aulas deste idioma passam a vir no
-                nível novo.
+                O conteúdo sobe junto. As frases, os textos e as aulas deste idioma passam a vir no nível novo.
               </p>
             </>
           ) : (

@@ -74,7 +74,7 @@ export function DictationRunner({
           <p className="max-w-sm text-sm text-wolf">
             {generate.isError
               ? errorMessage(generate.error)
-              : 'Você ouve a frase e escreve o que ouviu. Escuta e ortografia no mesmo exercício.'}
+              : 'Você ouve a frase e escreve o que ouviu.'}
           </p>
         </div>
 

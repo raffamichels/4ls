@@ -94,7 +94,7 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
   if (waiting) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-espresso">
-        <p className="animate-fade font-display text-xl font-bold text-white">Contando as estrelas...</p>
+        <p className="animate-fade font-display text-xl font-bold text-white">Contando as estrelas…</p>
       </div>
     );
   }
@@ -104,7 +104,7 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
       <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-5 bg-espresso px-6 text-center">
         <h1 className="font-display text-3xl font-extrabold text-white">Dia fechado</h1>
         <p className="text-sm text-latte">
-          Nenhum bloco foi feito hoje, então não teve postal. A fase continua te esperando amanhã.
+          Nenhum bloco feito, então hoje não teve postal. A fase fica para amanhã.
         </p>
         <button className="btn-play w-full max-w-xs" onClick={onHome}>
           Voltar ao mapa
@@ -121,20 +121,20 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
       <Confetti />
 
       <div className="relative z-20 mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
-        <h1 className="animate-pop text-center font-display text-4xl font-extrabold tracking-tight text-white">
-          Fase {fase.index + 1} completa!
+        <p className="animate-fade font-hand text-2xl font-bold leading-none text-honey">fase {fase.index + 1}</p>
+        <h1 className="animate-pop font-display text-[2.75rem] font-extrabold leading-[0.95] tracking-[-0.03em] text-white">
+          Feito!
         </h1>
 
-        <div className="mt-3 flex justify-center">
+        <div className="mt-3 flex items-center justify-between gap-3">
           <Stars count={fase.stars} size="h-12 w-12" animate />
-        </div>
-
         <p
-          className={`mt-2 text-center font-display text-4xl font-extrabold tabular-nums text-honey ${shown === xp ? 'animate-glow' : ''}`}
+          className={`font-display text-3xl font-extrabold tabular-nums text-honey ${shown === xp ? 'animate-glow' : ''}`}
           aria-label={`Mais ${xp} XP`}
         >
           +{shown} XP
         </p>
+        </div>
 
         <div className="mt-5 [animation-delay:1300ms] animate-postcard">
           <Postcard number={fase.index + 1} story={story} stars={fase.stars} dayKey={fase.dayKey} />
@@ -143,13 +143,13 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
         {/* As duas comemoram, cada uma na sua lingua. */}
         <div className="mt-5 flex items-end justify-between gap-2">
           <div className="flex min-w-0 flex-1 flex-col items-start">
-            <p lang="en" className="rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-sm font-bold text-eel">
+            <p lang="en" className="rounded-lg rounded-bl-none border-2 border-ink bg-paper px-3 py-1.5 text-[15px] font-bold text-eel">
               {cheer.maya}
             </p>
             <Character id="maya" pose={fase.stars === 3 ? 'cheer' : 'talk'} motion="idle" className="mt-1 h-36" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col items-end">
-            <p lang="es" className="rounded-2xl rounded-br-sm bg-white px-3 py-2 text-sm font-bold text-eel">
+            <p lang="es" className="rounded-lg rounded-br-none border-2 border-ink bg-paper px-3 py-1.5 text-[15px] font-bold text-eel">
               {cheer.lucia}
             </p>
             <Character id="lucia" pose={fase.stars === 3 ? 'cheer' : 'talk'} motion="idle" className="mt-1 h-36 [animation-delay:-0.9s]" />
@@ -157,8 +157,8 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
         </div>
 
         {achievements.length > 0 && (
-          <div className="mt-4 rounded-2xl bg-espresso-2 p-3">
-            <p className="text-[11px] font-extrabold uppercase tracking-wide text-latte">Novas conquistas</p>
+          <div className="mt-4 border-t-2 border-dashed border-latte/40 pt-3">
+            <p className="font-hand text-xl font-bold leading-none text-honey">conquista nova</p>
             <ul className="mt-1 space-y-0.5">
               {achievements.map((name) => (
                 <li key={name} className="font-display text-base font-bold text-white">

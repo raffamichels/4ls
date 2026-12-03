@@ -114,7 +114,7 @@ export function InterferencePanel({ onOpenTopic }: { onOpenTopic: (topicId: stri
                     onClick={() => onOpenTopic(topic.id)}
                     // `tap-target`: este e o atalho mais util do painel e vinha
                     // com duas linhas curtas de altura, abaixo do minimo de toque.
-                    className="tap-target w-full rounded-md border border-swan bg-white px-3 py-2 text-left transition-colors hover:bg-snow"
+                    className="tap-target w-full rounded-md border border-ink bg-paper px-3 py-2 text-left transition-colors hover:bg-snow"
                   >
                     <p className="font-serif text-sm font-semibold leading-snug text-eel">
                       {topic.title}

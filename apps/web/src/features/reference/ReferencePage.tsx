@@ -74,7 +74,7 @@ export function ReferencePage() {
                 setQuery('');
               }}
               className={`tap-target flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
-                on ? `${theme.border} ${theme.soft} ${theme.text}` : 'border-swan text-wolf'
+                on ? `${theme.border} ${theme.soft} ${theme.text}` : 'border-ink/25 text-wolf'
               }`}
             >
               <span className="font-mono">{theme.mark}</span>
@@ -92,7 +92,7 @@ export function ReferencePage() {
 
       {reference.data && (
         <>
-          <p className="rounded-xl border border-swan bg-white px-4 py-3 text-sm leading-snug text-wolf">
+          <p className="rounded-xl border border-ink bg-paper px-4 py-3 text-sm leading-snug text-wolf">
             {reference.data.intro}
           </p>
 
@@ -254,7 +254,7 @@ function EntryCard({ entry, languageCode }: { entry: ReferenceEntry; languageCod
       )}
 
       {entry.example && (
-        <div className="flex items-center gap-3 border-t border-swan pt-2">
+        <div className="flex items-center gap-3 border-t border-ink/25 pt-2">
           <div className="min-w-0 flex-1">
             <p lang={languageCode} className="break-words font-serif text-lg text-eel">
               {entry.example}

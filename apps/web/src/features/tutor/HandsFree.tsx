@@ -109,7 +109,7 @@ export function HandsFree({
       if (!transcript) {
         silences.current += 1;
         if (silences.current >= MAX_SILENCES) {
-          setFailure('Ficou em silêncio — encerrei para não deixar o microfone aberto.');
+          setFailure('Ficou em silêncio. Encerrei para não deixar o microfone aberto.');
           break;
         }
         continue;
@@ -224,7 +224,7 @@ export function HandsFree({
           }`}
           aria-hidden
         />
-        <span className="font-mono text-xs uppercase tracking-wide text-hare">
+        <span className="text-xs font-bold text-hare">
           {busy && state !== 'off' ? 'Pensando' : label[state]}
         </span>
       </div>
@@ -260,8 +260,7 @@ export function HandsFree({
 
       {!speaker.naturalVoice && state === 'off' && (
         <p className="text-xs text-hare">
-          Usando a voz do navegador. Com um provider de voz no backend a conversa fica bem mais
-          natural de ouvir.
+          Usando a voz do navegador.
         </p>
       )}
     </section>

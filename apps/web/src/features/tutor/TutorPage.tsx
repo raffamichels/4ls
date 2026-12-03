@@ -119,7 +119,7 @@ export function TutorPage() {
         <p className="text-sm text-wolf">Seus erros aqui entram no perfil e voltam como exercício.</p>
       </header>
 
-      <div className="flex gap-4 border-b border-swan pb-0">
+      <div className="flex gap-4 border-b border-ink/25 pb-0">
         {(languages ?? []).map((language) => {
           const theme = languageTheme(language.code);
           const isActive = languageCode === language.code;
@@ -170,15 +170,14 @@ export function TutorPage() {
         </div>
       )}
 
-      <div className="min-h-[26rem] space-y-3 rounded-lg border border-swan bg-snow p-4">
+      <div className="min-h-[26rem] space-y-3 rounded-lg border border-ink/30 bg-snow p-4">
         {messages.length === 0 && (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <span className={`flex h-14 w-14 items-center justify-center rounded-md border font-mono text-2xl ${active.soft} ${active.border} ${active.text}`}>
               {active.mark}
             </span>
             <p className="max-w-xs text-sm text-wolf">
-              Escreva algo no idioma. Errar não é problema — é assim que o sistema descobre o que
-              você precisa treinar.
+              Escreva algo no idioma. Pode errar: é pelos erros que o tutor descobre o que você precisa treinar.
             </p>
           </div>
         )}
@@ -189,7 +188,7 @@ export function TutorPage() {
               className={`inline-block max-w-[85%] rounded-md border px-4 py-2.5 text-left text-sm ${
                 message.role === 'user'
                   ? 'border-macaw bg-macaw-soft text-macaw-dark'
-                  : 'border-swan bg-white text-eel'
+                  : 'border-ink bg-paper text-eel'
               }`}
             >
               <p className="whitespace-pre-wrap">{message.content}</p>

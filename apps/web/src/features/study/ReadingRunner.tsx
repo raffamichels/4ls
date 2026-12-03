@@ -123,12 +123,12 @@ function Passage({
             <p className="rounded-md border border-grass bg-grass-soft px-3 py-2 text-sm text-grass-dark">
               Você já leu esta história em{' '}
               <span className="font-semibold">{lesson.alsoRead.map(languageName).join(' e ')}</span>.
-              O conteúdo você já tem — aqui o que muda é a língua.
+              O conteúdo você já conhece. Agora muda a língua.
             </p>
           )}
         </div>
 
-        <p className="border-l-2 border-swan pl-3 font-serif text-sm italic leading-snug text-wolf">
+        <p className="border-l-2 border-ink/25 pl-3 font-serif text-sm italic leading-snug text-wolf">
           Repare: {lesson.focus}
         </p>
 
@@ -138,7 +138,7 @@ function Passage({
             const showsOthers = compared.includes(i);
 
             return (
-              <div key={i} className="border-b border-swan py-2 last:border-0">
+              <div key={i} className="border-b border-ink/25 py-2 last:border-0">
                 <div className="flex items-start gap-2">
                   <button
                     type="button"
@@ -231,7 +231,7 @@ function Passage({
         </div>
       </div>
 
-      <LessonFooter detail="Toque em qualquer frase para ver o que ela diz — e como ela fica nos outros idiomas.">
+      <LessonFooter detail="Toque em qualquer frase para ver o que ela diz e como fica nos outros idiomas.">
         <SkipButton onSkip={onSkip} />
         <button className="btn-primary flex-1 px-10 sm:flex-none" onClick={onContinue}>
           Responder
@@ -303,7 +303,7 @@ function Comprehension({
             {missing > 0
               ? `Esta história ainda volta em mais ${missing} ${
                   missing === 1 ? 'idioma' : 'idiomas'
-                } — e aí você já sabe o que ela diz.`
+                }. Aí você já vai saber o que ela diz.`
               : 'Você leu esta história nos dois idiomas.'}
           </p>
         </div>
@@ -398,7 +398,7 @@ function Comprehension({
       <LessonFooter
         tone={checked ? (isCorrect ? 'correct' : 'wrong') : 'neutral'}
         title={checked ? (isCorrect ? 'Isso mesmo' : `Resposta certa: ${question.answer}`) : undefined}
-        detail={checked ? question.explanation : 'A resposta está no texto — pode voltar nele.'}
+        detail={checked ? question.explanation : 'A resposta está no texto. Pode voltar nele.'}
       >
         <SkipButton onSkip={onSkip} />
         <button className="btn-primary flex-1 px-10 sm:flex-none" onClick={next} disabled={!checked}>

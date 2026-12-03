@@ -394,7 +394,7 @@ function SelfAssessedBlock({
                 key={option.label}
                 onClick={() => setScore(option.score)}
                 className={`tap-target flex items-center justify-center rounded-md border px-2 py-4 text-sm transition-colors ${
-                  score === option.score ? option.className : 'border-swan bg-white text-wolf'
+                  score === option.score ? option.className : 'border-ink bg-paper text-wolf'
                 }`}
               >
                 {option.label}

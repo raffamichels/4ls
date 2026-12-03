@@ -66,7 +66,7 @@ export function SentenceBuilder({
         type="button"
         disabled={answered}
         onClick={onClick}
-        className={`tap-target press rounded-lg border border-b-2 border-[#E3D8CF] bg-white px-3 py-2 text-left ${
+        className={`tap-target press rounded-lg border border-b-2 border-[#E3D8CF] bg-paper px-3 py-2 text-left ${
           placedStyle ? 'animate-pop' : ''
         }`}
       >

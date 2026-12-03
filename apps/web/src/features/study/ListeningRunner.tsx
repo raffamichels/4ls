@@ -87,7 +87,7 @@ export function ListeningRunner({
           <p className="max-w-sm text-sm text-wolf">
             {generate.isError
               ? errorMessage(generate.error)
-              : 'Um diálogo curto no seu nível, falado em voz alta, com perguntas de compreensão no fim.'}
+              : 'Um diálogo curto no seu nível, com perguntas no fim.'}
           </p>
         </div>
 
@@ -134,8 +134,7 @@ export function ListeningRunner({
 
             {!speaker.naturalVoice && (
               <p className="text-xs text-hare">
-                Usando a voz do navegador — configure um provider de voz no backend para ouvir uma
-                voz natural.
+                Usando a voz do navegador.
               </p>
             )}
           </div>
@@ -170,7 +169,7 @@ export function ListeningRunner({
             </div>
           ) : (
             <button className="btn-ghost w-full" onClick={() => setShowTranscript(true)}>
-              Não entendi — mostrar transcrição
+              Não entendi, mostrar transcrição
             </button>
           )}
 
@@ -245,7 +244,7 @@ export function ListeningRunner({
           <p className="text-sm text-wolf">
             {score >= 70
               ? 'Seu ouvido pegou o essencial.'
-              : 'Vale reouvir este diálogo amanhã — ele fica no cache.'}
+              : 'Vale ouvir este diálogo de novo amanhã.'}
           </p>
         </div>
         <LessonFooter tone={score >= 70 ? 'correct' : 'neutral'} title={`${score}% de acerto`}>

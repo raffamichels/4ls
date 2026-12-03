@@ -81,7 +81,7 @@ export function SceneOverlay({ lines, onDone }: { lines: Line[]; onDone: () => v
             className="max-h-full w-auto origin-bottom drop-shadow-[0_10px_0_rgba(0,0,0,0.18)]"
           />
         ) : (
-          <p className="animate-rise self-center text-center font-display text-2xl font-bold leading-snug text-white">
+          <p className="animate-rise self-center font-hand text-[2rem] font-bold leading-[1.15] text-white">
             {line.text}
           </p>
         )}
@@ -89,24 +89,24 @@ export function SceneOverlay({ lines, onDone }: { lines: Line[]; onDone: () => v
 
       <div className="px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3">
         {stage.character && (
-          <div key={index} className="relative animate-rise rounded-3xl border-2 border-b-4 border-black/15 bg-white p-4">
+          <div key={index} className="relative animate-rise rounded-xl border-2 border-ink bg-paper p-4 shadow-ink">
             {/* O bico do balao, apontando para quem fala. */}
-            <span className="absolute -top-2.5 left-1/2 h-5 w-5 -translate-x-1/2 rotate-45 rounded-sm border-l-2 border-t-2 border-black/15 bg-white" aria-hidden />
+            <span className="absolute -top-[11px] left-1/2 h-5 w-5 -translate-x-1/2 rotate-45 border-l-2 border-t-2 border-ink bg-paper" aria-hidden />
             <div className="relative flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-extrabold uppercase tracking-wide text-wolf">
+                <p className="font-hand text-xl font-bold leading-none text-accent">
                   {speaker.name}
-                  {speaker.city ? ` · ${speaker.city}` : ''}
+                  {speaker.city ? `, de ${speaker.city}` : ''}
                 </p>
-                <p lang={speaker.lang} className="mt-1 font-display text-xl font-bold leading-snug text-eel">
+                <p lang={speaker.lang} className="mt-1.5 font-display text-[1.35rem] font-bold leading-[1.2] text-eel">
                   {line.text}
                 </p>
                 {line.pt &&
                   (translated ? (
-                    <p className="mt-2 animate-fade text-sm text-wolf">{line.pt}</p>
+                    <p className="mt-2 animate-fade border-t border-dashed border-ink/30 pt-2 text-[15px] text-wolf">{line.pt}</p>
                   ) : (
                     <button
-                      className="mt-2 text-sm font-bold text-macaw-dark underline decoration-2 underline-offset-2"
+                      className="mt-2 text-sm font-bold text-macaw-dark underline decoration-dashed decoration-2 underline-offset-4"
                       onClick={() => setTranslated(true)}
                     >
                       Ver tradução
@@ -121,7 +121,7 @@ export function SceneOverlay({ lines, onDone }: { lines: Line[]; onDone: () => v
         )}
 
         <button className="btn-play mt-3 w-full" onClick={next}>
-          {last ? 'Vamos lá' : 'Continuar'}
+          {last ? 'Bora' : 'Continuar'}
         </button>
       </div>
     </div>

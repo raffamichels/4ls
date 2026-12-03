@@ -277,7 +277,7 @@ function Realization({
   const missing = missingColumns(realization, columns);
 
   return (
-    <div className={`rounded-lg border bg-white p-3 ${theme.border}`}>
+    <div className={`rounded-lg border bg-paper p-3 ${theme.border}`}>
       <div className="mb-1.5 flex items-center gap-2">
         <span className={`font-mono text-base ${theme.text}`}>{theme.mark}</span>
         <span className="text-sm font-medium text-eel">{name}</span>
@@ -310,7 +310,7 @@ function Realization({
             return (
               <span
                 key={`${part.text}-${i}`}
-                className="min-w-0 rounded-md border border-swan bg-snow px-2.5 py-1.5"
+                className="min-w-0 rounded-md border border-ink/30 bg-snow px-2.5 py-1.5"
               >
                 <span className="block font-mono text-[11px] leading-tight text-hare">
                   {position >= 0 ? `${position + 1} ` : ''}
@@ -338,14 +338,14 @@ function Realization({
         sequencia que ensina a ordem.
       */}
       {missing.length > 0 && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 border-t border-dashed border-swan pt-1.5">
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 border-t border-dashed border-ink/25 pt-1.5">
           <span className="font-mono text-[11px] text-hare">não usa</span>
           {missing.map((column) => {
             const position = columns.indexOf(column);
             return (
               <span
                 key={`vazio-${column}`}
-                className="rounded-md border border-dashed border-swan bg-snow px-2 py-1 font-mono text-[11px] text-hare"
+                className="rounded-md border border-dashed border-ink/30 bg-snow px-2 py-1 font-mono text-[11px] text-hare"
               >
                 {position >= 0 ? `${position + 1} ` : ''}
                 {column}
@@ -367,7 +367,7 @@ function NoteCard({ note, name }: { note: CanDoNote; name: string }) {
   const theme = languageTheme(note.languageCode);
 
   return (
-    <div className={`rounded-lg border bg-white p-3.5 ${theme.border}`}>
+    <div className={`rounded-lg border bg-paper p-3.5 ${theme.border}`}>
       <div className="mb-1.5 flex items-center gap-2">
         <span className={`font-mono text-base ${theme.text}`}>{theme.mark}</span>
         <span className="text-sm font-medium text-eel">{name}</span>
@@ -437,7 +437,7 @@ function OrderMap({
                       className={`rounded-md border px-2 py-1 font-mono text-xs ${
                         position >= 0
                           ? `${theme.border} ${theme.soft} ${theme.text}`
-                          : 'border-swan bg-snow text-hare'
+                          : 'border-ink/30 bg-snow text-hare'
                       }`}
                     >
                       {position >= 0 ? position + 1 : '·'}
@@ -448,7 +448,7 @@ function OrderMap({
                   <span
                     key={`vazio-${column}`}
                     title={`Sem ${column}`}
-                    className="rounded-md border border-dashed border-swan bg-snow px-2 py-1 font-mono text-xs text-hare"
+                    className="rounded-md border border-dashed border-ink/30 bg-snow px-2 py-1 font-mono text-xs text-hare"
                   >
                     <span aria-hidden="true">·</span>
                     <span className="sr-only">{`sem ${column}`}</span>

@@ -80,13 +80,13 @@ export function AnalyticsPage() {
     <div className="space-y-6">
       <header>
         <h1 className="section-title">Progresso</h1>
-        <p className="text-sm text-wolf">XP mede esforço. O que você consegue dizer mede o progresso.</p>
+        <p className="text-sm text-wolf">O XP conta o esforço. O progresso é o que você já consegue dizer.</p>
       </header>
 
       {weekly.data && (
         <div className="grid grid-cols-3 gap-2">
           <Stat value={`${weekly.data.totalHours}h`} label="na semana" />
-          <Stat value={`${weekly.data.sessionsCompleted}`} label="sessões" />
+          <Stat value={`${weekly.data.sessionsCompleted}`} label="fases" />
           <Stat value={`${weekly.data.xpEarned}`} label="xp" />
         </div>
       )}
@@ -158,7 +158,7 @@ export function AnalyticsPage() {
                     <span className="ml-1.5 font-mono text-xs text-hare">{language.level}</span>
                   </span>
                   <span className="flex shrink-0 flex-wrap items-center gap-2">
-                    <span className={`chip border-transparent ${scoreTone(language.average).text} bg-white`}>
+                    <span className={`chip border-transparent ${scoreTone(language.average).text} bg-paper`}>
                       média {language.average}%
                     </span>
                     <span className="chip border-cardinal/30 bg-cardinal-soft text-cardinal-dark">
@@ -181,7 +181,7 @@ export function AnalyticsPage() {
           <div>
             <h2 className="section-title">Cache de voz</h2>
             <p className="text-xs text-hare">
-              Cada frase é sintetizada uma vez só. Toda reprodução depois disso sai de graça.
+              Cada frase é gerada uma vez só. Ouvir de novo não custa nada.
             </p>
           </div>
 
@@ -218,7 +218,7 @@ export function AnalyticsPage() {
         <div>
           <h2 className="section-title">Uso de IA</h2>
           <p className="text-xs text-hare">
-            Custo e latência por modelo — é o que permite trocar de provider com dados.
+            Custo e tempo de resposta de cada modelo.
           </p>
         </div>
         {(aiUsage.data ?? []).length === 0 ? (
@@ -238,7 +238,7 @@ export function AnalyticsPage() {
               </thead>
               <tbody>
                 {(aiUsage.data ?? []).map((row) => (
-                  <tr key={row.provider + row.model} className="border-t border-swan">
+                  <tr key={row.provider + row.model} className="border-t border-ink/25">
                     <td className="py-2.5 text-eel">
                       <span className="text-hare">{row.provider}</span> {row.model}
                     </td>
@@ -270,7 +270,7 @@ export function AnalyticsPage() {
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-lg border border-swan bg-white p-2.5 text-center sm:p-3">
+    <div className="rounded-lg border border-ink bg-paper p-2.5 text-center sm:p-3">
       <p className="font-mono text-xl text-eel">{value}</p>
       {/* Tres desses cabem em 360px com pouco mais de 100px cada. */}
       <p className="truncate text-[11px] leading-tight text-hare">{label}</p>

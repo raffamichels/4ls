@@ -35,15 +35,15 @@ export function InstallPrompt() {
   }
 
   return (
-    <BannerShell tone="border-swan bg-white">
+    <BannerShell tone="border-ink bg-honey">
       {/* "Instale o Postcards no celular" nao cabia ao lado do botao e chegava ao
           aluno como "Instale o Postcards no ...". Texto curto o bastante para nunca
           truncar; o detalhe fica para o guia, que tem a tela inteira. */}
-      <p className="min-w-0 flex-1 truncate text-sm font-medium text-eel">
+      <p className="min-w-0 flex-1 truncate text-sm font-bold text-eel">
         Instalar o app
         <span className="hidden text-xs text-hare sm:block">Abre em tela cheia, direto da tela de início.</span>
       </p>
-      <button className="btn-primary shrink-0 px-5 py-2 text-sm" onClick={() => setShowGuide(true)}>
+      <button className="btn-ghost min-h-0 shrink-0 px-4 py-1.5 text-sm shadow-ink-sm" onClick={() => setShowGuide(true)}>
         Instalar
       </button>
       {/*
@@ -56,7 +56,7 @@ export function InstallPrompt() {
       <button
         onClick={snoozeInstall}
         aria-label="Agora não"
-        className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-hare transition hover:bg-snow hover:text-wolf"
+        className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-eel"
       >
         ✕
       </button>
@@ -74,7 +74,7 @@ export function InstallPrompt() {
 function BannerShell({ tone, children }: { tone: string; children: React.ReactNode }) {
   return (
     <div
-      className={`fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-y px-4 py-2.5 lg:bottom-0 lg:border-b-0 ${tone}`}
+      className={`fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t-2 px-4 py-2 lg:bottom-0 lg:border-b-0 ${tone}`}
     >
       <div className="mx-auto flex max-w-3xl items-center gap-2.5">{children}</div>
     </div>

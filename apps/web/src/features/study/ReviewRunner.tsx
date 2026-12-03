@@ -85,7 +85,7 @@ export function ReviewRunner({
           text={
             score >= 70
               ? 'Os que você errou voltam mais cedo.'
-              : 'Os difíceis voltam logo — é assim que fixam.'
+              : 'Os difíceis voltam logo.'
           }
         />
         <LessonFooter tone={score >= 70 ? 'correct' : 'neutral'} title={`${score}% de acerto`}>
@@ -201,7 +201,7 @@ export function ReviewRunner({
              * recomecando do zero num idioma em que ja avancou.
              */
             item.scaffold
-              ? 'Você já sabe este conceito em outro idioma — aqui falta só a forma.'
+              ? 'Este conceito você já sabe em outro idioma. Aqui falta só a forma.'
               : 'Isso define quando o card volta.'
           }
         >

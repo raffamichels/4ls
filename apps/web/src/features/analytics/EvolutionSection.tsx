@@ -126,7 +126,7 @@ function MasteryMark({ code, mastery, masteredAt }: { code: string; mastery: num
           ? `${theme.bg} text-white`
           : state === 'meio'
             ? `border ${theme.border} ${theme.text}`
-            : 'border border-swan text-hare'
+            : 'border border-ink/25 text-hare'
       }`}
     >
       {code.toUpperCase()}
@@ -156,8 +156,8 @@ function LiveSection({ data }: { data: Evolution }) {
           Ainda sem conversas ao vivo.{' '}
           <Link to="/conversa" className="text-eel underline">
             A primeira vira o ponto de partida
-          </Link>{' '}
-          — daqui a um mês, a comparação aparece aqui.
+          </Link>
+          . Daqui a um mês, a comparação aparece aqui.
         </p>
       ) : (
         withLive.map((l) => {

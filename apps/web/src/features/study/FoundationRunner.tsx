@@ -212,7 +212,7 @@ function Pieces({
             <AudioButton text={piece.term} languageCode={lesson.languageCode} />
           </div>
 
-          <div className="space-y-1 border-t border-swan pt-3">
+          <div className="space-y-1 border-t border-ink/25 pt-3">
             <p className="font-mono text-sm text-macaw-dark">{piece.reading}</p>
             <p className="font-serif text-lg font-semibold text-eel">{piece.meaning}</p>
           </div>
@@ -330,7 +330,7 @@ function SentenceCard({
       </div>
 
       {open ? (
-        <div className="space-y-1 border-t border-swan pt-3">
+        <div className="space-y-1 border-t border-ink/25 pt-3">
           <p className="font-mono text-sm text-macaw-dark">{sentence.reading}</p>
           <p className="font-serif text-lg font-semibold text-eel">{sentence.meaning}</p>
         </div>
@@ -338,7 +338,7 @@ function SentenceCard({
         <button
           type="button"
           onClick={onReveal}
-          className="tap-target w-full rounded-md border border-swan bg-snow px-4 py-3 text-sm text-wolf transition-colors"
+          className="tap-target w-full rounded-md border border-ink/30 bg-snow px-4 py-3 text-sm text-wolf transition-colors"
         >
           Mostrar leitura e significado
         </button>
@@ -591,7 +591,7 @@ function Practice({
                 ? 'Continua firme. Ela volta daqui a uns dez dias.'
                 : 'Estas peças já podem aparecer em frases novas.'
               : isReview
-                ? 'Esta lição escorregou — ela volta inteira amanhã, com as peças.'
+                ? 'Esta lição escorregou. Ela volta inteira amanhã, com as peças.'
                 : 'Esta lição volta amanhã, antes de qualquer peça nova.'}
           </p>
         </div>

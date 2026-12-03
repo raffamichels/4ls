@@ -52,7 +52,7 @@ export function InstallGuide({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-lg border border-swan bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-lg sm:pb-5"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-lg border border-ink bg-paper p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-lg sm:pb-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-start gap-3">
@@ -124,7 +124,7 @@ function CopyLink() {
 
   return (
     <div className="mb-4 space-y-2">
-      <p className="truncate rounded-md border border-swan bg-snow px-3 py-2.5 font-mono text-sm text-eel">
+      <p className="truncate rounded-md border border-ink/30 bg-snow px-3 py-2.5 font-mono text-sm text-eel">
         {url}
       </p>
       <button
@@ -169,15 +169,15 @@ const GUIDES: Record<InstallPlatform, Guide> = {
     title: 'Instalar o Postcards',
     subtitle: 'Abre em tela cheia, direto da tela de início.',
     steps: [],
-    note: 'Seu navegador permite instalar com um toque. O app ocupa poucos megabytes e abre sem barra de endereço.',
+    note: 'Seu navegador instala com um toque. O app ocupa poucos megabytes e abre sem barra de endereço.',
   },
 
   'ios-safari': {
     emoji: '📲',
     title: 'Instalar no iPhone',
-    subtitle: 'O iPhone não tem botão de instalar — o caminho é o menu Compartilhar.',
+    subtitle: 'No iPhone não tem botão de instalar. O caminho é o menu Compartilhar.',
     steps: [
-      'Toque em <strong>Compartilhar</strong> — o quadrado com a seta para cima, na barra de baixo do Safari.',
+      'Toque em <strong>Compartilhar</strong>: o quadrado com a seta para cima, na barra de baixo do Safari.',
       'Role a lista e escolha <strong>Adicionar à Tela de Início</strong>.',
       'Toque em <strong>Adicionar</strong>, no canto superior direito.',
     ],
@@ -193,7 +193,7 @@ const GUIDES: Record<InstallPlatform, Guide> = {
       'Abra o <strong>Safari</strong> e cole o endereço.',
       'Toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>.',
     ],
-    note: 'Chrome, Firefox e Edge no iPhone não conseguem instalar — é uma limitação do iOS, não do Postcards.',
+    note: 'Chrome, Firefox e Edge no iPhone não conseguem instalar. É limitação do iOS.',
   },
 
   'in-app': {
@@ -217,7 +217,7 @@ const GUIDES: Record<InstallPlatform, Guide> = {
       'Escolha <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.',
       'Confirme em <strong>Instalar</strong>.',
     ],
-    note: 'Se a opção não aparecer, recarregue a página uma vez e tente de novo — o navegador precisa ter carregado o app por completo.',
+    note: 'Se a opção não aparecer, recarregue a página e tente de novo.',
   },
 
   desktop: {

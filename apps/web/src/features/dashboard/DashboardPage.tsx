@@ -96,7 +96,7 @@ export function DashboardPage() {
         entender qual criterio gerou o plano de hoje.
       */}
       {session.rationale && (
-        <p className="animate-rise px-1 text-sm leading-relaxed text-wolf [animation-delay:200ms]">
+        <p className="animate-rise -rotate-1 px-1 font-hand text-[1.6rem] font-bold leading-[1.1] text-eel [animation-delay:200ms]">
           {session.rationale}
         </p>
       )}
@@ -104,8 +104,8 @@ export function DashboardPage() {
       {total > 0 && (
         <section className="space-y-2">
           <div className="flex items-baseline justify-between px-1">
-            <h2 className="section-label">A fase de hoje, bloco a bloco</h2>
-            <span className="text-[13px] text-wolf">
+            <h2 className="section-title">Roteiro de hoje</h2>
+            <span className="font-hand text-xl font-bold text-wolf">
               {done} de {total}
             </span>
           </div>
@@ -142,7 +142,7 @@ export function DashboardPage() {
       <PracticePicker languages={languages} />
 
       <section className="space-y-2">
-        <h2 className="section-label px-1">Seus idiomas</h2>
+        <h2 className="section-title px-1">Idiomas</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {languages.map((language) => (
             <LanguageCard key={language.code} language={language} />
@@ -202,12 +202,8 @@ function MissionRow({
         className="flex min-h-14 w-full items-center gap-3.5 px-4 py-2 text-left"
       >
         <span
-          className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-[1.5px] text-xs font-semibold ${
-            done
-              ? 'border-accent bg-accent text-white'
-              : isNext
-                ? 'border-accent text-accent'
-                : 'border-[#D9CEC5] text-hare'
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 font-display text-base font-extrabold ${
+            done ? 'border-ink bg-grass text-white' : isNext ? 'border-ink bg-honey text-eel' : 'border-ink/40 text-hare'
           }`}
         >
           {done ? (
@@ -230,9 +226,7 @@ function MissionRow({
 
         <span className="min-w-0 flex-1">
           <span
-            className={`block text-[15px] ${isNext ? 'font-semibold' : 'font-medium'} ${
-              done ? 'text-wolf' : 'text-eel'
-            }`}
+            className={`block text-base font-bold ${done ? 'text-wolf line-through decoration-2' : 'text-eel'}`}
           >
             {theme.label}
           </span>
@@ -310,7 +304,7 @@ function LanguageCard({ language }: { language: DashboardLanguage }) {
         })}
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-swan pt-3">
+      <div className="flex items-center justify-between gap-2 border-t-2 border-dashed border-ink/25 pt-3">
         <span className="font-mono text-xs text-hare">{language.vocabulary.total} termos</span>
         <span
           className={`chip ${
@@ -343,12 +337,12 @@ function LanguageCard({ language }: { language: DashboardLanguage }) {
 function LoadingState() {
   return (
     <div className="space-y-4">
-      <div className="h-[70vh] animate-pulse rounded-3xl bg-white" />
-      <div className="h-8 w-56 animate-pulse rounded-xl bg-white" />
+      <div className="h-[70vh] animate-pulse rounded-lg bg-ink/10" />
+      <div className="h-8 w-56 animate-pulse rounded-lg bg-ink/10" />
       <div className="space-y-2">
-        <div className="h-20 animate-pulse rounded-xl bg-white" />
-        <div className="h-20 animate-pulse rounded-xl bg-white" />
-        <div className="h-20 animate-pulse rounded-xl bg-white" />
+        <div className="h-20 animate-pulse rounded-lg bg-ink/10" />
+        <div className="h-20 animate-pulse rounded-lg bg-ink/10" />
+        <div className="h-20 animate-pulse rounded-lg bg-ink/10" />
       </div>
     </div>
   );

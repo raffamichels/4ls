@@ -316,8 +316,7 @@ export function SpeakingRunner({
 
             {!serverStt && (
               <p className="text-xs text-hare">
-                Usando o reconhecimento de fala do navegador (só Chrome/Edge). Configure
-                SPEECH_API_KEY no backend para transcrição própria.
+                Usando o reconhecimento de fala do navegador (só Chrome/Edge).
               </p>
             )}
           </div>
@@ -326,7 +325,7 @@ export function SpeakingRunner({
             <p className="section-title">Sem microfone disponível</p>
             <p className="text-sm text-wolf">
               Este navegador não grava áudio nem reconhece fala. Fale em voz alta e escreva acima o
-              que você disse — a correção é a mesma.
+              que você disse. A correção é a mesma.
             </p>
           </div>
         )}

@@ -154,8 +154,8 @@ export function CanDoCompareRunner({
               here
                 ? `${theme.border} ${theme.soft} ${theme.text}`
                 : done
-                  ? 'border-swan bg-white text-eel'
-                  : 'border-swan bg-snow text-hare'
+                  ? 'border-ink bg-paper text-eel'
+                  : 'border-ink/30 bg-snow text-hare'
             }`}
           >
             {theme.mark}
@@ -341,7 +341,7 @@ function Reveal({
 
   return (
     <div
-      className={`rounded-lg border bg-white p-3.5 ${
+      className={`rounded-lg border bg-paper p-3.5 ${
         verdict === undefined ? theme.border : verdict ? 'border-grass' : 'border-cardinal'
       }`}
     >
@@ -393,7 +393,7 @@ function Reveal({
           className={`tap-target rounded-md border px-3 py-2.5 text-sm transition-colors ${
             verdict === false
               ? 'border-cardinal bg-cardinal-soft text-cardinal-dark'
-              : 'border-swan bg-white text-wolf'
+              : 'border-ink bg-paper text-wolf'
           }`}
         >
           Não era isso
@@ -403,7 +403,7 @@ function Reveal({
           className={`tap-target rounded-md border px-3 py-2.5 text-sm transition-colors ${
             verdict === true
               ? 'border-grass bg-grass-soft text-grass-dark'
-              : 'border-swan bg-white text-wolf'
+              : 'border-ink bg-paper text-wolf'
           }`}
         >
           Eu diria assim

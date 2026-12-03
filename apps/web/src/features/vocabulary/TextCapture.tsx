@@ -108,7 +108,7 @@ ${data.text}` : data.text));
               className={`flex-1 rounded-md border px-2 py-2.5 font-mono text-xs transition ${
                 active
                   ? `${theme.border} ${theme.soft} ${theme.text}`
-                  : 'border-swan bg-white text-wolf hover:bg-snow'
+                  : 'border-ink bg-paper text-wolf hover:bg-snow'
               }`}
             >
               <span aria-hidden className="mr-1">
@@ -124,7 +124,7 @@ ${data.text}` : data.text));
         className="input min-h-[9rem] resize-y text-sm"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Cole aqui o texto no idioma escolhido — ou fotografe."
+        placeholder="Cole aqui o texto no idioma escolhido, ou fotografe."
       />
 
       {/*
@@ -177,7 +177,7 @@ ${data.text}` : data.text));
         <div className="space-y-2.5">
           {result.learned.length === 0 ? (
             <p className="rounded-md bg-snow px-3 py-2 text-sm text-wolf">
-              Nada de novo neste texto para o seu nível — você já sabe o que vale a pena aqui.
+              Nada de novo neste texto para o seu nível.
             </p>
           ) : (
             <>
@@ -185,7 +185,7 @@ ${data.text}` : data.text));
                 {result.learned.length} conceito(s) novo(s), em todos os idiomas
               </p>
               {result.learned.map((card) => (
-                <div key={card.id} className="rounded-md border border-swan bg-white p-3">
+                <div key={card.id} className="rounded-md border border-ink bg-paper p-3">
                   <p className="text-sm font-medium text-eel">{card.gloss}</p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {card.entries.map((entry) => (

@@ -24,6 +24,9 @@ export default {
          * texto apagado que ninguem consegue ler nao e discreto, e quebrado.
          */
         snow: '#FBF2DC',
+        // Papel do caderno (mais claro que o fundo) e a tinta dos contornos.
+        paper: '#FFFBF0',
+        ink: '#1B2A49',
         swan: '#EADFC4',
         hare: '#6E6858',
         wolf: '#4D4A40',
@@ -78,22 +81,29 @@ export default {
         'forest-soft': '#DDEAE5',
       },
       fontFamily: {
-        sans: ['Nunito', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['"Bricolage Grotesque"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         /*
          * `font-serif` era o titulo desde o diario de bordo e esta em quase 150
          * lugares. Ele agora aponta para a Sora: e o papel ("isto e titulo")
          * que se manteve, nao a serifa.
          */
-        serif: ['"Baloo 2"', 'Sora', 'Inter', 'ui-sans-serif', 'sans-serif'],
-        display: ['"Baloo 2"', 'Sora', 'Inter', 'ui-sans-serif', 'sans-serif'],
+        serif: ['"Bricolage Grotesque"', 'Sora', 'Inter', 'ui-sans-serif', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'Sora', 'Inter', 'ui-sans-serif', 'sans-serif'],
         /*
          * Mesmo raciocinio: `font-mono` marcava NUMERO (XP, nivel, contagem).
          * Numero em fonte de terminal era um dos tracos de "app gerado". Ele
          * vira Inter com algarismos tabulares (ver index.css); codigo de
          * verdade usa `font-code`.
          */
-        mono: ['Nunito', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"Bricolage Grotesque"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        // Letra de mao: as anotacoes do viajante e o texto dos postais.
+        hand: ['Caveat', 'cursive'],
         code: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+      },
+      boxShadow: {
+        // Sombra seca, sem desfoque: a espessura de uma peca de papel ou botao.
+        ink: '0 4px 0 #1B2A49',
+        'ink-sm': '0 3px 0 #1B2A49',
       },
       borderRadius: {
         xl: '0.75rem',

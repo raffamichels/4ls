@@ -71,7 +71,7 @@ export function ProductionRunner({
       <div className="card flex min-h-[16rem] flex-col items-center justify-center gap-3 text-center">
         <p className="font-serif text-lg font-semibold text-eel">Escolhendo o conceito...</p>
         <p className="max-w-sm text-sm text-wolf">
-          Vai ser um que você já domina — produção livre só mede o que assentou.
+          Vai ser um que você já domina.
         </p>
       </div>
     );
@@ -127,8 +127,8 @@ export function ProductionRunner({
               here
                 ? `${theme.border} ${theme.soft} ${theme.text}`
                 : done
-                  ? 'border-swan bg-white text-eel'
-                  : 'border-swan bg-snow text-hare'
+                  ? 'border-ink bg-paper text-eel'
+                  : 'border-ink/30 bg-snow text-hare'
             }`}
           >
             {theme.mark}

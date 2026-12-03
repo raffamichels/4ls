@@ -74,7 +74,7 @@ function Open({
   pending: boolean;
 }) {
   return (
-    <section className="relative animate-rise overflow-hidden rounded-2xl bg-espresso p-5 text-white">
+    <section className="relative animate-rise overflow-hidden rounded-lg border-2 border-ink bg-espresso p-5 shadow-[0_4px_0_#0B1226] text-white">
       <div className="relative flex items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold text-honey">Chefe de fase</p>
@@ -82,8 +82,7 @@ function Open({
             {gate.languageName} pode subir para {gate.nextLevel}
           </p>
           <p className="mt-1.5 text-sm leading-snug text-latte">
-            Um exame com gabarito, do que você já estudou. Se passar, o conteúdo deste idioma sobe
-            de nível junto.
+            Um exame do que você já estudou. Se passar, o conteúdo deste idioma sobe de nível junto.
           </p>
         </div>
       </div>
@@ -119,7 +118,7 @@ function Closest({ gates }: { gates: PromotionGate[] }) {
 
   if (cooling) {
     return (
-      <p className="rounded-xl border border-swan bg-white px-4 py-3 text-sm leading-snug text-wolf">
+      <p className="rounded-xl border border-ink bg-paper px-4 py-3 text-sm leading-snug text-wolf">
         <span className="font-semibold text-eel">Chefe de {cooling.languageName}:</span>{' '}
         {cooling.reason}
       </p>

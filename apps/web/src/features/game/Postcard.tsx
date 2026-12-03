@@ -9,13 +9,13 @@ export function Stars({ count, size = 'h-5 w-5', animate = false }: { count: num
         <svg
           key={n}
           viewBox="0 0 24 24"
-          className={`${size} ${n <= count ? 'text-honey' : 'text-black/15'} ${animate && n <= count ? 'animate-star' : ''}`}
+          className={`${size} ${n <= count ? 'text-honey' : 'text-ink/20'} ${animate && n <= count ? 'animate-star' : ''}`}
           style={animate ? { animationDelay: `${300 + n * 260}ms` } : undefined}
           aria-hidden
         >
           <path
             fill="currentColor"
-            stroke={n <= count ? '#B98600' : 'transparent'}
+            stroke={n <= count ? '#1B2A49' : 'transparent'}
             strokeWidth="1.5"
             strokeLinejoin="round"
             d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"
@@ -48,7 +48,7 @@ export function Postcard({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border-2 border-swan bg-[#FFFBF0] shadow-[0_6px_0_rgba(27,42,73,0.12)] ${className}`}
+      className={`relative overflow-hidden rounded-md border-2 border-ink bg-paper shadow-ink ${className}`}
     >
       {/* A borda listrada de correio aereo, nas cores das duas cidades. */}
       <div
@@ -61,25 +61,25 @@ export function Postcard({
       />
       <div className="flex gap-3 p-4">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-hare">Postal {number}</p>
-          <p className="font-display text-lg font-bold leading-tight text-eel">{story.title}</p>
+          <p className="font-display text-lg font-extrabold leading-tight text-eel">
+            <span className="text-hare">{number}.</span> {story.title}
+          </p>
 
           <div className="mt-3 space-y-2">
             <PhraseRow city="Portland" tone="text-macaw-dark" lang="en" text={story.phrase.en} />
             <PhraseRow city="Valência" tone="text-accent-dark" lang="es" text={story.phrase.es} />
           </div>
-          <p className="mt-2 text-xs text-hare">{story.phrase.pt}</p>
+          <p className="mt-2 border-t border-dashed border-ink/30 pt-1.5 text-sm text-wolf">{story.phrase.pt}</p>
         </div>
 
         <div className="flex w-[4.5rem] shrink-0 flex-col items-center gap-2">
           {/* O selo. */}
-          <div className="flex h-[4.75rem] w-full flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-honey bg-bee-soft">
+          <div className="flex h-[4.75rem] w-full rotate-2 items-center justify-center border-2 border-dashed border-ink bg-white">
             <Stars count={stars} size="h-4 w-4" />
-            <span className="font-display text-xs font-bold text-bee-dark">{stars}/3</span>
           </div>
           {dayKey && (
-            <div className="flex h-12 w-12 -rotate-12 items-center justify-center rounded-full border-2 border-macaw/60 text-center text-[10px] font-extrabold uppercase leading-tight text-macaw/80">
-              {formatDay(dayKey)}
+            <div className="flex h-14 w-14 -rotate-12 items-center justify-center rounded-full border-2 border-double border-accent/70 px-1 text-center text-[10px] font-extrabold uppercase leading-[1.1] text-accent/80">
+              {formatDay(dayKey).replace(' de ', ' ')}
             </div>
           )}
         </div>
@@ -92,8 +92,8 @@ function PhraseRow({ city, tone, lang, text }: { city: string; tone: string; lan
   return (
     <div className="flex items-center gap-1">
       <div className="min-w-0 flex-1">
-        <p className={`text-[10px] font-extrabold uppercase tracking-wide ${tone}`}>{city}</p>
-        <p lang={lang} className="text-[15px] font-bold leading-snug text-eel">
+        <p className={`text-xs font-bold ${tone}`}>{city}</p>
+        <p lang={lang} className="font-hand text-[1.6rem] font-bold leading-[1.05] text-eel">
           {text}
         </p>
       </div>

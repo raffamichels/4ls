@@ -70,7 +70,7 @@ export function PracticePicker({ languages }: { languages: DashboardLanguage[] }
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="section-title">Prática livre</h2>
-          <p className="text-xs text-wolf">Entra na sessão de hoje e vale XP igual aos blocos planejados.</p>
+          <p className="text-xs text-wolf">Entra na fase de hoje e vale o mesmo XP.</p>
         </div>
         <button className="btn-plain px-2 text-xs" onClick={() => setOpen(false)}>
           Fechar
@@ -88,7 +88,7 @@ export function PracticePicker({ languages }: { languages: DashboardLanguage[] }
               className={`flex-1 rounded-md border px-2 py-2.5 font-mono text-xs transition ${
                 isActive
                   ? `${theme.border} ${theme.soft} ${theme.text}`
-                  : 'border-swan bg-white text-wolf hover:bg-snow'
+                  : 'border-ink bg-paper text-wolf hover:bg-snow'
               }`}
             >
               <span aria-hidden className="mr-1">
@@ -111,7 +111,7 @@ export function PracticePicker({ languages }: { languages: DashboardLanguage[] }
               className={`flex flex-col items-center gap-1 rounded-md border px-1 py-3 text-[11px] transition ${
                 isActive
                   ? 'border-macaw bg-macaw-soft text-macaw-dark'
-                  : 'border-swan bg-white text-wolf hover:bg-snow'
+                  : 'border-ink bg-paper text-wolf hover:bg-snow'
               }`}
             >
               {theme.label}

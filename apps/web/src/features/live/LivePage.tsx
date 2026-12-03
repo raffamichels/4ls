@@ -196,12 +196,11 @@ export function LivePage() {
         <header>
           <h1 className="section-title">Conversa ao vivo</h1>
           <p className="text-sm text-wolf">
-            Fale sobre qualquer coisa, em tempo real. Ninguém corrige no meio da conversa: as
-            correções chegam no fim e entram no seu perfil de erros.
+            Fale sobre qualquer coisa, em tempo real. As correções só chegam no fim e entram no seu perfil de erros.
           </p>
         </header>
 
-        <div className="divide-y divide-swan rounded-lg border border-swan bg-white">
+        <div className="divide-y divide-swan rounded-lg border border-ink bg-paper">
           {(languages.data ?? []).map((language) => {
             const t = languageTheme(language.code);
             const selected = language.code === languageCode;
@@ -217,7 +216,7 @@ export function LivePage() {
                   <span className="ml-2 text-xs text-wolf">{language.currentLevel}</span>
                 </span>
                 <span
-                  className={`h-4 w-4 rounded-full border-2 ${selected ? 'border-grass bg-grass' : 'border-swan'}`}
+                  className={`h-4 w-4 rounded-full border-2 ${selected ? 'border-grass bg-grass' : 'border-ink/25'}`}
                 />
               </button>
             );
@@ -321,7 +320,7 @@ function Debrief({
           <p className="text-sm leading-relaxed text-eel">{result.evaluation.feedback}</p>
 
           {result.evaluation.topErrors.length > 0 && (
-            <div className="divide-y divide-swan rounded-lg border border-swan bg-white">
+            <div className="divide-y divide-swan rounded-lg border border-ink bg-paper">
               {result.evaluation.topErrors.map((e, i) => (
                 <div key={i} className="px-4 py-3">
                   <p className="text-sm font-medium text-eel">{e.description}</p>
@@ -333,7 +332,7 @@ function Debrief({
 
           {result.evaluation.corrected && (
             <div>
-              <p className="mb-1 text-xs font-medium uppercase tracking-wide text-wolf">Como soaria natural</p>
+              <p className="mb-1 text-xs font-bold text-wolf">Como soaria natural</p>
               <p className="text-sm leading-relaxed text-eel">{result.evaluation.corrected}</p>
             </div>
           )}

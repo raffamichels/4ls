@@ -1,109 +1,45 @@
 import { InputHTMLAttributes, ReactNode, useState } from 'react';
-
-/*
- * As frases que correm no fundo. Nao sao enfeite generico: e o que o app
- * ensina -- o mesmo pedido em ingles e em espanhol, palavra com o seu par. Ingles
- * em caramelo cheio, espanhol em contorno, e as duas faixas correm em sentidos
- * opostos.
- */
-const EN_BAND = ['Could you help me?', 'the', 'Thank you', 'I would like…', 'th'];
-const ES_BAND = ['¿Me puede ayudar?', 'el · la · los · las', 'Gracias', 'Mañana'];
-const PAIR_BAND = [
-  'Hello',
-  'Hola',
-  'suitcase',
-  'la maleta',
-  'Good evening',
-  'Buenas noches',
-  'Excuse me',
-  'Disculpe',
-];
+import { Character } from '../game/Character';
 
 /**
- * A onda que separa o topo escuro do formulario.
+ * Moldura das telas de entrada: a capa do jogo em cima, o formulario embaixo.
  *
- * O periodo e de 390px e a animacao anda exatamente um periodo antes de
- * recomecar -- por isso o laco nao tem emenda. A largura cobre a tela mais
- * larga com folga, ja que o bloco gira alguns graus.
- */
-function wavePath(width: number, base: number, crest: number): string {
-  let d = `M0 ${base} Q97.5 ${crest} 195 ${base}`;
-  for (let x = 390; x <= width; x += 195) d += ` T${x} ${base}`;
-  return `${d} V170 H0 Z`;
-}
-
-const WAVE_WIDTH = 3120;
-const WAVE_BACK = wavePath(WAVE_WIDTH, 50, 14);
-const WAVE_FRONT = wavePath(WAVE_WIDTH, 60, 22);
-
-function Band({ items, className }: { items: string[]; className: string }) {
-  // Duas copias lado a lado: a animacao anda -50%, e a segunda copia ocupa o
-  // lugar exato da primeira quando o laco recomeca.
-  const doubled = [...items, ...items];
-  return (
-    <div className={`flex w-max gap-7 whitespace-nowrap ${className}`}>
-      {doubled.map((text, i) => (
-        <span key={i}>{text}</span>
-      ))}
-    </div>
-  );
-}
-
-/**
- * Moldura das telas de entrada: topo escuro com o fundo em movimento, a onda,
- * e o formulario no creme.
+ * O topo e so o que o jogo tem: o viajante entre as duas guias, sobre o azul da
+ * tinta, e a faixa de correio aereo dos postais separando do papel.
  */
 export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-snow">
-      <div className="relative h-[22.5rem] shrink-0 overflow-hidden bg-espresso" aria-hidden>
-        <div className="absolute -left-32 top-32 flex w-[180%] -rotate-[9deg] flex-col gap-3.5 font-display sm:-rotate-[4deg]">
-          <Band items={EN_BAND} className="animate-marquee-l text-[22px] font-semibold text-bee opacity-50" />
-          <Band items={ES_BAND} className="text-outline animate-marquee-r text-4xl font-bold opacity-70" />
-          <Band items={PAIR_BAND} className="animate-marquee-l-fast text-lg text-honey opacity-35" />
+    <div className="flex min-h-[100dvh] flex-col">
+      <div className="relative h-[19.5rem] shrink-0 overflow-hidden bg-ink">
+        <div className="mx-auto max-w-sm px-6 pt-[calc(env(safe-area-inset-top)+2.25rem)]">
+          <p className="font-display text-[2.1rem] font-extrabold leading-none tracking-[-0.02em] text-white">Postcards</p>
+          <p className="mt-1.5 font-hand text-[1.55rem] font-bold leading-none text-honey">
+            Inglês e espanhol,
+            <br />
+            uma frase de cada vez.
+          </p>
         </div>
 
-        <span className="text-outline absolute right-5 top-10 animate-float font-display text-[120px] font-bold leading-none opacity-55">
-          ñ
-        </span>
-        <span className="text-outline absolute left-8 top-60 animate-float-slow font-display text-6xl font-bold leading-none opacity-40">
-          W
-        </span>
-        <span className="text-outline absolute right-32 top-56 animate-float font-display text-5xl font-bold leading-none opacity-35">
-          ¿
-        </span>
-
-        <div className="absolute -bottom-8 -left-[10%] h-[170px] w-[120%] -rotate-[9deg] sm:-rotate-[3deg]">
-          <svg
-            className="absolute -top-3.5 left-0 animate-wave-slow"
-            width={WAVE_WIDTH}
-            height="170"
-            viewBox={`0 0 ${WAVE_WIDTH} 170`}
-          >
-            <path d={WAVE_BACK} className="fill-bee" opacity="0.4" />
-          </svg>
-          <svg
-            className="absolute left-0 top-0 animate-wave"
-            width={WAVE_WIDTH}
-            height="170"
-            viewBox={`0 0 ${WAVE_WIDTH} 170`}
-          >
-            <path d={WAVE_FRONT} className="fill-snow" />
-          </svg>
-        </div>
-
-        {/* Por cima das faixas, alinhado com a coluna do formulario. */}
-        <div className="absolute inset-x-0 top-[calc(env(safe-area-inset-top)+3.5rem)] mx-auto max-w-sm px-6">
-          <p className="font-display text-[28px] font-bold tracking-tight text-white">Postcards</p>
-          <p className="mt-1.5 text-sm text-latte">Inglês e espanhol, uma frase de cada vez.</p>
+        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-sm items-end justify-center px-4" aria-hidden>
+          <Character id="maya" pose="idle" motion="none" className="h-40 w-auto translate-x-3" />
+          <Character id="traveler" pose="cheer" className="relative z-10 h-44 w-auto" />
+          <Character id="lucia" pose="idle" motion="none" className="h-40 w-auto -translate-x-3" />
         </div>
       </div>
+      {/* A mesma borda listrada dos postais. */}
+      <div
+        className="h-3 shrink-0 border-y-2 border-ink"
+        style={{
+          background:
+            'repeating-linear-gradient(135deg, #1F7A80 0 14px, #FFFBF0 14px 22px, #D9531C 22px 36px, #FFFBF0 36px 44px)',
+        }}
+        aria-hidden
+      />
 
-      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col px-6 pb-[calc(env(safe-area-inset-bottom)+2rem)]">
-        <div className="animate-rise [animation-delay:120ms]">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-eel">{title}</h1>
-          <span className="mt-2 block h-[3px] w-8 rounded-full bg-accent" aria-hidden />
-        </div>
+      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col px-6 pb-[calc(env(safe-area-inset-bottom)+2rem)] pt-7">
+        <h1 className="animate-rise font-display text-3xl font-extrabold tracking-tight text-eel [animation-delay:120ms]">
+          {title}
+        </h1>
         {children}
       </main>
     </div>
@@ -133,7 +69,7 @@ export function UnderlineField({
   return (
     <label className="mt-5 block animate-rise" style={{ animationDelay: `${delay}ms` }}>
       <span className="text-[13px] font-semibold text-eel">{label}</span>
-      <span className="mt-1.5 flex min-h-11 items-center gap-2.5 border-b-[1.5px] border-[#D9CEC5] transition-colors duration-200 focus-within:border-accent">
+      <span className="mt-1.5 flex min-h-11 items-center gap-2.5 border-b-2 border-ink/40 transition-colors duration-200 focus-within:border-accent">
         <FieldIcon name={icon} />
         <input
           {...input}

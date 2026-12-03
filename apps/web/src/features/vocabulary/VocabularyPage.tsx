@@ -24,7 +24,7 @@ interface VocabularyRow {
 }
 
 const STATUS: Record<VocabStatus, { label: string; chip: string; bar: string }> = {
-  NEW: { label: 'Novo', chip: 'border-swan text-wolf', bar: 'bg-hare' },
+  NEW: { label: 'Novo', chip: 'border-ink/25 text-wolf', bar: 'bg-hare' },
   LEARNING: { label: 'Aprendendo', chip: 'border-bee text-bee-dark', bar: 'bg-bee' },
   REVIEW: { label: 'Revisando', chip: 'border-macaw text-macaw-dark', bar: 'bg-macaw' },
   MASTERED: { label: 'Dominado', chip: 'border-grass text-grass-dark', bar: 'bg-grass' },

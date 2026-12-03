@@ -5,7 +5,7 @@ import { StatusMark } from './StatusMark';
 type Tone = 'neutral' | 'correct' | 'wrong';
 
 const TONE: Record<Tone, { wrap: string; title: string; detail: string }> = {
-  neutral: { wrap: 'border-swan bg-snow', title: 'text-eel', detail: 'text-wolf' },
+  neutral: { wrap: 'border-ink bg-snow', title: 'text-eel', detail: 'text-wolf' },
   /*
    * Acerto e erro viram uma folha branca subindo, com cantos arredondados e
    * sombra -- e a cor fica no selo e no titulo, nao na barra inteira. Faixa
@@ -13,12 +13,12 @@ const TONE: Record<Tone, { wrap: string; title: string; detail: string }> = {
    * redesenho veio tirar.
    */
   correct: {
-    wrap: 'animate-slide-up rounded-t-3xl border-transparent bg-white shadow-[0_-8px_24px_rgba(43,40,38,.10)]',
+    wrap: 'animate-slide-up border-ink bg-grass-soft',
     title: 'text-grass-dark',
     detail: 'text-wolf',
   },
   wrong: {
-    wrap: 'animate-slide-up rounded-t-3xl border-transparent bg-white shadow-[0_-8px_24px_rgba(43,40,38,.10)]',
+    wrap: 'animate-slide-up border-ink bg-cardinal-soft',
     title: 'text-cardinal-dark',
     detail: 'text-wolf',
   },
@@ -56,7 +56,7 @@ export function LessonFooter({
   return (
     <div
       ref={ref}
-      className={`fixed inset-x-0 bottom-[var(--tabbar-h,0px)] z-40 border-t pb-[var(--footer-safe,0px)] ${style.wrap}`}
+      className={`fixed inset-x-0 bottom-[var(--tabbar-h,0px)] z-40 border-t-2 pb-[var(--footer-safe,0px)] ${style.wrap}`}
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -69,7 +69,7 @@ export function LessonFooter({
           */}
           {tone !== 'neutral' && <StatusMark key={`${tone}-${title ?? ''}`} tone={tone} />}
           <div key={`${tone}-${title ?? ''}`} className={`min-w-0 flex-1 ${tone !== 'neutral' ? 'animate-rise' : ''}`}>
-            {title && <p className={`font-display text-lg font-semibold ${style.title}`}>{title}</p>}
+            {title && <p className={`font-display text-xl font-extrabold ${style.title}`}>{title}</p>}
             {detail && <div className={`text-sm ${style.detail}`}>{detail}</div>}
           </div>
         </div>

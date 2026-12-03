@@ -69,7 +69,7 @@ export function TrapsRunner({
       <div className="card flex min-h-[16rem] flex-col items-center justify-center gap-3 text-center">
         <p className="font-serif text-lg font-semibold text-eel">Separando as armadilhas...</p>
         <p className="max-w-sm text-sm text-wolf">
-          As suas primeiro — os erros que outra língua sua já causou.
+          As suas primeiro: os erros que outra língua sua já causou.
         </p>
       </div>
     );
@@ -127,10 +127,10 @@ export function TrapsRunner({
           </p>
           <p className="max-w-sm text-sm text-wolf">
             {resolved > 0
-              ? `${resolved} ${resolved === 1 ? 'erro seu foi fechado' : 'erros seus foram fechados'} — eles saem do seu perfil e param de puxar o plano do dia.`
+              ? `${resolved} ${resolved === 1 ? 'erro seu foi fechado' : 'erros seus foram fechados'}. Eles saem do seu perfil e param de puxar o plano do dia.`
               : score >= 70
                 ? 'A forma certa está vindo primeiro. Continue acertando e esses erros fecham sozinhos.'
-                : 'As que você errou voltam: é a repetição entre os dias que desfaz a importação.'}
+                : 'As que você errou voltam nos próximos dias.'}
           </p>
         </div>
         <LessonFooter tone={score >= 70 ? 'correct' : 'neutral'} title={`${score}% de acerto`}>

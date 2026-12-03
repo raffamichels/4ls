@@ -3,10 +3,10 @@ import { ReactNode } from 'react';
 export type OptionState = 'idle' | 'selected' | 'correct' | 'wrong';
 
 const STATE: Record<OptionState, string> = {
-  idle: 'border-transparent bg-white text-eel',
-  selected: 'border-accent bg-accent-soft text-accent-dark',
-  correct: 'animate-pop border-grass bg-grass-soft text-grass-dark',
-  wrong: 'animate-shake border-cardinal bg-cardinal-soft text-cardinal-dark',
+  idle: 'border-ink bg-paper text-eel shadow-ink-sm',
+  selected: 'border-ink bg-honey text-eel shadow-ink-sm',
+  correct: 'animate-pop border-grass-dark bg-grass-soft text-grass-dark',
+  wrong: 'animate-shake border-cardinal-dark bg-cardinal-soft text-cardinal-dark',
 };
 
 /**
@@ -40,7 +40,7 @@ export function AnswerOption({
       lang={lang}
       onClick={onClick}
       disabled={disabled}
-      className={`press flex min-h-12 w-full items-center rounded-xl border-[1.5px] px-4 py-3 text-left text-base
+      className={`press flex min-h-12 w-full items-center rounded-xl border-2 px-4 py-3 text-left text-base font-semibold
                   transition-[background-color,border-color,color,transform] duration-200 disabled:cursor-default ${STATE[state]}`}
     >
       {children}

@@ -57,9 +57,9 @@ export function Layout({ children }: { children: ReactNode }) {
   const section = '/' + (location.pathname.split('/')[1] ?? '');
 
   return (
-    <div className="min-h-screen bg-snow">
+    <div className="min-h-screen">
       {/* Barra lateral (desktop) */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-swan bg-snow px-3 py-6 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r-2 border-ink bg-snow px-3 py-6 lg:flex">
         <span className="mb-6 px-3 font-display text-2xl font-bold tracking-tight text-eel">Postcards</span>
 
         <nav className="flex flex-1 flex-col gap-1">
@@ -72,7 +72,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 `press flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
                   isActive
                     ? 'bg-honey font-extrabold text-eel'
-                    : 'text-wolf hover:bg-white hover:text-eel'
+                    : 'text-wolf hover:bg-honey/30 hover:text-eel'
                 }`
               }
             >
@@ -82,11 +82,11 @@ export function Layout({ children }: { children: ReactNode }) {
           ))}
         </nav>
 
-        <div className="mt-4 border-t border-swan pt-3">
+        <div className="mt-4 border-t-2 border-dashed border-ink/25 pt-3">
           <p className="truncate px-3 text-sm font-medium text-eel">{user?.name}</p>
           <button
             onClick={signOut}
-            className="press mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs text-wolf transition hover:bg-white hover:text-cardinal"
+            className="press mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs text-wolf transition hover:bg-honey/30 hover:text-cardinal"
           >
             <LogoutIcon className="h-4 w-4" />
             Sair
@@ -113,7 +113,7 @@ export function Layout({ children }: { children: ReactNode }) {
       */}
       <nav
         ref={tabbarRef}
-        className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t-2 border-swan bg-white pb-[env(safe-area-inset-bottom)] pt-2 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col bg-ink pb-[env(safe-area-inset-bottom)] pt-2 lg:hidden"
       >
         {NAV.map(({ to, label, Icon }) => (
           <NavLink
@@ -122,7 +122,7 @@ export function Layout({ children }: { children: ReactNode }) {
             end={to === '/'}
             className={({ isActive }) =>
               `tab flex min-w-0 flex-col items-center gap-0.5 pb-2 text-[11px] leading-tight transition-colors ${
-                isActive ? 'font-extrabold text-eel' : 'font-bold text-hare'
+                isActive ? 'font-extrabold text-honey' : 'font-semibold text-latte'
               }`
             }
           >
@@ -134,8 +134,8 @@ export function Layout({ children }: { children: ReactNode }) {
                   `animate-pill` faz esse nascimento ser visivel.
                 */}
                 <span
-                  className={`tab-ico flex h-8 w-14 items-center justify-center rounded-full ${
-                    isActive ? 'animate-pill border-b-[3px] border-[#B98600] bg-honey' : ''
+                  className={`tab-ico flex h-8 w-12 items-center justify-center rounded-lg ${
+                    isActive ? 'animate-pill bg-honey text-eel' : ''
                   }`}
                 >
                   <Icon className="h-[22px] w-[22px]" />
