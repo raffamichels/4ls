@@ -4,6 +4,7 @@ import { api } from '../../services/api';
 import { choiceAt, isSide, Side } from './choices';
 import { Character } from './Character';
 import { freshStamps, JOURNEY_KEY, markStampsSeen, useJourney } from './journey';
+import { MilesIcon } from './store';
 import { KeepsakeCard, keepsakesAt } from './keepsakes';
 import { StampMark } from './StampMark';
 import { Postcard, Stars } from './Postcard';
@@ -166,6 +167,12 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
           +{shown} XP
         </p>
         </div>
+        {board.miles.today > 0 && (
+          <p className="mt-1 flex animate-fade items-center justify-end gap-1.5 font-hand text-xl font-bold leading-none text-latte [animation-delay:1600ms]">
+            <MilesIcon />
+            +{board.miles.today} milhas para a loja
+          </p>
+        )}
 
         <div className="mt-5 [animation-delay:1300ms] animate-postcard">
           <Postcard number={fase.index + 1} story={story} stars={fase.stars} dayKey={fase.dayKey} />

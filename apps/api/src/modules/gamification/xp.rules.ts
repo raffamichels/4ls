@@ -54,6 +54,8 @@ export const XP_BY_ACTIVITY: Record<string, number> = {
   boss: 40,
   // Revanche: poucos itens, todos ja errados uma vez.
   revanche: 15,
+  // A volta a uma fase antiga: do tamanho da revanche.
+  revisit: 15,
 };
 
 export const SESSION_COMPLETION_XP = 25;

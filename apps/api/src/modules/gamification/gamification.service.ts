@@ -1,7 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { appDayKey } from '../../common/timezone';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { PROMOTION_WON } from '../promotion/promotion.rules';
 import { levelFromXp } from './levels';
+
+/** O item da loja que cobre um dia faltado (o mesmo id do catalogo do jogo). */
+const DAY_OFF_ITEM = 'folga';
 
 /** Conquistas avaliadas apos cada sessao concluida. */
 const ACHIEVEMENT_RULES: Array<{
@@ -36,8 +40,26 @@ export class GamificationService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
+   * Dias de folga comprados na loja e ainda nao usados, do mais antigo ao mais
+   * novo. Sem a tabela da loja (banco ainda nao migrado) nao ha folga nenhuma,
+   * e a sequencia segue a regra de sempre.
+   */
+  private async heldDaysOff(userId: string): Promise<Array<{ id: string }>> {
+    try {
+      return await this.prisma.storePurchase.findMany({
+        where: { userId, item: DAY_OFF_ITEM, usedOn: null },
+        orderBy: { createdAt: 'asc' },
+        select: { id: true },
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  /**
    * Atualiza o streak considerando o dia local do usuario.
-   * Estudar duas vezes no mesmo dia nao incrementa; pular um dia zera.
+   * Estudar duas vezes no mesmo dia nao incrementa; pular um dia zera, a nao
+   * ser que haja um dia de folga guardado para cada dia faltado.
    */
   async touchStreak(userId: string) {
     const streak =
@@ -51,10 +73,25 @@ export class GamificationService {
       return streak; // ja contabilizado hoje
     }
 
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
+    const missed = last ? daysBetween(last, today) - 1 : -1;
+    let continued = missed === 0;
 
-    const continued = last !== null && last.getTime() === yesterday.getTime();
+    if (last && missed > 0 && streak.current > 0) {
+      const held = await this.heldDaysOff(userId);
+      if (held.length >= missed) {
+        // Cada dia faltado gasta uma folga, e ela fica marcada com o dia que cobriu.
+        await Promise.all(
+          held.slice(0, missed).map((folga, i) =>
+            this.prisma.storePurchase.update({
+              where: { id: folga.id },
+              data: { usedOn: appDayKey(new Date(last.getTime() + (i + 1) * 86_400_000 + 43_200_000)) },
+            }),
+          ),
+        );
+        continued = true;
+      }
+    }
+
     const current = continued ? streak.current + 1 : 1;
 
     return this.prisma.streak.update({
@@ -71,12 +108,16 @@ export class GamificationService {
     const streak = await this.prisma.streak.findUnique({ where: { userId } });
     if (!streak) return { current: 0, longest: 0, lastActiveDay: null };
 
-    // Se o usuario perdeu um dia, o streak exibido ja deve ser 0.
+    // Se o usuario perdeu um dia, o streak exibido ja deve ser 0 -- a menos
+    // que as folgas guardadas cubram os dias faltados ate ontem.
     const today = startOfDay(new Date());
     const last = streak.lastActiveDay ? startOfDay(streak.lastActiveDay) : null;
     if (last) {
-      const daysSince = Math.round((today.getTime() - last.getTime()) / 86_400_000);
-      if (daysSince > 1) return { ...streak, current: 0 };
+      const missed = daysBetween(last, today) - 1;
+      if (missed > 0) {
+        const held = streak.current > 0 ? await this.heldDaysOff(userId) : [];
+        if (held.length < missed) return { ...streak, current: 0 };
+      }
     }
     return streak;
   }
@@ -177,4 +218,8 @@ function startOfDay(date: Date): Date {
   const d = new Date(date);
   d.setHours(0, 0, 0, 0);
   return d;
+}
+
+function daysBetween(from: Date, to: Date): number {
+  return Math.round((to.getTime() - from.getTime()) / 86_400_000);
 }

@@ -128,6 +128,8 @@ export interface WeekDay {
   dayKey: string;
   done: boolean;
   today: boolean;
+  /** Dia faltado coberto por um dia de folga da loja. */
+  dayOff: boolean;
 }
 
 export interface Stamp {
@@ -154,6 +156,8 @@ export interface BoardExtras {
   longestStreak: number;
   /** Conquistas antigas que viram carimbo. */
   achievements: Array<{ code: string; name: string; description: string; unlocked: boolean }>;
+  /** Dias cobertos por folga comprada na loja. */
+  daysOff?: string[];
 }
 
 /** Vistos a mostra mesmo antes de ganhos: o passaporte nao abre vazio. */
@@ -177,6 +181,7 @@ function tiers(
 export function buildBoard(journey: Journey, todayKey: string, extras: BoardExtras): Board {
   const byDay = new Map(journey.fases.map((f) => [f.dayKey, f]));
   const per = journey.fasesPerChapter;
+  const daysOff = new Set(extras.daysOff ?? []);
 
   const missionsDone = journey.fases.reduce(
     (sum, f) => sum + missionsFor(f.dayKey, f).filter((m) => m.done).length,
@@ -186,7 +191,7 @@ export function buildBoard(journey: Journey, todayKey: string, extras: BoardExtr
   const start = dayNumber(weekStart(todayKey));
   const days: WeekDay[] = Array.from({ length: 7 }, (_, i) => {
     const dayKey = dayKeyOf(start + i);
-    return { dayKey, done: byDay.has(dayKey), today: dayKey === todayKey };
+    return { dayKey, done: byDay.has(dayKey), today: dayKey === todayKey, dayOff: daysOff.has(dayKey) };
   });
 
   const perWeek = new Map<string, number>();
@@ -237,6 +242,10 @@ export function buildBoard(journey: Journey, todayKey: string, extras: BoardExtr
       { at: 1, title: 'Revanche', detail: 'Acertou hoje o que errou ontem' },
       { at: 5, title: '5 revanches', detail: 'Cinco revanches ganhas' },
       { at: 15, title: '15 revanches', detail: 'Quinze revanches ganhas' },
+    ]),
+    ...tiers('volta', journey.fases.filter((f) => f.revisited).length, [
+      { at: 1, title: 'De volta', detail: 'Voltou a uma fase antiga e venceu' },
+      { at: 7, title: '7 voltas', detail: 'Sete voltas vencidas' },
     ]),
     ...tiers('semana', fullWeeks, [
       { at: 1, title: 'Semana cheia', detail: `${FULL_WEEK} fases na mesma semana` },

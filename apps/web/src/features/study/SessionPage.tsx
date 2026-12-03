@@ -204,7 +204,7 @@ export function SessionPage() {
         </p>
       )}
       <div key={current.id} className="lesson-pad animate-page space-y-5">
-        {session.scene && current.type !== 'boss' && current.type !== 'revanche' ? (
+        {session.scene && current.type !== 'boss' && current.type !== 'revanche' && current.type !== 'revisit' ? (
           <SceneBanner
             scene={session.scene}
             type={current.type}
@@ -243,8 +243,10 @@ export function SessionPage() {
           </>
         )}
 
-        {current.type === 'revanche' ? (
+        {current.type === 'revanche' || current.type === 'revisit' ? (
           <RevancheRunner
+            key={current.id}
+            revisit={current.type === 'revisit'}
             misses={current.payload?.misses ?? []}
             onSkip={() => completeActivity.mutate({ id: current.id })}
             onFinish={(score) => completeActivity.mutate({ id: current.id, score })}
@@ -276,7 +278,7 @@ export function SessionPage() {
 }
 
 /** Tipos cujo conteudo vale para os quatro idiomas, nao para o dono nominal. */
-const CROSS_LANGUAGE_TYPES = new Set(['contrast', 'compare', 'production', 'assessment', 'boss', 'revanche']);
+const CROSS_LANGUAGE_TYPES = new Set(['contrast', 'compare', 'production', 'assessment', 'boss', 'revanche', 'revisit']);
 
 /** Sessao roda em tela cheia, sem a navegacao do app: um bloco por vez. */
 function Shell({ header, children }: { header?: React.ReactNode; children: React.ReactNode }) {

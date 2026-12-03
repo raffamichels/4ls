@@ -3,9 +3,10 @@ import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import { Character } from './Character';
-import { freshStamps, markStampsSeen, useJourney } from './journey';
+import { freshStamps, isGold, markStampsSeen, useJourney } from './journey';
 import { KeepsakeCard, keepsakesAt } from './keepsakes';
 import { StampMark } from './StampMark';
+import { equippedCover, isPostage, PostageStamp, RevisitButton, useRevisit } from './store';
 import { chapterAt } from './story';
 
 /**
@@ -20,6 +21,7 @@ export function PassportPage() {
   const { data: journey, isLoading } = useJourney();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const revisit = useRevisit();
 
   // A prova pode ser refeita ate render o visto: entra como bloco avulso de hoje.
   const exam = useMutation({
@@ -51,7 +53,9 @@ export function PassportPage() {
   const vistos = journey.stamps.filter((s) => s.group === 'visto');
   const especiais = journey.stamps.filter((s) => s.group === 'especial');
   const earned = journey.stamps.filter((s) => s.earned).length;
-  const gold = journey.fases.filter((f) => f.stars === 3).length * 2;
+  const gold = journey.fases.filter(isGold).length * 2;
+  const cover = equippedCover(journey.owned);
+  const postage = journey.owned.filter(isPostage);
 
   // As fases do capitulo em curso entram todas: as que faltam, em contorno.
   const shownFases = (journey.next.chapter + 1) * per;
@@ -60,7 +64,7 @@ export function PassportPage() {
   return (
     <div className="space-y-7">
       {/* ------------------------------------------------------------- capa */}
-      <section className="-mx-4 -mt-[calc(env(safe-area-inset-top)+1.5rem)] bg-ink px-4 pb-5 pt-[calc(env(safe-area-inset-top)+1rem)] sm:mx-0 sm:mt-0 sm:rounded-lg">
+      <section className={`-mx-4 -mt-[calc(env(safe-area-inset-top)+1.5rem)] px-4 pb-5 pt-[calc(env(safe-area-inset-top)+1rem)] sm:mx-0 sm:mt-0 sm:rounded-lg ${cover.bg}`}>
         <Link to="/" className="press -ml-1 inline-flex items-center gap-1 text-sm font-bold text-latte">
           <svg viewBox="0 0 24 24" className="h-4 w-4 rotate-180" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M9 5l7 7-7 7" />
@@ -77,7 +81,16 @@ export function PassportPage() {
               <Count value={gold} label="douradas" />
             </dl>
           </div>
-          <Character id="traveler" bust motion="idle" className="h-20 shrink-0" />
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            {postage.length > 0 && (
+              <div className="flex gap-1.5">
+                {postage.map((id, i) => (
+                  <PostageStamp key={id} id={id} className={i % 2 === 0 ? 'rotate-3' : '-rotate-2'} />
+                ))}
+              </div>
+            )}
+            <Character id="traveler" bust motion="idle" className="h-20" />
+          </div>
         </div>
       </section>
 
@@ -135,7 +148,7 @@ export function PassportPage() {
       <section className="space-y-2">
         <div className="flex items-baseline justify-between px-1">
           <h2 className="section-title">Lembranças</h2>
-          <span className="font-hand text-xl font-bold text-wolf">três estrelas dão a dourada</span>
+          <span className="font-hand text-xl font-bold text-wolf">três estrelas ou uma volta</span>
         </div>
 
         {chapters.map((c) => (
@@ -148,10 +161,15 @@ export function PassportPage() {
               .map((index) => {
                 const fase = journey.fases[index];
                 const [en, es] = keepsakesAt(index, per, fase?.choice);
+                // A fase de hoje ainda nao e uma volta: so as de dias anteriores.
+                const old = fase && !(journey.todayDone && index === journey.fases.length - 1);
                 return (
-                  <div key={index} className="grid grid-cols-2 items-start gap-3 px-1">
-                    <KeepsakeCard item={en} locked={!fase} gold={fase?.stars === 3} />
-                    <KeepsakeCard item={es} locked={!fase} gold={fase?.stars === 3} />
+                  <div key={index} className="space-y-2 px-1">
+                    <div className="grid grid-cols-2 items-start gap-3">
+                      <KeepsakeCard item={en} locked={!fase} gold={isGold(fase)} />
+                      <KeepsakeCard item={es} locked={!fase} gold={isGold(fase)} />
+                    </div>
+                    {fase && old && !isGold(fase) && <RevisitButton dayKey={fase.dayKey} revisit={revisit} />}
                   </div>
                 );
               })}

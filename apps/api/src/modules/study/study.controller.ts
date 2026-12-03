@@ -8,6 +8,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -45,6 +46,8 @@ class PracticeDto {
   @IsOptional() @IsNumber() @Min(3) @Max(20) minutes?: number;
   /** So para a prova do capitulo (`boss`): qual capitulo ela cobra. */
   @IsOptional() @IsInt() @Min(0) @Max(999) chapter?: number;
+  /** So para a volta (`revisit`): o dia da fase antiga. */
+  @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}$/) dayKey?: string;
 }
 
 @UseGuards(JwtAuthGuard)

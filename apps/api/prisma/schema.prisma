@@ -40,6 +40,7 @@ model User {
   pushSubscriptions PushSubscription[]
   goals             Goal[]
   aiCalls           AiCallLog[]
+  storePurchases    StorePurchase[]
 
   @@map("users")
 }
@@ -426,6 +427,23 @@ model Streak {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("streaks")
+}
+
+// A loja do jogo. O saldo de milhas nao e guardado: e o que a jornada rendeu
+// menos a soma destas compras.
+model StorePurchase {
+  id        String   @id @default(uuid())
+  userId    String
+  item      String
+  cost      Int
+  // So para o dia de folga: o dia do app (YYYY-MM-DD) que ele cobriu.
+  usedOn    String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("store_purchases")
 }
 
 model Achievement {

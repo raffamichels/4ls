@@ -41,11 +41,17 @@ export interface JourneySession {
   revancheWon?: boolean;
   /** A escolha que o aluno fez na historia ao fim desta fase. */
   choice?: string;
+  /** Quantos erros a sessao deixou guardados (o que a revanche e a volta cobram). */
+  missCount?: number;
+  /** Fases antigas (pelo dia) cuja volta foi vencida nesta sessao. */
+  revisited?: string[];
 }
 
 /** Nota minima para vencer a prova do capitulo e a revanche. */
 export const BOSS_PASS = 70;
 export const REVANCHE_PASS = 80;
+/** Nota minima da volta a uma fase antiga: e ela que doura as lembrancas. */
+export const REVISIT_PASS = 80;
 
 /** Diferenca de nota abaixo da qual o dia e empate entre as cidades. */
 export const BET_TIE_MARGIN = 3;
@@ -70,6 +76,10 @@ export interface Fase {
   winner: City | 'tie' | null;
   revancheWon: boolean;
   choice: string | null;
+  /** Erros guardados desta fase. */
+  missCount: number;
+  /** O aluno voltou a esta fase e venceu: as lembrancas dela ficam douradas. */
+  revisited: boolean;
 }
 
 export interface Journey {
@@ -105,6 +115,9 @@ export function buildJourney(sessions: JourneySession[], todayKey: string): Jour
     .filter((s) => s.dayKey >= JOURNEY_EPOCH && s.completed && s.scores.length > 0)
     .sort((a, b) => a.dayKey.localeCompare(b.dayKey));
 
+  // A volta e jogada num dia qualquer, depois: vale a de qualquer sessao.
+  const revisited = new Set(sessions.flatMap((s) => s.revisited ?? []));
+
   const fases = played.map<Fase>((s, index) => {
     const score = Math.round(s.scores.reduce((sum, v) => sum + v, 0) / s.scores.length);
     return {
@@ -121,6 +134,8 @@ export function buildJourney(sessions: JourneySession[], todayKey: string): Jour
       winner: winnerOf(s.langScores ?? { en: null, es: null }),
       revancheWon: s.revancheWon ?? false,
       choice: s.choice ?? null,
+      missCount: s.missCount ?? 0,
+      revisited: revisited.has(s.dayKey),
     };
   });
 

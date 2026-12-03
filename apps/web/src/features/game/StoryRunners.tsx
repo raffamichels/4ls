@@ -70,12 +70,18 @@ function GuideAsks({ lang, children }: { lang: Lang; children: string }) {
 
 /* ---------------------------------------------------------------- revanche */
 
+/** Nota que doura as lembrancas na volta: a mesma do servidor (`REVISIT_PASS`). */
+const REVISIT_PASS = 80;
+
 export function RevancheRunner({
   misses,
+  revisit = false,
   onFinish,
   onSkip,
 }: {
   misses: Miss[];
+  /** A volta a uma fase antiga: mesma mecanica, outra historia e um resultado no fim. */
+  revisit?: boolean;
   onFinish: (score: number) => void;
   onSkip: () => void;
 }) {
@@ -87,6 +93,7 @@ export function RevancheRunner({
   const [result, setResult] = useState<boolean | null>(null);
   const [typed, setTyped] = useState('');
   const [correct, setCorrect] = useState(0);
+  const [final, setFinal] = useState<number | null>(null);
 
   const item = items[index];
   const chunks = useMemo(
@@ -96,7 +103,7 @@ export function RevancheRunner({
 
   if (!item) {
     return (
-      <LessonFooter title="Nada para a revanche" detail="Ontem não escapou nada.">
+      <LessonFooter title={revisit ? 'Nada para cobrar' : 'Nada para a revanche'} detail={revisit ? 'Esta fase não deixou nada para trás.' : 'Ontem não escapou nada.'}>
         <button className="btn-primary flex-1" onClick={onSkip}>
           Continuar
         </button>
@@ -113,22 +120,62 @@ export function RevancheRunner({
   }
 
   function next() {
-    if (index + 1 >= items.length) return onFinish(Math.round((correct / items.length) * 100));
+    if (index + 1 >= items.length) {
+      const score = Math.round((correct / items.length) * 100);
+      // A volta mostra o que rendeu antes de sair; a revanche segue direto.
+      return revisit ? setFinal(score) : onFinish(score);
+    }
     setIndex((i) => i + 1);
     setResult(null);
     setTyped('');
   }
 
+  if (final !== null) {
+    const won = final >= REVISIT_PASS;
+    return (
+      <div className="space-y-4">
+        <div className="card space-y-2 text-center">
+          <p className="font-hand text-2xl font-bold leading-none text-accent-dark">
+            {correct} de {items.length}
+          </p>
+          <p className="font-display text-[1.75rem] font-extrabold leading-tight text-eel">
+            {won ? 'Lembranças douradas' : 'Ainda não foi desta vez'}
+          </p>
+          <p className="text-sm leading-relaxed text-wolf">
+            {won
+              ? 'As duas lembranças desta fase ganharam a estrela no passaporte.'
+              : `A volta pede ${REVISIT_PASS} de nota. Você pode tentar de novo quando quiser.`}
+          </p>
+        </div>
+        <LessonFooter>
+          <button className="btn-primary flex-1" onClick={() => onFinish(final)}>
+            Continuar
+          </button>
+        </LessonFooter>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-baseline justify-between">
-        <p className="-rotate-1 font-hand text-2xl font-bold leading-none text-accent-dark">ontem escapou esta</p>
+        <p className="-rotate-1 font-hand text-2xl font-bold leading-none text-accent-dark">
+          {revisit ? 'de volta a esta fase' : 'ontem escapou esta'}
+        </p>
         <span className="font-mono text-xs text-hare">
           {index + 1}/{items.length}
         </span>
       </div>
 
-      <GuideAsks lang={lang}>{lang === 'en' ? 'One more try. You got this.' : 'Otra vez. Ahora sí.'}</GuideAsks>
+      <GuideAsks lang={lang}>
+        {revisit
+          ? lang === 'en'
+            ? 'Remember this one?'
+            : '¿Te acuerdas de esta?'
+          : lang === 'en'
+            ? 'One more try. You got this.'
+            : 'Otra vez. Ahora sí.'}
+      </GuideAsks>
 
       {build ? (
         <SentenceBuilder
@@ -165,7 +212,7 @@ export function RevancheRunner({
         <LessonFooter
           answer
           tone={result ? 'correct' : 'wrong'}
-          title={result ? 'Revanche ganha' : `Era: ${item.a}`}
+          title={result ? (revisit ? 'Você lembrou' : 'Revanche ganha') : `Era: ${item.a}`}
           detail={
             <span className="flex items-center gap-2">
               <AudioButton text={item.a} languageCode={lang} size="sm" />

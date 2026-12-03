@@ -18,6 +18,15 @@ export interface Fase {
   revancheWon: boolean;
   /** O lado escolhido na historia ao fim da fase (`maya` ou `lucia`). */
   choice: string | null;
+  /** Erros guardados desta fase. */
+  missCount: number;
+  /** Voltou a esta fase e venceu: as lembrancas dela ficam douradas. */
+  revisited: boolean;
+}
+
+/** Lembrancas douradas: tres estrelas no dia, ou uma volta vencida depois. */
+export function isGold(fase: Fase | undefined): boolean {
+  return !!fase && (fase.stars === 3 || fase.revisited);
 }
 
 export interface Mission {
@@ -42,6 +51,8 @@ export interface WeekDay {
   dayKey: string;
   done: boolean;
   today: boolean;
+  /** Dia faltado coberto por um dia de folga da loja. */
+  dayOff: boolean;
 }
 
 export interface Journey {
@@ -60,6 +71,10 @@ export interface Journey {
   stamps: Stamp[];
   missionsDone: number;
   bestCombo: number;
+  /** A moeda da loja: saldo, o que a fase de hoje rendeu e as folgas guardadas. */
+  miles: { balance: number; today: number; daysOff: number };
+  /** Itens permanentes da loja que ja sao do viajante (capas, selos). */
+  owned: string[];
 }
 
 /* ------------------------------------------------------- carimbos ja vistos */

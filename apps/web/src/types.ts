@@ -16,7 +16,7 @@ export interface SessionActivity {
   xpEarned: number;
   reason: string | null;
   /** So nos blocos da historia: os erros da revanche, o capitulo da prova. */
-  payload?: { misses?: Array<{ q: string; a: string; lang: string }>; chapter?: number } | null;
+  payload?: { misses?: Array<{ q: string; a: string; lang: string }>; chapter?: number; dayKey?: string; index?: number } | null;
 }
 
 export interface SceneSide {

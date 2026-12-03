@@ -407,8 +407,12 @@ export class StudyService {
    */
   async addPractice(
     userId: string,
-    input: { languageCode: string; type: string; minutes?: number; chapter?: number },
+    input: { languageCode: string; type: string; minutes?: number; chapter?: number; dayKey?: string },
   ) {
+    // A volta e montada antes de qualquer escrita: fase invalida nao deixa bloco orfao.
+    const revisit =
+      input.type === 'revisit' ? await this.game.revisitPayload(userId, input.dayKey ?? '') : null;
+
     const session = (await this.findTodaySession(userId)) ?? (await this.createSession(userId, false));
 
     const language = await this.prisma.language.findUnique({
@@ -440,8 +444,9 @@ export class StudyService {
         type: input.type,
         order: (last._max.order ?? -1) + 1,
         plannedMinutes: minutes,
-        reason: 'Voce escolheu treinar este bloco.',
+        reason: revisit ? 'Uma volta a uma fase antiga: vale as lembranças douradas.' : 'Voce escolheu treinar este bloco.',
         ...(input.type === 'boss' ? { payload: { chapter: input.chapter ?? 0 } } : {}),
+        ...(revisit ? { payload: revisit as object } : {}),
       },
       include: { language: true },
     });
@@ -636,7 +641,7 @@ export class StudyService {
         xpEarned: a.xpEarned,
         reason: a.reason,
         // So os blocos da historia levam dados proprios para a tela.
-        payload: a.type === 'boss' || a.type === 'revanche' ? ((a as { payload?: unknown }).payload ?? null) : null,
+        payload: STORY_TYPES.has(a.type) ? ((a as { payload?: unknown }).payload ?? null) : null,
       })),
     };
   }
@@ -734,3 +739,6 @@ function todayWindow(): { gte: Date; lt: Date } {
   end.setDate(end.getDate() + 1);
   return { gte: start, lt: end };
 }
+
+/** Blocos da historia: os unicos que levam dados proprios para a tela. */
+const STORY_TYPES = new Set(['boss', 'revanche', 'revisit']);

@@ -9,6 +9,10 @@ class ChoiceDto {
   @IsString() @MaxLength(40) option!: string;
 }
 
+class BuyDto {
+  @IsString() @MaxLength(40) item!: string;
+}
+
 @UseGuards(JwtAuthGuard)
 @Controller('game')
 export class GameController {
@@ -22,5 +26,20 @@ export class GameController {
   @Post('choice')
   choice(@CurrentUser('id') userId: string, @Body() dto: ChoiceDto) {
     return this.service.choose(userId, dto.dayKey, dto.option);
+  }
+
+  @Get('store')
+  store(@CurrentUser('id') userId: string) {
+    return this.service.wallet(userId);
+  }
+
+  @Post('store/buy')
+  buy(@CurrentUser('id') userId: string, @Body() dto: BuyDto) {
+    return this.service.buy(userId, dto.item);
+  }
+
+  @Get('diary')
+  diary(@CurrentUser('id') userId: string) {
+    return this.service.diary(userId);
   }
 }

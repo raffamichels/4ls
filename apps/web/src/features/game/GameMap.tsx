@@ -1,8 +1,9 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { DashboardData } from '../../types';
 import { Character } from './Character';
-import { Fase, Journey, NODE_SPOTS } from './journey';
+import { Fase, isGold, Journey, NODE_SPOTS } from './journey';
 import { KeepsakeCard, keepsakesAt } from './keepsakes';
+import { RevisitButton, useRevisit } from './store';
 import { Postcard, Stars } from './Postcard';
 import { SceneOverlay } from './SceneOverlay';
 import { choiceAt, isSide } from './choices';
@@ -42,6 +43,7 @@ export function GameMap({
   onPlay: () => void;
 }) {
   const per = journey.fasesPerChapter;
+  const revisit = useRevisit();
   const [viewing, setViewing] = useState(journey.next.chapter);
   const [selected, setSelected] = useState<number | null>(null);
   const [scene, setScene] = useState<{ lines: Line[]; then?: () => void } | null>(null);
@@ -317,7 +319,10 @@ export function GameMap({
                 nota {selectedFase.score}, +{selectedFase.xp} XP
                 {selectedFase.combo >= 2 ? `, combo x${selectedFase.combo}` : ''}
               </p>
-              <KeepsakePair index={selected} per={per} gold={selectedFase.stars === 3} choice={selectedFase.choice} />
+              <KeepsakePair index={selected} per={per} gold={isGold(selectedFase)} choice={selectedFase.choice} />
+              {!isGold(selectedFase) && !(journey.todayDone && selected === journey.fases.length - 1) && (
+                <RevisitButton dayKey={selectedFase.dayKey} revisit={revisit} className="mt-4" />
+              )}
             </>
           ) : (
             <>

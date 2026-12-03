@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Character } from './Character';
 import { Journey, Mission } from './journey';
+import { MilesIcon } from './store';
 
 const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 
@@ -46,16 +47,24 @@ export function DayBoard({ journey, streak }: { journey: Journey; streak: number
                   className={`flex h-8 w-8 items-center justify-center rounded-full ${
                     day.done
                       ? '-rotate-6 border-[3px] border-double border-accent-dark text-accent-dark'
-                      : day.today
+                      : day.dayOff
+                        ? 'border-2 border-ink bg-bee-soft text-eel'
+                        : day.today
                         ? 'border-2 border-ink bg-honey'
                         : 'border-2 border-dashed border-ink/30'
                   }`}
                   role="img"
-                  aria-label={`${day.dayKey}: ${day.done ? 'fase feita' : day.today ? 'hoje' : 'sem fase'}`}
+                  aria-label={`${day.dayKey}: ${day.done ? 'fase feita' : day.dayOff ? 'dia de folga' : day.today ? 'hoje' : 'sem fase'}`}
                 >
                   {day.done && (
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <path d="M5 12l5 5 9-10" />
+                    </svg>
+                  )}
+                  {/* A lua: o dia que um dia de folga cobriu. */}
+                  {!day.done && day.dayOff && (
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
                     </svg>
                   )}
                 </span>
@@ -67,11 +76,39 @@ export function DayBoard({ journey, streak }: { journey: Journey; streak: number
               ? 'Semana cheia. Carimbo garantido.'
               : `${weekLeft === 1 ? 'Falta 1 fase' : `Faltam ${weekLeft} fases`} para a semana cheia.`}
             {goal && streak > 0 && ` Sequência de ${streak}: o carimbo de ${goal} dias vem em ${goal - streak}.`}
+            {journey.miles.daysOff > 0 &&
+              ` ${journey.miles.daysOff === 1 ? '1 dia de folga guardado' : `${journey.miles.daysOff} dias de folga guardados`}.`}
           </p>
         </div>
       </div>
 
       <PassportLink journey={journey} />
+
+      <div className="grid grid-cols-2 gap-3">
+        <Link
+          to="/diario"
+          className="press flex animate-rise flex-col rounded-lg border-2 border-ink bg-paper px-3 py-3 shadow-ink-sm [animation-delay:260ms]"
+        >
+          <span className="font-display text-lg font-extrabold leading-tight text-eel">Diário</span>
+          <span className="font-hand text-xl font-bold leading-none text-accent-dark">
+            {journey.fases.length === 0
+              ? 'em branco'
+              : journey.fases.length === 1
+                ? '1 página'
+                : `${journey.fases.length} páginas`}
+          </span>
+        </Link>
+        <Link
+          to="/loja"
+          className="press flex animate-rise flex-col rounded-lg border-2 border-ink bg-bee-soft px-3 py-3 shadow-ink-sm [animation-delay:300ms]"
+        >
+          <span className="font-display text-lg font-extrabold leading-tight text-eel">Loja</span>
+          <span className="flex items-center gap-1.5 font-hand text-xl font-bold leading-none text-bee-dark">
+            <MilesIcon />
+            {journey.miles.balance} milhas
+          </span>
+        </Link>
+      </div>
     </section>
   );
 }

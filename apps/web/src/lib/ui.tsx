@@ -90,6 +90,7 @@ const ACTIVITY_THEMES: Record<string, ActivityTheme> = {
   production: { label: 'Produção', blurb: 'A mesma frase em inglês e espanhol' },
   revanche: { label: 'Revanche', blurb: 'O que escapou na última fase' },
   boss: { label: 'Prova do capítulo', blurb: 'As frases da semana, valendo o visto' },
+  revisit: { label: 'Volta', blurb: 'Uma fase antiga, valendo as lembranças douradas' },
   grammar: { label: 'Gramática', blurb: 'Estrutura e formas' },
   // Só existe em alemão e russo: é o bloco que ensina a palavra a mudar de
   // forma, que é o que a estrutura e o vocabulário não ensinam.

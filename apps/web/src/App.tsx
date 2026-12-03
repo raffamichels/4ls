@@ -11,6 +11,8 @@ import { ReferencePage } from './features/reference/ReferencePage';
 import { SessionPage } from './features/study/SessionPage';
 import { LivePage } from './features/live/LivePage';
 import { PassportPage } from './features/game/PassportPage';
+import { DiaryPage } from './features/game/DiaryPage';
+import { StorePage } from './features/game/StorePage';
 import { TutorPage } from './features/tutor/TutorPage';
 import { VocabularyPage } from './features/vocabulary/VocabularyPage';
 import { api } from './services/api';
@@ -71,6 +73,8 @@ export function App() {
             <Routes>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/passaporte" element={<PassportPage />} />
+              <Route path="/diario" element={<DiaryPage />} />
+              <Route path="/loja" element={<StorePage />} />
               <Route path="/vocabulario" element={<VocabularyPage />} />
               <Route path="/estruturas" element={<GrammarPage />} />
               {/*

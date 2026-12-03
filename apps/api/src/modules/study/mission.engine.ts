@@ -244,6 +244,8 @@ export function dailyTypesFor(
 export const PRACTICABLE_TYPES = [
   // A prova do capitulo pode ser refeita ate render o visto.
   'boss',
+  // A volta a uma fase antiga, pedida no passaporte ou no diario.
+  'revisit',
   'review',
   'alphabet',
   'foundation',
