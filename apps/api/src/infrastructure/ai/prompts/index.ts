@@ -13,6 +13,13 @@ export interface LearnerContext {
   recentVocabulary: string[];
   topic?: string;
   /**
+   * A cena da historia em que o exercicio acontece (ver `game/syllabus.ts`).
+   * So entra nos prompts que GERAM conteudo; correcao e avaliacao nao precisam.
+   */
+  scene?: string;
+  /** Quem contracena com o aluno na cena: vira o nome do interlocutor. */
+  sceneGuide?: string;
+  /**
    * Os outros idiomas que o aluno estuda, com o nivel dele em cada um.
    *
    * Nao e enfeite de contexto: e o que permite ao modelo NOMEAR a origem de um
@@ -35,6 +42,8 @@ function contextBlock(ctx: LearnerContext): string {
     `NIVEL CEFR DO ALUNO: ${ctx.level}`,
   ];
   if (ctx.topic) lines.push(`TOPICO ATUAL: ${ctx.topic}`);
+  if (ctx.scene) lines.push(`CENA DA HISTORIA (o conteudo se passa aqui):
+${ctx.scene}`);
   if (ctx.recentErrors.length) {
     lines.push(`ERROS RECORRENTES:\n${ctx.recentErrors.map((e) => `- ${e}`).join('\n')}`);
   }
@@ -232,7 +241,12 @@ ${contextBlock(ctx)}
 
 Regras:
 - O dialogo inteiro deve levar cerca de ${seconds} segundos falado (aproximadamente ${Math.round(seconds * 2.2)} palavras).
-- Entre 4 e 8 falas, alternando dois interlocutores.
+- Entre 4 e 8 falas, alternando dois interlocutores.${
+    ctx.sceneGuide
+      ? `
+- Os interlocutores sao ${ctx.sceneGuide} e o viajante. No campo "speaker" use exatamente "${ctx.sceneGuide}" e "Você".`
+      : ''
+  }
 - Linguagem natural e cotidiana, no nivel ${ctx.level}. Nada de vocabulario muito acima do nivel.
 - Cada fala deve conter APENAS o que e dito em voz alta: sem rubricas, sem parenteses, sem emoji.
 - Use o vocabulario em aprendizado quando couber naturalmente.
@@ -270,7 +284,12 @@ export function dictationPrompt(ctx: LearnerContext, count: number): string {
 ${contextBlock(ctx)}
 
 Regras:
-- Cada frase entre 4 e 12 palavras, natural e util no dia a dia.
+- Cada frase entre 4 e 12 palavras, natural e util no dia a dia.${
+    ctx.sceneGuide
+      ? `
+- As frases sao coisas que ${ctx.sceneGuide} diz ao viajante na cena acima, uma depois da outra, como numa conversa.`
+      : ''
+  }
 - Evite frases que possam ser escritas de duas formas corretas ao ouvir (homofonos ambiguos, numerais).
 - Priorize as estruturas dos erros recorrentes acima -- ouvir e escrever expoe justamente esses pontos.
 - Sem pontuacao dificil de inferir pelo audio: use apenas ponto final ou interrogacao.
@@ -295,7 +314,14 @@ ${contextBlock(ctx)}
 
 A missao deve poder ser cumprida falando de 20 a 40 segundos, sem preparacao previa,
 e deve provocar naturalmente as estruturas dos erros recorrentes listados acima.
-
+${
+    ctx.sceneGuide
+      ? `
+A missao acontece na cena acima: e algo que o viajante precisa dizer a ${ctx.sceneGuide} ali, naquela situacao.
+Escreva a missao em segunda pessoa ("Diga a ${ctx.sceneGuide}...").
+`
+      : ''
+  }
 Responda APENAS com JSON valido:
 {
   "mission": "a missao, em portugues",
@@ -581,6 +607,8 @@ export interface SentencePatternContext {
   /** Termos que o aluno esta aprendendo hoje, para as frases nao serem avulsas. */
   terms: string[];
   recentErrors: string[];
+  /** A cena da historia em que as frases acontecem, quando a fase tem uma. */
+  scene?: string;
 }
 
 /**
@@ -618,7 +646,10 @@ ${ctx.patternBehavior}
 
 COMO OS OUTROS IDIOMAS DELE RESOLVEM O MESMO PONTO:
 ${ctx.contrast}
-${
+${ctx.scene ? `
+CENA DA HISTORIA (todos os exemplos e exercicios se passam aqui):
+${ctx.scene}
+` : ''}${
     ctx.terms.length
       ? `\nPALAVRAS QUE ELE ESTA APRENDENDO HOJE (use nas frases quando couber naturalmente):\n${ctx.terms.join(', ')}`
       : ''
@@ -791,6 +822,8 @@ export interface CanDoLessonContext {
   /** As colunas da tabela de montagem. Sao as MESMAS nos quatro idiomas. */
   columns: string[];
   targets: CanDoLessonTarget[];
+  /** A cena da historia em que as frases acontecem, quando a fase tem uma. */
+  scene?: string;
 }
 
 /**
@@ -833,7 +866,9 @@ gramatica de um idioma -- e uma FUNCAO comunicativa, dita em portugues.
 
 FUNCAO DE HOJE: ${ctx.question}
 O QUE ELE SAI SABENDO FAZER: ${ctx.goal}
-
+${ctx.scene ? `
+${ctx.scene}
+` : ''}
 COLUNAS DA TABELA DE MONTAGEM (as mesmas em todos os idiomas): ${ctx.columns.join(' | ')}
 
 OS IDIOMAS (fatos estabelecidos, NAO contradiga):

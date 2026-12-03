@@ -21,6 +21,8 @@ import {
   toProgressRows,
   topicIdsFor,
 } from './can-do.selection';
+import { GameService } from '../game/game.service';
+import { Scene, sceneBriefShared } from '../game/syllabus';
 
 /**
  * Quantas can-dos DISTINTAS manter prontas a frente do aluno. Mesma correcao
@@ -87,6 +89,7 @@ export class CanDoService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly ai: AiRouterService,
+    private readonly game: GameService,
   ) {}
 
   /**
@@ -107,8 +110,18 @@ export class CanDoService {
     }
 
     const rows = await this.progressRows(userId, candidates);
-    const ranked = rankCanDos(candidates, rows, languages.length);
-    const { canDo, content } = await this.serve(userId, ranked, level, languages);
+    const byMastery = rankCanDos(candidates, rows, languages.length);
+
+    /*
+     * A historia conduz: se a fase de hoje tem cena, a funcao do dia e a dela,
+     * e as frases acontecem la. O ranking por dominio fica de reserva, para a
+     * fase sem cena e para o dia em que a geracao falha.
+     */
+    const scene = await this.game.todayScene(userId);
+    const fromStory = scene ? candidates.find((c) => c.id === scene.canDoId) : undefined;
+    const ranked = fromStory ? [fromStory, ...byMastery.filter((c) => c.id !== fromStory.id)] : byMastery;
+
+    const { canDo, content } = await this.serve(userId, ranked, level, languages, fromStory ? scene : null);
 
     return {
       canDoId: canDo.id,
@@ -147,6 +160,7 @@ export class CanDoService {
     ranked: CanDo[],
     level: string,
     languages: Array<{ code: string; name: string; level: string }>,
+    scene: Scene | null = null,
   ) {
     if (ranked.length === 0) {
       throw new NotFoundException(`Ainda nao ha can-do para o nivel ${level}.`);
@@ -155,16 +169,23 @@ export class CanDoService {
     const ideal = ranked[0];
     const codes = languages.map((l) => l.code);
 
-    const ready = await this.fromPool(ideal, level, codes);
+    const ready = await this.fromPool(ideal, level, codes, scene?.key);
     if (ready) return { canDo: ideal, content: ready };
 
     try {
-      return { canDo: ideal, content: await this.generateNow(userId, ideal, level, languages) };
+      return { canDo: ideal, content: await this.generateNow(userId, ideal, level, languages, scene) };
     } catch (error) {
       this.logger.warn(
         `Geracao urgente da can-do "${ideal.id}"/${level} falhou: ${(error as Error).message}. ` +
           'Procurando uma can-do ja preparada.',
       );
+    }
+
+    // A aula da cena nao saiu: a mesma funcao sem cena ainda ensina o que a
+    // fase pede, e e melhor que trocar de assunto.
+    if (scene) {
+      const plain = await this.fromPool(ideal, level, codes);
+      if (plain) return { canDo: ideal, content: plain };
     }
 
     const prepared = await this.preparedIds(ranked, level, codes);
@@ -186,13 +207,15 @@ export class CanDoService {
     canDo: CanDo,
     level: string,
     languages: Array<{ code: string; name: string; level: string }>,
+    scene: Scene | null = null,
   ) {
-    const generated = await this.generate(userId, canDo, languages, true);
+    const generated = await this.generate(userId, canDo, languages, true, scene);
 
     const saved = await this.prisma.canDoLesson.create({
       data: {
         canDoId: canDo.id,
         level,
+        scene: scene?.key ?? '',
         question: canDo.question,
         columns: canDo.columns as unknown as object,
         sentences: generated.sentences as unknown as object,
@@ -217,7 +240,7 @@ export class CanDoService {
     if (canDos.length === 0) return new Set();
 
     const rows = await this.prisma.canDoLesson.findMany({
-      where: { level, canDoId: { in: canDos.map((c) => c.id) } },
+      where: { level, scene: '', canDoId: { in: canDos.map((c) => c.id) } },
       select: { canDoId: true, sentences: true },
     });
 
@@ -275,7 +298,7 @@ export class CanDoService {
     languages: Array<{ code: string; name: string; level: string }>,
     target: number,
   ): Promise<number> {
-    const where = { canDoId: canDo.id, level };
+    const where = { canDoId: canDo.id, level, scene: '' };
     const codes = languages.map((l) => l.code);
     const pooled = await this.prisma.canDoLesson.findMany({ where, select: { sentences: true } });
     // Aula de antes da troca de idiomas fica no banco mas nao conta: ela nao
@@ -388,7 +411,7 @@ export class CanDoService {
    * Basta UMA para servir. `null` quando nao ha nenhuma -- quem decide o que
    * fazer com a ausencia e `serve()`.
    */
-  private async fromPool(canDo: CanDo, level: string, codes: string[]) {
+  private async fromPool(canDo: CanDo, level: string, codes: string[], scene = '') {
     /*
      * O pool e chaveado por (can-do, nivel), nao por idioma -- e as aulas
      * geradas quando o aluno estudava quatro idiomas continuam la, com
@@ -397,7 +420,8 @@ export class CanDoService {
      * os idiomas da matricula; nao havendo, `serve()` gera uma nova.
      */
     const rows = await this.prisma.canDoLesson.findMany({
-      where: { canDoId: canDo.id, level },
+      // Aula de cena so serve na cena dela; '' e a aula sem historia.
+      where: { canDoId: canDo.id, level, scene },
       orderBy: [{ timesUsed: 'asc' }, { lastUsedAt: 'asc' }],
     });
     const reused = rows.find((r) =>
@@ -424,6 +448,7 @@ export class CanDoService {
     canDo: CanDo,
     languages: Array<{ code: string; name: string; level: string }>,
     urgent = false,
+    scene: Scene | null = null,
   ): Promise<GeneratedCanDoLesson> {
     const targets: CanDoLessonTarget[] = languages.map((l) => {
       const note = canDo.notes.find((n) => n.languageCode === l.code);
@@ -441,6 +466,7 @@ export class CanDoService {
       goal: canDo.goal,
       columns: canDo.columns,
       targets,
+      scene: scene ? sceneBriefShared(scene) : undefined,
     };
 
     const result = await this.ai.chatJson<GeneratedCanDoLesson>({

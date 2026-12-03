@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { appDayKey } from '../../common/timezone';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { buildJourney, JOURNEY_EPOCH } from './journey';
+import { Scene, sceneAt } from './syllabus';
 
 @Injectable()
 export class GameService {
@@ -34,5 +35,19 @@ export class GameService {
       })),
       appDayKey(new Date()),
     );
+  }
+
+  /**
+   * A cena de hoje: a da fase que o aluno esta jogando.
+   *
+   * Antes de fechar a sessao do dia e a proxima fase; depois de fechar, e a
+   * que ele acabou de ganhar -- o treino livre do resto do dia continua na
+   * mesma cena. Null quando a fase ainda nao tem cena escrita, e ai o conteudo
+   * volta a ser escolhido so por dominio.
+   */
+  async todayScene(userId: string): Promise<Scene | null> {
+    const journey = await this.journey(userId);
+    const index = journey.todayDone ? journey.fases.length - 1 : journey.next.index;
+    return sceneAt(index);
   }
 }

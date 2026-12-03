@@ -6,6 +6,7 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { activityTheme, languageTheme, PILLAR_LABEL } from '../../lib/ui';
 import { api } from '../../services/api';
 import { SessionActivity, StudySession } from '../../types';
+import { SceneBanner } from '../game/SceneBanner';
 import { JOURNEY_KEY } from '../game/journey';
 import { Victory } from '../game/Victory';
 import { GenericRunner } from './GenericRunner';
@@ -161,30 +162,43 @@ export function SessionPage() {
       }
     >
       <div key={current.id} className="lesson-pad animate-page space-y-5">
-        <div className="flex items-center gap-3">
-          <span
-            className={`flex h-12 w-12 shrink-0 animate-pop items-center justify-center rounded-lg border-2 border-ink font-display text-lg font-extrabold ${
-              crossLanguage ? 'bg-accent-soft text-accent-dark' : `${language.soft} ${language.text}`
-            }`}
-          >
-            {crossLanguage ? '2' : language.mark}
-          </span>
-          <div className="min-w-0">
-            <h1 className="truncate font-serif text-lg font-semibold text-eel">
-              {theme.label}
-              {crossLanguage ? ', os dois idiomas' : `, ${current.languageName}`}
-            </h1>
-            <p className="font-mono text-xs text-hare">
-              bloco {session.activities.findIndex((a) => a.id === current.id) + 1} de {total},{' '}
-              {PILLAR_LABEL[current.pillar] ?? current.pillar}, {current.plannedMinutes} min
-            </p>
-          </div>
-        </div>
+        {session.scene ? (
+          <SceneBanner
+            scene={session.scene}
+            type={current.type}
+            languageCode={current.languageCode}
+            crossLanguage={crossLanguage}
+            fallbackLabel={theme.label}
+            meta={`${session.activities.findIndex((a) => a.id === current.id) + 1} de ${total}, ${current.plannedMinutes} min`}
+          />
+        ) : (
+          <>
+            <div className="flex items-center gap-3">
+              <span
+                className={`flex h-12 w-12 shrink-0 animate-pop items-center justify-center rounded-lg border-2 border-ink font-display text-lg font-extrabold ${
+                  crossLanguage ? 'bg-accent-soft text-accent-dark' : `${language.soft} ${language.text}`
+                }`}
+              >
+                {crossLanguage ? '2' : language.mark}
+              </span>
+              <div className="min-w-0">
+                <h1 className="truncate font-serif text-lg font-semibold text-eel">
+                  {theme.label}
+                  {crossLanguage ? ', os dois idiomas' : `, ${current.languageName}`}
+                </h1>
+                <p className="font-mono text-xs text-hare">
+                  bloco {session.activities.findIndex((a) => a.id === current.id) + 1} de {total},{' '}
+                  {PILLAR_LABEL[current.pillar] ?? current.pillar}, {current.plannedMinutes} min
+                </p>
+              </div>
+            </div>
 
-        {current.reason && (
-          <p className="animate-rise text-sm leading-relaxed text-wolf [animation-delay:80ms]">
-            {current.reason}
-          </p>
+            {current.reason && (
+              <p className="animate-rise text-sm leading-relaxed text-wolf [animation-delay:80ms]">
+                {current.reason}
+              </p>
+            )}
+          </>
         )}
 
         {current.type === 'review' ? (

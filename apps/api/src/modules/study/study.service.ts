@@ -11,6 +11,8 @@ import { AlphabetService } from '../alphabet/alphabet.service';
 import { AssessmentService } from '../assessment/assessment.service';
 import { FoundationService } from '../foundation/foundation.service';
 import { hasMorphology } from '../morphology/morphology.catalog';
+import { GameService } from '../game/game.service';
+import { publicScene, SCENES } from '../game/syllabus';
 import { TrapsService } from '../traps/traps.service';
 import {
   dailyTypesFor,
@@ -46,6 +48,7 @@ export class StudyService {
     private readonly foundation: FoundationService,
     private readonly assessment: AssessmentService,
     private readonly traps: TrapsService,
+    private readonly game: GameService,
   ) {}
 
   /**
@@ -54,11 +57,15 @@ export class StudyService {
    * nao deve mudar embaixo do usuario no meio do estudo.
    */
   async todaySession(userId: string, useAi = false) {
-    const existing = await this.findTodaySession(userId);
-    if (existing) return this.serialize(existing);
+    const session =
+      (await this.findTodaySession(userId)) ?? (await this.createSession(userId, useAi));
+    const serialized = this.serialize(session);
+    if (serialized.scene) return serialized;
 
-    const created = await this.createSession(userId, useAi);
-    return this.serialize(created);
+    // Sessao planejada antes de a cena existir no plano: a cena de hoje ainda
+    // e calculavel, e os exercicios ja a usam.
+    const scene = await this.game.todayScene(userId).catch(() => null);
+    return { ...serialized, scene: scene ? publicScene(scene) : null };
   }
 
   private async findTodaySession(userId: string) {
@@ -176,6 +183,10 @@ export class StudyService {
 
     const languageIds = await this.languageIdMap();
 
+    // A cena da fase fica gravada no plano: e ela que a tela mostra o dia todo,
+    // mesmo depois de a sessao fechar e a jornada andar.
+    const scene = await this.game.todayScene(userId).catch(() => null);
+
     /*
      * A criacao e serializada por usuario.
      *
@@ -208,7 +219,7 @@ export class StudyService {
             // O que o dia realmente pede, e nao o teto: e esse o numero que o
             // dashboard mostra ao aluno.
             plannedMinutes: plan.totalMinutes,
-            plan: plan as unknown as object,
+            plan: { ...plan, scene: scene?.key ?? null } as unknown as object,
             rationale: plan.rationale,
             activities: {
               create: plan.activities
@@ -535,6 +546,9 @@ export class StudyService {
   }
 
   private serialize(session: SessionWithActivities) {
+    const sceneKey = (session.plan as { scene?: string | null } | null)?.scene;
+    const scene = sceneKey ? SCENES.find((s) => s.key === sceneKey) : undefined;
+
     return {
       id: session.id,
       date: session.date,
@@ -543,6 +557,8 @@ export class StudyService {
       xpEarned: session.xpEarned,
       completed: session.completed,
       rationale: session.rationale,
+      /** A cena da historia em que os exercicios de hoje acontecem. */
+      scene: scene ? publicScene(scene) : null,
       activities: (session.activities ?? []).map((a) => ({
         id: a.id,
         languageCode: 'language' in a && a.language ? a.language.code : '',
@@ -616,6 +632,7 @@ type SessionWithActivities = {
   xpEarned: number;
   completed: boolean;
   rationale: string | null;
+  plan?: unknown;
   activities?: Array<{
     id: string;
     pillar: Pillar;

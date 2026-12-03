@@ -10,6 +10,8 @@ import { URGENT_TIMEOUT_MS } from '../../infrastructure/ai/ai.types';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { ConceptsService } from '../concepts/concepts.service';
 import { ErrorsService } from '../errors/errors.service';
+import { GameService } from '../game/game.service';
+import { Scene, sceneBrief } from '../game/syllabus';
 import {
   findPattern,
   patternsFor,
@@ -99,6 +101,7 @@ export class StructureService {
     private readonly ai: AiRouterService,
     private readonly concepts: ConceptsService,
     private readonly errors: ErrorsService,
+    private readonly game: GameService,
   ) {}
 
   /**
@@ -128,7 +131,10 @@ export class StructureService {
     }
 
     const ranked = await this.rankPatterns(userId, languageCode, candidates);
-    const { pattern, content } = await this.serve(userId, ranked, userLanguage.currentLevel);
+    // O padrao do dia continua vindo do dominio; a cena da fase e onde as
+    // frases dele acontecem.
+    const scene = await this.game.todayScene(userId).catch(() => null);
+    const { pattern, content } = await this.serve(userId, ranked, userLanguage.currentLevel, scene);
 
     const progress = await this.prisma.grammarProgress.findUnique({
       where: {
@@ -207,19 +213,30 @@ export class StructureService {
    *    o melhor padrao ja preparado. Uma aula menos ideal ensina mais que uma
    *    tela de erro.
    */
-  private async serve(userId: string, ranked: SentencePattern[], level: string) {
+  private async serve(
+    userId: string,
+    ranked: SentencePattern[],
+    level: string,
+    scene: Scene | null = null,
+  ) {
     const ideal = ranked[0];
 
-    const ready = await this.fromPool(ideal, level);
+    const ready = await this.fromPool(ideal, level, scene?.key);
     if (ready) return { pattern: ideal, content: ready };
 
     try {
-      return { pattern: ideal, content: await this.generateNow(userId, ideal, level) };
+      return { pattern: ideal, content: await this.generateNow(userId, ideal, level, scene) };
     } catch (error) {
       this.logger.warn(
         `Geracao urgente de "${ideal.id}"/${level} falhou: ${(error as Error).message}. ` +
           'Procurando um padrao ja preparado.',
       );
+    }
+
+    // Sem a aula da cena, a do mesmo padrao sem cena ainda ensina a regra certa.
+    if (scene) {
+      const plain = await this.fromPool(ideal, level);
+      if (plain) return { pattern: ideal, content: plain };
     }
 
     const prepared = await this.preparedIds(ranked, level);
@@ -235,13 +252,19 @@ export class StructureService {
   }
 
   /** Gera a aula na hora e guarda no pool -- o aluno paga a espera uma vez. */
-  private async generateNow(userId: string, pattern: SentencePattern, level: string) {
-    const generated = await this.generate(userId, pattern, level, true);
+  private async generateNow(
+    userId: string,
+    pattern: SentencePattern,
+    level: string,
+    scene: Scene | null = null,
+  ) {
+    const generated = await this.generate(userId, pattern, level, true, scene);
 
     const saved = await this.prisma.sentencePattern.create({
       data: {
         languageCode: pattern.languageCode,
         level,
+        scene: scene?.key ?? '',
         patternId: pattern.id,
         title: generated.title,
         question: pattern.question,
@@ -267,6 +290,7 @@ export class StructureService {
       where: {
         languageCode: patterns[0].languageCode,
         level,
+        scene: '',
         patternId: { in: patterns.map((p) => p.id) },
       },
       select: { patternId: true },
@@ -287,8 +311,8 @@ export class StructureService {
    * (tres) e gerava nas duas primeiras vezes -- ou seja, justamente quando o
    * aluno estava esperando.
    */
-  private async fromPool(pattern: SentencePattern, level: string) {
-    const where = { languageCode: pattern.languageCode, level, patternId: pattern.id };
+  private async fromPool(pattern: SentencePattern, level: string, scene = '') {
+    const where = { languageCode: pattern.languageCode, level, patternId: pattern.id, scene };
 
     const reused = await this.prisma.sentencePattern.findFirst({
       where,
@@ -356,7 +380,7 @@ export class StructureService {
     level: string,
     target: number,
   ): Promise<number> {
-    const where = { languageCode: pattern.languageCode, level, patternId: pattern.id };
+    const where = { languageCode: pattern.languageCode, level, patternId: pattern.id, scene: '' };
     const existing = await this.prisma.sentencePattern.count({ where });
     let created = 0;
 
@@ -387,6 +411,7 @@ export class StructureService {
     pattern: SentencePattern,
     level: string,
     urgent = false,
+    scene: Scene | null = null,
   ): Promise<GeneratedLesson> {
     const languageName = await this.languageName(pattern.languageCode);
 
@@ -407,6 +432,7 @@ export class StructureService {
       contrast: pattern.contrast,
       terms,
       recentErrors,
+      scene: (scene && sceneBrief(scene, pattern.languageCode)) || undefined,
     };
 
     const result = await this.ai.chatJson<GeneratedLesson>({

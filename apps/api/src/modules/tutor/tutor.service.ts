@@ -14,6 +14,8 @@ import {
 } from '../../infrastructure/ai/prompts';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { ErrorsService } from '../errors/errors.service';
+import { GameService } from '../game/game.service';
+import { sceneBrief, sceneSide } from '../game/syllabus';
 import { VocabularyService } from '../vocabulary/vocabulary.service';
 
 interface CorrectionResult {
@@ -36,6 +38,9 @@ const VALID_CATEGORIES = new Set(Object.values(ErrorCategory) as string[]);
  * conteudo de cor, e e barato: sao oito geracoes por nivel, uma vez so.
  */
 const LISTENING_POOL_TARGET = 8;
+
+/** Dialogos guardados por cena da historia (ver `generateListening`). */
+const SCENE_LISTENING_POOL_TARGET = 2;
 
 interface DialogueLine {
   speaker: string;
@@ -93,12 +98,34 @@ export class TutorService {
     private readonly ai: AiRouterService,
     private readonly errors: ErrorsService,
     private readonly vocabulary: VocabularyService,
+    private readonly game: GameService,
   ) {}
 
   /** Monta o contexto do aluno que vai para dentro do prompt. */
   /** O mesmo contexto do tutor, para a conversa ao vivo montar a persona em cima dele. */
   learnerContext(userId: string, languageCode: string): Promise<LearnerContext> {
     return this.buildContext(userId, languageCode);
+  }
+
+  /**
+   * O contexto do aluno com a cena de hoje, para os prompts que GERAM
+   * exercicio. Correcao e conversa livre usam o `buildContext` puro: a cena
+   * nao tem nada a dizer sobre um erro de gramatica.
+   */
+  private async sceneContext(
+    userId: string,
+    languageCode: string,
+  ): Promise<{ context: LearnerContext; sceneKey: string }> {
+    const [context, scene] = await Promise.all([
+      this.buildContext(userId, languageCode),
+      this.game.todayScene(userId).catch(() => null),
+    ]);
+    const brief = scene ? sceneBrief(scene, languageCode) : null;
+    if (!scene || !brief) return { context, sceneKey: '' };
+    return {
+      context: { ...context, scene: brief, sceneGuide: sceneSide(scene, languageCode)?.guide },
+      sceneKey: scene.key,
+    };
   }
 
   private async buildContext(userId: string, languageCode: string): Promise<LearnerContext> {
@@ -276,7 +303,7 @@ export class TutorService {
     userId: string,
     input: { languageCode: string; type: string; count?: number },
   ) {
-    const context = await this.buildContext(userId, input.languageCode);
+    const { context } = await this.sceneContext(userId, input.languageCode);
     return this.ai.chatJson<{ exercises: unknown[] }>({
       task: 'exercise.generate',
       userId,
@@ -376,13 +403,15 @@ export class TutorService {
     userId: string,
     input: { languageCode: string; seconds?: number; fresh?: boolean },
   ) {
-    const context = await this.buildContext(userId, input.languageCode);
-    const where = { languageCode: input.languageCode, level: context.level };
+    const { context, sceneKey } = await this.sceneContext(userId, input.languageCode);
+    const where = { languageCode: input.languageCode, level: context.level, scene: sceneKey };
 
     if (!input.fresh) {
       const pool = await this.prisma.listeningDialogue.count({ where });
 
-      if (pool >= LISTENING_POOL_TARGET) {
+      // Uma cena dura um dia: dois dialogos bastam para o treino livre nao
+      // repetir. Sem cena, o pool grande continua valendo.
+      if (pool >= (sceneKey ? SCENE_LISTENING_POOL_TARGET : LISTENING_POOL_TARGET)) {
         const reused = await this.prisma.listeningDialogue.findFirst({
           where,
           orderBy: [{ lastUsedAt: 'asc' }, { timesUsed: 'asc' }],
@@ -423,6 +452,7 @@ export class TutorService {
       data: {
         languageCode: input.languageCode,
         level: context.level,
+        scene: sceneKey,
         title: result.title ?? 'Diálogo',
         context: result.context ?? '',
         lines: lines as unknown as object,
@@ -437,7 +467,7 @@ export class TutorService {
 
   /** Frases para o exercicio de ditado. */
   async generateDictation(userId: string, input: { languageCode: string; count?: number }) {
-    const context = await this.buildContext(userId, input.languageCode);
+    const { context } = await this.sceneContext(userId, input.languageCode);
     return this.ai.chatJson<{
       sentences: Array<{ text: string; translation: string; focus: string }>;
     }>({
@@ -451,7 +481,7 @@ export class TutorService {
 
   /** Missao do Speaking Lab: o que o aluno deve dizer. */
   async speakingMission(userId: string, input: { languageCode: string }) {
-    const context = await this.buildContext(userId, input.languageCode);
+    const { context } = await this.sceneContext(userId, input.languageCode);
     return this.ai.chatJson<{
       mission: string;
       promptInTarget: string;

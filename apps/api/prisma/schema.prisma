@@ -515,6 +515,10 @@ model ListeningDialogue {
   id           String   @id @default(uuid())
   languageCode String
   level        String
+  /**
+   * Cena da historia em que o conteudo se passa (ex.: "c1f2"); vazio = sem cena.
+   */
+  scene        String   @default("")
   title        String
   context      String
   lines        Json
@@ -600,6 +604,10 @@ model SentencePattern {
   id           String   @id @default(uuid())
   languageCode String
   level        String
+  /**
+   * Cena da historia em que o conteudo se passa (ex.: "c1f2"); vazio = sem cena.
+   */
+  scene        String   @default("")
   /**
    * Identificador do padrao, ex.: "ordem-basica". Estavel entre geracoes.
    */
@@ -768,6 +776,10 @@ model CanDoLesson {
    * can-do precisa ser ensinavel nos quatro ao mesmo tempo.
    */
   level     String
+  /**
+   * Cena da historia em que o conteudo se passa (ex.: "c1f2"); vazio = sem cena.
+   */
+  scene     String @default("")
   /**
    * A pergunta da can-do, em portugues, como o aluno a formularia.
    */

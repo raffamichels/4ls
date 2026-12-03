@@ -13,6 +13,8 @@ import {
 } from '../../infrastructure/ai/prompts';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { ErrorsService } from '../errors/errors.service';
+import { GameService } from '../game/game.service';
+import { Scene } from '../game/syllabus';
 
 /**
  * Peso da revisao nova na forca do significado.
@@ -154,6 +156,7 @@ export class ConceptsService {
     private readonly prisma: PrismaService,
     private readonly ai: AiRouterService,
     private readonly errors: ErrorsService,
+    private readonly game: GameService,
   ) {}
 
   /** Codigos dos idiomas que o aluno estuda, na ordem de prioridade dele. */
@@ -441,7 +444,16 @@ export class ConceptsService {
     // conceito manco viraria exatamente o que esta mudanca veio corrigir: uma
     // palavra aprendida num idioma so.
     const complete = await this.completeOnes(ordered, codes);
-    const chosen = complete.slice(0, limit);
+
+    /*
+     * A historia conduz o que e NOVO: as palavras da cena de hoje entram
+     * primeiro. O resto da aula continua sendo o que a repeticao espacada pede
+     * -- a cena nao tira a vez de um card vencido, so ocupa as vagas da frente.
+     */
+    const scene = await this.game.todayScene(userId).catch(() => null);
+    const story = scene ? await this.sceneConceptIds(userId, scene, codes) : [];
+
+    const chosen = [...story, ...complete.filter((id) => !story.includes(id))].slice(0, limit);
     if (chosen.length >= limit) return chosen;
 
     /*
@@ -459,7 +471,7 @@ export class ConceptsService {
 
     const fresh = await this.prisma.concept.findMany({
       where: {
-        id: { notIn: ordered.length ? ordered : ['-'] },
+        id: { notIn: ordered.length || story.length ? [...ordered, ...story] : ['-'] },
         level: { in: allowed },
         entries: { some: { language: { code: { in: codes } } } },
       },
@@ -478,6 +490,76 @@ export class ConceptsService {
     }
 
     return chosen;
+  }
+
+  /**
+   * As palavras da cena, como conceitos do aluno.
+   *
+   * Cria o que ainda nao existe e matricula o aluno -- a partir dai sao cards
+   * comuns, e quem decide quando voltam e a repeticao espacada. Termo que ja
+   * existia (do seed ou capturado por ele) fica como esta: a cena reaproveita o
+   * conceito em vez de criar um gemeo.
+   */
+  private async sceneConceptIds(userId: string, scene: Scene, codes: string[]): Promise<string[]> {
+    const sides = (['en', 'es'] as const).filter((code) => codes.includes(code));
+    if (sides.length === 0) return [];
+
+    const languages = await this.prisma.language.findMany({ where: { code: { in: [...sides] } } });
+    const languageId = new Map(languages.map((l) => [l.code, l.id]));
+
+    const known = await this.prisma.vocabulary.findMany({
+      where: {
+        OR: scene.words.flatMap((word) =>
+          sides.map((code) => ({ languageId: languageId.get(code), term: word[code].term })),
+        ),
+      },
+      select: { languageId: true, term: true, conceptId: true },
+    });
+    const conceptOf = (code: 'en' | 'es', term: string) =>
+      known.find((v) => v.languageId === languageId.get(code) && v.term === term)?.conceptId ?? null;
+
+    const ids: string[] = [];
+    for (const word of scene.words) {
+      const existing = sides.map((code) => conceptOf(code, word[code].term));
+      let conceptId = existing.find((id): id is string => Boolean(id)) ?? null;
+
+      if (!conceptId || existing.some((id) => !id)) {
+        const concept = conceptId
+          ? { id: conceptId }
+          : await this.prisma.concept.upsert({
+              where: { slug: conceptSlug(word.gloss) },
+              create: { slug: conceptSlug(word.gloss), gloss: word.gloss, level: CefrLevel.A1, source: 'story' },
+              update: {},
+              select: { id: true },
+            });
+        conceptId = concept.id;
+
+        for (const code of sides) {
+          if (conceptOf(code, word[code].term)) continue;
+          const id = languageId.get(code);
+          if (!id) continue;
+          await this.prisma.vocabulary.upsert({
+            where: { languageId_term: { languageId: id, term: word[code].term } },
+            create: {
+              languageId: id,
+              conceptId,
+              term: word[code].term,
+              meaning: word.gloss,
+              example: word[code].example,
+              translation: word[code].translation,
+              level: CefrLevel.A1,
+              source: 'story',
+            },
+            update: { conceptId },
+          });
+        }
+      }
+
+      await this.enroll(userId, conceptId);
+      if (!ids.includes(conceptId)) ids.push(conceptId);
+    }
+
+    return ids;
   }
 
   /** A aula de vocabulario de hoje, vista a partir de um idioma. */

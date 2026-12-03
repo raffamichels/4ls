@@ -17,6 +17,26 @@ export interface SessionActivity {
   reason: string | null;
 }
 
+export interface SceneSide {
+  guide: string;
+  city: string;
+  place: string;
+  /** O que esta acontecendo ali, em portugues. */
+  situation: string;
+}
+
+/** A cena da historia em que os exercicios do dia acontecem. */
+export interface SessionScene {
+  key: string;
+  chapter: number;
+  step: number;
+  title: string;
+  /** A situacao comum as duas cidades. */
+  shared: string;
+  en: SceneSide;
+  es: SceneSide;
+}
+
 export interface StudySession {
   id: string;
   date: string;
@@ -25,6 +45,8 @@ export interface StudySession {
   xpEarned: number;
   completed: boolean;
   rationale: string | null;
+  /** Null quando a fase de hoje ainda nao tem cena escrita. */
+  scene?: SessionScene | null;
   activities: SessionActivity[];
 }
 

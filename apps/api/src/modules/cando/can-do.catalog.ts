@@ -223,6 +223,60 @@ export const CAN_DOS: CanDo[] = [
     ],
   },
   {
+    id: 'perguntar-o-que',
+    question: 'Como faço uma pergunta aberta (o quê, onde, quanto)?',
+    goal: 'Perguntar com palavra interrogativa e entender a resposta.',
+    level: 'A1',
+    columns: ['PALAVRA DE PERGUNTA', 'AUXILIAR', 'QUEM', 'AÇÃO'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: 'Depois da palavra de pergunta vem o auxiliar, e só então o sujeito: "What do you recommend?"',
+        trap: 'Traduzir palavra por palavra dá "What you recommend?", sem o "do".',
+      },
+      {
+        languageCode: 'es',
+        note: 'Não há auxiliar: palavra de pergunta com acento, verbo e pronto. A frase abre com "¿".',
+        trap: 'O pronome vem antes do verbo: "¿Qué me recomiendas?", não "¿Qué recomiendas me?".',
+      },
+      {
+        languageCode: 'de',
+        note: 'A palavra de pergunta abre a frase e o verbo vem logo depois, na segunda posição: "Was empfehlen Sie?"',
+      },
+      {
+        languageCode: 'ru',
+        note: 'A palavra de pergunta abre a frase e nada mais muda: não há auxiliar nem inversão obrigatória.',
+      },
+    ],
+  },
+  {
+    id: 'pedir-um-favor',
+    question: 'Como peço para alguém fazer algo?',
+    goal: 'Pedir que o outro repita, ajude ou espere, com educação.',
+    level: 'A1',
+    columns: ['PODER', 'QUEM', 'AÇÃO', 'CORTESIA'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: '"Can" ou "could" na frente, o sujeito e o verbo sem "to": "Can you say that again?"',
+        trap: 'Depois de "can" o verbo vai puro: "Can you to repeat" está errado.',
+      },
+      {
+        languageCode: 'es',
+        note: '"Poder" conjugado mais o infinitivo, sem sujeito: "¿Puedes repetir?". Com desconhecidos, "¿Puede...?".',
+        trap: 'Escolher entre tú e usted muda o verbo; o português do Brasil não treina essa escolha.',
+      },
+      {
+        languageCode: 'de',
+        note: '"Können" abre a pergunta e o verbo principal vai para o fim: "Können Sie das wiederholen?"',
+      },
+      {
+        languageCode: 'ru',
+        note: 'O normal é o imperativo com "пожалуйста"; a forma mais polida usa "вы не могли бы" e o infinitivo.',
+      },
+    ],
+  },
+  {
     id: 'falar-de-quantidade',
     question: 'Como digo quantos são?',
     goal: 'Contar coisas e falar de quantidade.',
