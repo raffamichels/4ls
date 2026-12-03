@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { api } from '../../services/api';
+import { choiceAt, isSide, Side } from './choices';
 import { Character } from './Character';
-import { freshStamps, markStampsSeen, useJourney } from './journey';
+import { freshStamps, JOURNEY_KEY, markStampsSeen, useJourney } from './journey';
 import { KeepsakeCard, keepsakesAt } from './keepsakes';
 import { StampMark } from './StampMark';
 import { Postcard, Stars } from './Postcard';
@@ -89,6 +92,15 @@ const CHEER: Record<number, { maya: string; lucia: string }> = {
 export function Victory({ xp, achievements, onHome }: { xp: number; achievements: string[]; onHome: () => void }) {
   const journey = useJourney();
   const shown = useCountUp(xp);
+  const queryClient = useQueryClient();
+  const choiceRef = useRef<HTMLElement>(null);
+
+  // A escolha da historia fica gravada na fase: muda a lembranca e a cena de amanha.
+  const choose = useMutation({
+    mutationFn: async (input: { dayKey: string; option: Side }) =>
+      (await api.post('/game/choice', input)).data,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: JOURNEY_KEY }),
+  });
 
   const fase = journey.data?.todayDone ? journey.data.fases[journey.data.fases.length - 1] : undefined;
   const waiting = !journey.isFetchedAfterMount && !fase;
@@ -118,7 +130,17 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
   const story = chapterAt(fase.chapter).fases[fase.step];
   const cheer = CHEER[fase.stars];
   const board = journey.data!;
-  const [keepEn, keepEs] = keepsakesAt(fase.index, board.fasesPerChapter);
+  const decision = choiceAt(fase.index, board.fasesPerChapter);
+  const chosen: Side | null = isSide(fase.choice) ? fase.choice : (choose.variables?.option ?? null);
+  const [keepEn, keepEs] = keepsakesAt(fase.index, board.fasesPerChapter, chosen);
+  const point =
+    fase.winner === 'en'
+      ? { text: 'Ponto para Portland', tone: 'bg-macaw' }
+      : fase.winner === 'es'
+        ? { text: 'Ponto para Valência', tone: 'bg-accent' }
+        : fase.winner === 'tie'
+          ? { text: 'Empate na aposta', tone: 'bg-espresso-3' }
+          : null;
   const fresh = freshStamps(board.stamps);
   const leave = () => {
     markStampsSeen(board.stamps);
@@ -164,6 +186,46 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
             <Character id="lucia" pose={fase.stars === 3 ? 'cheer' : 'talk'} motion="idle" className="mt-1 h-36 [animation-delay:-0.9s]" />
           </div>
         </div>
+
+        {point && (
+          <div className="mt-5 flex items-center justify-between gap-3 border-t-2 border-dashed border-latte/40 pt-4">
+            <p className={`-rotate-1 rounded-md border-2 border-ink px-2.5 py-1 font-display text-base font-extrabold text-white ${point.tone}`}>
+              {point.text}
+            </p>
+            <p className="font-hand text-xl font-bold leading-none text-latte">
+              inglês {fase.points.en}, espanhol {fase.points.es}
+            </p>
+          </div>
+        )}
+
+        {decision && (
+          <section ref={choiceRef} className="mt-6 scroll-mt-6 border-t-2 border-dashed border-latte/40 pt-4">
+            <p className="font-hand text-2xl font-bold leading-none text-honey">você decide</p>
+            <p className="mt-1 font-display text-xl font-extrabold leading-tight text-white">{decision.prompt}</p>
+            {chosen ? (
+              <p className="mt-2 text-sm text-latte">
+                Você escolheu: <span className="font-bold text-white">{decision[chosen].label.toLowerCase()}</span>. A
+                lembrança de hoje mudou, e amanhã as duas comentam.
+              </p>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                {(['maya', 'lucia'] as const).map((side) => (
+                  <button
+                    key={side}
+                    type="button"
+                    disabled={choose.isPending}
+                    onClick={() => choose.mutate({ dayKey: fase.dayKey, option: side })}
+                    className="press flex flex-col items-center gap-1 rounded-lg border-2 border-ink bg-paper px-2 pb-3 pt-2 text-center shadow-ink-sm"
+                  >
+                    <Character id={side} bust motion="none" className="h-14" />
+                    <span className="text-[15px] font-bold leading-snug text-eel">{decision[side].label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {choose.isError && <p className="mt-2 text-sm text-honey">Não deu para gravar a escolha. Tente de novo.</p>}
+          </section>
+        )}
 
         {/* ------------------------------------------------ o que a fase rendeu */}
         <section className="mt-6 border-t-2 border-dashed border-latte/40 pt-4">
@@ -251,9 +313,19 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
       </div>
 
       <div className="sticky bottom-0 z-20 mx-auto w-full max-w-md bg-espresso px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-3">
-        <button className="btn-play w-full text-xl" onClick={leave}>
-          Voltar ao mapa
-        </button>
+        {/* Fase com escolha: a historia espera a decisao antes de voltar ao mapa. */}
+        {decision && !chosen ? (
+          <button
+            className="btn-play w-full text-xl"
+            onClick={() => choiceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+          >
+            Falta você decidir
+          </button>
+        ) : (
+          <button className="btn-play w-full text-xl" onClick={leave}>
+            Voltar ao mapa
+          </button>
+        )}
       </div>
     </div>
   );

@@ -7,7 +7,8 @@ import { activityTheme, languageTheme, PILLAR_LABEL } from '../../lib/ui';
 import { api } from '../../services/api';
 import { SessionActivity, StudySession } from '../../types';
 import { Character } from '../game/Character';
-import { ComboCheer, ComboChip, ComboProvider, MuteButton, storedBest } from '../game/combo';
+import { ComboCheer, ComboChip, ComboProvider, MuteButton, storedBest, storedGame } from '../game/combo';
+import { BossRunner, RevancheRunner } from '../game/StoryRunners';
 import { SceneBanner } from '../game/SceneBanner';
 import { JOURNEY_KEY } from '../game/journey';
 import { Victory } from '../game/Victory';
@@ -76,9 +77,7 @@ export function SessionPage() {
 
   const completeSession = useMutation({
     mutationFn: async (sessionId: string) => {
-      const { data } = await api.post(`/study/sessions/${sessionId}/complete`, {
-        bestCombo: storedBest(sessionId),
-      });
+      const { data } = await api.post(`/study/sessions/${sessionId}/complete`, storedGame(sessionId));
       return data;
     },
     onSuccess: (data) => {
@@ -205,7 +204,7 @@ export function SessionPage() {
         </p>
       )}
       <div key={current.id} className="lesson-pad animate-page space-y-5">
-        {session.scene ? (
+        {session.scene && current.type !== 'boss' && current.type !== 'revanche' ? (
           <SceneBanner
             scene={session.scene}
             type={current.type}
@@ -244,7 +243,19 @@ export function SessionPage() {
           </>
         )}
 
-        {current.type === 'review' ? (
+        {current.type === 'revanche' ? (
+          <RevancheRunner
+            misses={current.payload?.misses ?? []}
+            onSkip={() => completeActivity.mutate({ id: current.id })}
+            onFinish={(score) => completeActivity.mutate({ id: current.id, score })}
+          />
+        ) : current.type === 'boss' ? (
+          <BossRunner
+            chapter={current.payload?.chapter ?? session.scene?.chapter ?? 0}
+            onSkip={() => completeActivity.mutate({ id: current.id })}
+            onFinish={(score) => completeActivity.mutate({ id: current.id, score })}
+          />
+        ) : current.type === 'review' ? (
           <ReviewRunner
             languageCode={current.languageCode}
             minutes={current.plannedMinutes}
@@ -265,7 +276,7 @@ export function SessionPage() {
 }
 
 /** Tipos cujo conteudo vale para os quatro idiomas, nao para o dono nominal. */
-const CROSS_LANGUAGE_TYPES = new Set(['contrast', 'compare', 'production', 'assessment']);
+const CROSS_LANGUAGE_TYPES = new Set(['contrast', 'compare', 'production', 'assessment', 'boss', 'revanche']);
 
 /** Sessao roda em tela cheia, sem a navegacao do app: um bloco por vez. */
 function Shell({ header, children }: { header?: React.ReactNode; children: React.ReactNode }) {

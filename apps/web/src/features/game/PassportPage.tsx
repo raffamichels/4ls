@@ -1,5 +1,7 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { api } from '../../services/api';
 import { Character } from './Character';
 import { freshStamps, markStampsSeen, useJourney } from './journey';
 import { KeepsakeCard, keepsakesAt } from './keepsakes';
@@ -16,6 +18,21 @@ import { chapterAt } from './story';
  */
 export function PassportPage() {
   const { data: journey, isLoading } = useJourney();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  // A prova pode ser refeita ate render o visto: entra como bloco avulso de hoje.
+  const exam = useMutation({
+    mutationFn: async (chapter: number) => {
+      const { data } = await api.post('/study/practice', { languageCode: 'en', type: 'boss', chapter, minutes: 3 });
+      return data as { id: string };
+    },
+    onSuccess: (activity) => {
+      queryClient.invalidateQueries({ queryKey: ['session', 'today'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      navigate(`/sessao?activity=${activity.id}`);
+    },
+  });
 
   // Abrir o passaporte e ver os carimbos: deixam de ser "novos".
   const fresh = journey ? freshStamps(journey.stamps) : [];
@@ -68,15 +85,34 @@ export function PassportPage() {
       <section className="space-y-2">
         <h2 className="section-title px-1">Vistos</h2>
         <div className="-m-2 grid grid-cols-2 gap-3 overflow-hidden p-2">
-          {vistos.map((stamp, i) => (
-            <StampMark
-              key={stamp.id}
-              stamp={stamp}
-              title={chapterAt(i).title}
-              animate={freshIds.has(stamp.id)}
-              className="min-h-[5.5rem]"
-            />
-          ))}
+          {vistos.map((stamp, i) => {
+            // Sete fases feitas e a prova ainda nao vencida: o visto esta a uma prova.
+            const pending = !stamp.earned && stamp.progress?.value === stamp.progress?.max;
+            return pending ? (
+              <button
+                key={stamp.id}
+                type="button"
+                disabled={exam.isPending}
+                onClick={() => exam.mutate(i)}
+                className="press flex min-h-[5.5rem] flex-col items-center justify-center rounded-md border-2 border-ink bg-honey px-2 py-3 text-center shadow-ink-sm"
+              >
+                <span className="font-display text-[13px] font-extrabold uppercase leading-tight text-eel">
+                  {chapterAt(i).title}
+                </span>
+                <span className="mt-0.5 font-hand text-xl font-bold leading-none text-eel">
+                  {exam.isPending ? 'abrindo…' : 'fazer a prova'}
+                </span>
+              </button>
+            ) : (
+              <StampMark
+                key={stamp.id}
+                stamp={stamp}
+                title={chapterAt(i).title}
+                animate={freshIds.has(stamp.id)}
+                className="min-h-[5.5rem]"
+              />
+            );
+          })}
         </div>
       </section>
 
@@ -111,7 +147,7 @@ export function PassportPage() {
               .filter((index) => index < shownFases)
               .map((index) => {
                 const fase = journey.fases[index];
-                const [en, es] = keepsakesAt(index, per);
+                const [en, es] = keepsakesAt(index, per, fase?.choice);
                 return (
                   <div key={index} className="grid grid-cols-2 items-start gap-3 px-1">
                     <KeepsakeCard item={en} locked={!fase} gold={fase?.stars === 3} />

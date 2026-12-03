@@ -220,6 +220,7 @@ export function DictationRunner({
       {checked ? (
         <LessonFooter
           answer
+          miss={{ q: sentence.translation, a: sentence.text, lang: activity.languageCode }}
           tone={isPerfect ? 'correct' : 'wrong'}
           title={isPerfect ? 'Exato' : 'Quase lá'}
           detail={

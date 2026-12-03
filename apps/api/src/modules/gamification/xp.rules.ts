@@ -50,6 +50,10 @@ export const XP_BY_ACTIVITY: Record<string, number> = {
   // ter encarado: o exame pode terminar em derrota, e um bloco que so recompensa
   // quem vence ensina a nao tentar.
   promotion: 60,
+  // A prova do capitulo: curta, mas cobra a semana inteira e rende o visto.
+  boss: 40,
+  // Revanche: poucos itens, todos ja errados uma vez.
+  revanche: 15,
 };
 
 export const SESSION_COMPLETION_XP = 25;

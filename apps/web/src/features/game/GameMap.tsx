@@ -5,6 +5,7 @@ import { Fase, Journey, NODE_SPOTS } from './journey';
 import { KeepsakeCard, keepsakesAt } from './keepsakes';
 import { Postcard, Stars } from './Postcard';
 import { SceneOverlay } from './SceneOverlay';
+import { choiceAt, isSide } from './choices';
 import { chapterAt, faseScene, hasSeen, Line, markSeen } from './story';
 
 /**
@@ -117,8 +118,12 @@ export function GameMap({
     const story = chapterAt(journey.next.chapter).fases[journey.next.step];
     if (hasSeen(id) || started) return onPlay();
     setSelected(null);
+    // A escolha de ontem abre a fase de hoje: quem ganhou comemora, a outra reclama.
+    const before = journey.fases[journey.next.index - 1];
+    const decided = before ? choiceAt(before.index, per) : null;
+    const reaction = decided && before && isSide(before.choice) ? decided[before.choice].reaction : [];
     setScene({
-      lines: faseScene(story),
+      lines: [...reaction, ...faseScene(story)],
       then: () => {
         markSeen(id);
         onPlay();
@@ -198,6 +203,8 @@ export function GameMap({
           onClick={() => setViewing((v) => v + 1)}
         />
       </div>
+
+      <BetBar bet={journey.bet} />
 
       {/* --------------------------------------------------------- mapa */}
       <div className="relative mx-auto aspect-[768/1376] w-full max-w-md overflow-hidden bg-macaw-dark">
@@ -310,7 +317,7 @@ export function GameMap({
                 nota {selectedFase.score}, +{selectedFase.xp} XP
                 {selectedFase.combo >= 2 ? `, combo x${selectedFase.combo}` : ''}
               </p>
-              <KeepsakePair index={selected} per={per} gold={selectedFase.stars === 3} />
+              <KeepsakePair index={selected} per={per} gold={selectedFase.stars === 3} choice={selectedFase.choice} />
             </>
           ) : (
             <>
@@ -341,7 +348,7 @@ export function GameMap({
                   </dl>
                   <p className="mt-4 font-hand text-xl font-bold leading-tight text-wolf">
                     {selected % per === per - 1
-                      ? 'Vale duas lembranças e o visto do capítulo.'
+                      ? 'Vale duas lembranças. A prova no fim vale o visto do capítulo.'
                       : 'Vale duas lembranças, uma de cada cidade.'}
                   </p>
                   <KeepsakePair index={selected} per={per} locked />
@@ -395,12 +402,54 @@ function Spot({
 }
 
 /** O par de lembrancas de uma fase, dentro da folha. */
-function KeepsakePair({ index, per, gold = false, locked = false }: { index: number; per: number; gold?: boolean; locked?: boolean }) {
-  const [en, es] = keepsakesAt(index, per);
+function KeepsakePair({
+  index,
+  per,
+  gold = false,
+  locked = false,
+  choice,
+}: {
+  index: number;
+  per: number;
+  gold?: boolean;
+  locked?: boolean;
+  choice?: string | null;
+}) {
+  const [en, es] = keepsakesAt(index, per, choice);
   return (
     <div className="mt-3 grid grid-cols-2 items-start gap-3">
       <KeepsakeCard item={en} gold={gold} locked={locked} />
       <KeepsakeCard item={es} gold={gold} locked={locked} />
+    </div>
+  );
+}
+
+/**
+ * O placar da aposta: em quantas fases cada cidade foi melhor.
+ *
+ * O ponto do dia vai para a cidade em que a nota foi maior, entao o placar
+ * tambem diz qual idioma esta ficando para tras. Quem esta na frente provoca.
+ */
+function BetBar({ bet }: { bet: { en: number; es: number } }) {
+  const lead = bet.en === bet.es ? null : bet.en > bet.es ? 'en' : 'es';
+  const taunt =
+    bet.en + bet.es === 0
+      ? { lang: 'pt', text: 'A aposta começa na primeira fase.' }
+      : lead === 'en'
+        ? { lang: 'en', text: 'Portland is winning. Just saying.' }
+        : lead === 'es'
+          ? { lang: 'es', text: 'Valencia va ganando. Lo sabía.' }
+          : { lang: 'pt', text: 'Empate. Nenhuma das duas aceita.' };
+
+  return (
+    <div className="flex items-center gap-2 border-b-2 border-ink bg-paper px-3 py-1.5" role="img" aria-label={`Aposta: Portland ${bet.en}, Valência ${bet.es}`}>
+      <Character id="maya" bust motion="none" className="h-9 shrink-0" />
+      <span className={`font-display text-xl font-extrabold tabular-nums leading-none ${lead === 'en' ? 'text-macaw-dark' : 'text-eel'}`}>{bet.en}</span>
+      <p lang={taunt.lang} className="min-w-0 flex-1 text-center font-hand text-[1.15rem] font-bold leading-none text-eel">
+        {taunt.text}
+      </p>
+      <span className={`font-display text-xl font-extrabold tabular-nums leading-none ${lead === 'es' ? 'text-accent-dark' : 'text-eel'}`}>{bet.es}</span>
+      <Character id="lucia" bust motion="none" className="h-9 shrink-0" />
     </div>
   );
 }

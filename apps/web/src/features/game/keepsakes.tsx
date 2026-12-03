@@ -1,3 +1,4 @@
+import { choiceAt, isSide } from './choices';
 import { chapterAt, CHAPTERS } from './story';
 
 /**
@@ -73,12 +74,22 @@ export interface Keepsake extends KeepsakeDef {
   phrase: string;
 }
 
-/** O par de lembrancas de uma fase, pela posicao na jornada. */
-export function keepsakesAt(index: number, per: number): [Keepsake, Keepsake] {
+/**
+ * O par de lembrancas de uma fase, pela posicao na jornada.
+ *
+ * `choice` e o lado escolhido na historia daquela fase: a lembranca da cidade
+ * escolhida vira o objeto da escolha.
+ */
+export function keepsakesAt(index: number, per: number, choice?: string | null): [Keepsake, Keepsake] {
   const chapter = Math.floor(index / per);
   const step = index % per;
   const story = chapterAt(chapter).fases[step];
-  const [en, es] = PAIRS[chapter % CHAPTERS.length][step];
+  let [en, es] = PAIRS[chapter % CHAPTERS.length][step];
+  const decided = choiceAt(index, per);
+  if (decided && isSide(choice)) {
+    if (choice === 'maya') en = decided.maya.keepsake;
+    else es = decided.lucia.keepsake;
+  }
   return [
     { ...en, lang: 'en', city: 'Portland', phrase: story.phrase.en },
     { ...es, lang: 'es', city: 'Valência', phrase: story.phrase.es },

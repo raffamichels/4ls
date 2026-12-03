@@ -1,5 +1,18 @@
 import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
-import { IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import { CurrentUser } from '../../common/current-user.decorator';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import { PRACTICABLE_TYPES } from './mission.engine';
@@ -10,15 +23,28 @@ class CompleteActivityDto {
   @IsOptional() @IsNumber() @Min(0) @Max(100) score?: number;
 }
 
+class MissDto {
+  /** O que foi pedido (o enunciado, ou a traducao a montar). */
+  @IsString() @MaxLength(240) q!: string;
+  /** A resposta certa. */
+  @IsString() @MaxLength(240) a!: string;
+  @IsIn(['en', 'es']) lang!: string;
+}
+
 class CompleteSessionDto {
   /** Maior sequencia de acertos da sessao, contada no aparelho. */
   @IsOptional() @IsInt() @Min(0) @Max(999) bestCombo?: number;
+  /** O que ele errou hoje: volta amanha como revanche. */
+  @IsOptional() @IsArray() @ArrayMaxSize(6) @ValidateNested({ each: true }) @Type(() => MissDto)
+  misses?: MissDto[];
 }
 
 class PracticeDto {
   @IsString() languageCode!: string;
   @IsIn([...PRACTICABLE_TYPES]) type!: string;
   @IsOptional() @IsNumber() @Min(3) @Max(20) minutes?: number;
+  /** So para a prova do capitulo (`boss`): qual capitulo ela cobra. */
+  @IsOptional() @IsInt() @Min(0) @Max(999) chapter?: number;
 }
 
 @UseGuards(JwtAuthGuard)
@@ -58,6 +84,9 @@ export class StudyController {
     @Param('id') id: string,
     @Body() dto: CompleteSessionDto,
   ) {
-    return this.service.completeSession(userId, id, dto?.bestCombo ?? 0);
+    return this.service.completeSession(userId, id, {
+      bestCombo: dto?.bestCombo ?? 0,
+      misses: (dto?.misses ?? []).map((m) => ({ q: m.q, a: m.a, lang: m.lang })),
+    });
   }
 }

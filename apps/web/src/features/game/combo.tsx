@@ -13,6 +13,18 @@ import { Character } from './Character';
  * rodape simplesmente nao conta.
  */
 
+/** Uma resposta errada que volta amanha como revanche. */
+export interface Miss {
+  /** O que foi pedido, em portugues. */
+  q: string;
+  /** A resposta certa, no idioma. */
+  a: string;
+  lang: string;
+}
+
+/** Quantos erros a revanche de amanha leva, no maximo. */
+const MAX_MISSES = 6;
+
 export interface ComboEvent {
   id: number;
   kind: 'hit' | 'miss' | 'milestone';
@@ -24,7 +36,7 @@ interface ComboApi {
   best: number;
   event: ComboEvent | null;
   muted: boolean;
-  record: (correct: boolean) => void;
+  record: (correct: boolean, miss?: Miss) => void;
   toggleMute: () => void;
 }
 
@@ -42,13 +54,29 @@ export function isMilestone(streak: number): boolean {
 const MUTE_KEY = 'postcards.mute';
 const comboKey = (sessionId: string) => `postcards.combo.${sessionId}`;
 
-function load(sessionId: string): { streak: number; best: number } {
+interface Stored {
+  streak: number;
+  best: number;
+  misses: Miss[];
+}
+
+function load(sessionId: string): Stored {
   try {
-    const raw = JSON.parse(localStorage.getItem(comboKey(sessionId)) ?? 'null') as { streak?: number; best?: number } | null;
-    return { streak: Number(raw?.streak) || 0, best: Number(raw?.best) || 0 };
+    const raw = JSON.parse(localStorage.getItem(comboKey(sessionId)) ?? 'null') as Partial<Stored> | null;
+    return {
+      streak: Number(raw?.streak) || 0,
+      best: Number(raw?.best) || 0,
+      misses: Array.isArray(raw?.misses) ? raw.misses.slice(0, MAX_MISSES) : [],
+    };
   } catch {
-    return { streak: 0, best: 0 };
+    return { streak: 0, best: 0, misses: [] };
   }
+}
+
+/** O que a sessao manda ao fechar: o maior combo e os erros para a revanche. */
+export function storedGame(sessionId: string): { bestCombo: number; misses: Miss[] } {
+  const stored = load(sessionId);
+  return { bestCombo: stored.best, misses: stored.misses };
 }
 
 /** O maior combo guardado de uma sessao, para quem fecha a fase em outra visita. */
@@ -117,10 +145,24 @@ export function ComboProvider({ sessionId, children }: { sessionId: string; chil
     }
   }, [sessionId, state]);
 
-  const record = useCallback((correct: boolean) => {
+  const record = useCallback((correct: boolean, miss?: Miss) => {
     const prev = stateRef.current;
     const streak = correct ? prev.streak + 1 : 0;
-    const next = { streak, best: Math.max(prev.best, streak) };
+    // So entra o que da para refazer sozinho amanha: enunciado e resposta de
+    // um dos dois idiomas da historia, sem repetir a mesma resposta.
+    const keep =
+      !correct &&
+      miss &&
+      miss.q.trim() &&
+      miss.a.trim() &&
+      (miss.lang === 'en' || miss.lang === 'es') &&
+      prev.misses.length < MAX_MISSES &&
+      !prev.misses.some((x) => x.a === miss.a);
+    const next = {
+      streak,
+      best: Math.max(prev.best, streak),
+      misses: keep ? [...prev.misses, { q: miss.q.slice(0, 200), a: miss.a.slice(0, 200), lang: miss.lang }] : prev.misses,
+    };
     stateRef.current = next;
     setState(next);
 

@@ -68,6 +68,52 @@ export class StudyService {
     return { ...serialized, scene: scene ? publicScene(scene) : null };
   }
 
+  /**
+   * Os blocos que a HISTORIA poe na sessao, por fora do planejador.
+   *
+   * - Revanche, no comeco: o que ele errou na ultima fase volta marcado.
+   * - A prova do capitulo, no fim da setima fase: e ela que rende o visto.
+   *
+   * Os dois sao curtos e nao disputam vaga com os blocos de estudo: o plano do
+   * dia continua sendo decidido por dominio e repeticao.
+   */
+  private async storyBlocks(userId: string): Promise<{ before: StoryBlock[]; after: StoryBlock[] }> {
+    const [journey, last] = await Promise.all([
+      this.game.journey(userId),
+      this.prisma.studySession.findFirst({
+        where: { userId, completed: true },
+        orderBy: { date: 'desc' },
+        select: { plan: true },
+      }),
+    ]);
+
+    const before: StoryBlock[] = [];
+    const after: StoryBlock[] = [];
+
+    const misses = (last?.plan as { game?: { misses?: unknown } } | null)?.game?.misses;
+    if (Array.isArray(misses) && misses.length > 0) {
+      before.push({
+        type: 'revanche',
+        pillar: Pillar.LEARN,
+        plannedMinutes: 2,
+        reason: 'O que escapou na última fase volta hoje.',
+        payload: { misses },
+      });
+    }
+
+    if (!journey.todayDone && journey.next.step === journey.fasesPerChapter - 1) {
+      after.push({
+        type: 'boss',
+        pillar: Pillar.LEVEL_UP,
+        plannedMinutes: 3,
+        reason: 'A prova do capítulo: vale o visto.',
+        payload: { chapter: journey.next.chapter },
+      });
+    }
+
+    return { before, after };
+  }
+
   private async findTodaySession(userId: string) {
     return this.prisma.studySession.findFirst({
       where: { userId, date: todayWindow() },
@@ -186,6 +232,8 @@ export class StudyService {
     // A cena da fase fica gravada no plano: e ela que a tela mostra o dia todo,
     // mesmo depois de a sessao fechar e a jornada andar.
     const scene = await this.game.todayScene(userId).catch(() => null);
+    const extras = await this.storyBlocks(userId).catch(() => ({ before: [], after: [] }));
+    const firstLanguage = plan.activities.find((a) => languageIds.has(a.languageCode))?.languageCode;
 
     /*
      * A criacao e serializada por usuario.
@@ -222,16 +270,21 @@ export class StudyService {
             plan: { ...plan, scene: scene?.key ?? null } as unknown as object,
             rationale: plan.rationale,
             activities: {
-              create: plan.activities
-                .filter((a) => languageIds.has(a.languageCode))
-                .map((activity, index) => ({
-                  languageId: languageIds.get(activity.languageCode)!,
-                  pillar: activity.pillar,
-                  type: activity.type,
-                  order: index,
-                  plannedMinutes: activity.plannedMinutes,
-                  reason: activity.reason,
-                })),
+              create: [
+                ...(firstLanguage ? extras.before : []),
+                ...plan.activities.filter((a) => languageIds.has(a.languageCode)),
+                ...(firstLanguage ? extras.after : []),
+              ].map((activity, index) => ({
+                // Revanche e prova nao sao de um idioma: ficam sob o primeiro
+                // do plano, como os outros blocos que atravessam as duas cidades.
+                languageId: languageIds.get('languageCode' in activity ? activity.languageCode : firstLanguage!)!,
+                pillar: activity.pillar,
+                type: activity.type,
+                order: index,
+                plannedMinutes: activity.plannedMinutes,
+                reason: activity.reason,
+                ...('payload' in activity ? { payload: activity.payload as object } : {}),
+              })),
             },
           },
           include: { activities: { include: { language: true }, orderBy: { order: 'asc' } } },
@@ -354,7 +407,7 @@ export class StudyService {
    */
   async addPractice(
     userId: string,
-    input: { languageCode: string; type: string; minutes?: number },
+    input: { languageCode: string; type: string; minutes?: number; chapter?: number },
   ) {
     const session = (await this.findTodaySession(userId)) ?? (await this.createSession(userId, false));
 
@@ -388,6 +441,7 @@ export class StudyService {
         order: (last._max.order ?? -1) + 1,
         plannedMinutes: minutes,
         reason: 'Voce escolheu treinar este bloco.',
+        ...(input.type === 'boss' ? { payload: { chapter: input.chapter ?? 0 } } : {}),
       },
       include: { language: true },
     });
@@ -473,7 +527,14 @@ export class StudyService {
   }
 
   /** Fecha a sessao, credita o bonus, atualiza streak e avalia conquistas. */
-  async completeSession(userId: string, sessionId: string, bestCombo = 0) {
+  async completeSession(
+    userId: string,
+    sessionId: string,
+    game: { bestCombo: number; misses: Array<{ q: string; a: string; lang: string }> } = {
+      bestCombo: 0,
+      misses: [],
+    },
+  ) {
     const session = await this.prisma.studySession.findFirst({
       where: { id: sessionId, userId },
       include: { activities: true },
@@ -494,7 +555,7 @@ export class StudyService {
         completedAt: new Date(),
         xpEarned: { increment: didSomething ? SESSION_COMPLETION_XP : 0 },
         // O combo viaja no plano, junto da cena: e dado do jogo, nao do estudo.
-        plan: { ...((session.plan as Record<string, unknown> | null) ?? {}), game: { bestCombo } },
+        plan: { ...((session.plan as Record<string, unknown> | null) ?? {}), game },
       },
       include: { activities: { include: { language: true }, orderBy: { order: 'asc' } } },
     });
@@ -574,6 +635,8 @@ export class StudyService {
         score: a.score,
         xpEarned: a.xpEarned,
         reason: a.reason,
+        // So os blocos da historia levam dados proprios para a tela.
+        payload: a.type === 'boss' || a.type === 'revanche' ? ((a as { payload?: unknown }).payload ?? null) : null,
       })),
     };
   }
@@ -625,6 +688,14 @@ const SKILL_FIELD_BY_TYPE: Record<string, string> = {
   // outra). Deixa-lo passar por aqui devolveria por cima o que a promocao
   // acabou de baixar, e o chefe seguinte abriria no dia seguinte.
 };
+
+interface StoryBlock {
+  type: 'revanche' | 'boss';
+  pillar: Pillar;
+  plannedMinutes: number;
+  reason: string;
+  payload: Record<string, unknown>;
+}
 
 type SessionWithActivities = {
   id: string;

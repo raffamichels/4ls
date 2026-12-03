@@ -369,6 +369,7 @@ function AssemblyDrills({
       {checked ? (
         <LessonFooter
           answer
+          miss={{ q: drill.gloss, a: drill.answer, lang: lesson.languageCode }}
           tone={isCorrect ? 'correct' : 'wrong'}
           title={isCorrect ? 'Isso mesmo' : `Ordem certa: ${drill.answer}`}
           detail={drill.explanation}

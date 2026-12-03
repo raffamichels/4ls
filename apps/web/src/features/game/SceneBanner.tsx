@@ -17,6 +17,8 @@ const IN_STORY: Record<string, (guide: string) => string> = {
   grammar: () => 'Treino rápido',
   traps: () => 'Onde o português engana',
   production: () => 'Escreva para as duas',
+  revanche: () => 'Revanche de ontem',
+  boss: () => 'A prova do capítulo',
 };
 
 /**

@@ -242,6 +242,8 @@ export function dailyTypesFor(
 
 /** Tipos que podem ser iniciados avulso, pelo botao de pratica livre. */
 export const PRACTICABLE_TYPES = [
+  // A prova do capitulo pode ser refeita ate render o visto.
+  'boss',
   'review',
   'alphabet',
   'foundation',

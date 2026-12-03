@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { useCombo } from '../features/game/combo';
+import { Miss, useCombo } from '../features/game/combo';
 import { useHeightVar } from '../lib/metrics';
 import { StatusMark } from './StatusMark';
 
@@ -45,6 +45,7 @@ export function LessonFooter({
   title,
   detail,
   answer = false,
+  miss,
   children,
 }: {
   tone?: Tone;
@@ -55,6 +56,12 @@ export function LessonFooter({
    * de carregamento. So estes contam para o combo da fase.
    */
   answer?: boolean;
+  /**
+   * O que foi pedido e a resposta certa. Se a resposta foi errada, isto volta
+   * na revanche da fase seguinte. So faz sentido em pergunta que se sustenta
+   * sozinha (uma palavra, uma frase), nao nas que dependem de um texto.
+   */
+  miss?: Miss;
   children: ReactNode;
 }) {
   const style = TONE[tone];
@@ -63,7 +70,7 @@ export function LessonFooter({
   // Conta uma vez por resposta: na passagem de neutro para acerto ou erro.
   const lastTone = useRef<Tone>('neutral');
   useEffect(() => {
-    if (answer && tone !== 'neutral' && lastTone.current === 'neutral') combo?.record(tone === 'correct');
+    if (answer && tone !== 'neutral' && lastTone.current === 'neutral') combo?.record(tone === 'correct', miss);
     lastTone.current = tone;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tone, answer]);

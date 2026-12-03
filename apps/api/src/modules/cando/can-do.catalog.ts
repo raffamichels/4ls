@@ -381,6 +381,300 @@ export const CAN_DOS: CanDo[] = [
       },
     ],
   },
+  {
+    id: 'falar-de-horario',
+    question: 'Como digo e pergunto a que horas algo acontece?',
+    goal: 'Dizer a hora e perguntar quando algo abre, fecha ou começa.',
+    level: 'A1',
+    columns: ['O QUÊ', 'AÇÃO', 'A QUE HORAS'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: 'A hora leva "at": "It opens at six." Na pergunta, "What time does it open?", com "does".',
+        trap: 'Dizer "open at the six" ou esquecer o "does" na pergunta.',
+      },
+      {
+        languageCode: 'es',
+        note: 'A hora leva artigo feminino: "a las seis", "a la una". Pergunta: "¿A qué hora abre?"',
+        trap: 'O português diz "às seis" e o espanhol separa: "a las seis", nunca "as seis".',
+      },
+      { languageCode: 'de', note: 'A hora leva "um": "um sechs Uhr". O verbo continua na segunda posição.' },
+      { languageCode: 'ru', note: 'A hora leva "в" e o número muda a forma de "час": в час, в два часа, в пять часов.' },
+    ],
+  },
+  {
+    id: 'descrever-algo',
+    question: 'Como digo como uma coisa é ou está?',
+    goal: 'Descrever o tempo, um lugar ou um objeto com um adjetivo.',
+    level: 'A1',
+    columns: ['O QUÊ', 'SER/ESTAR', 'COMO'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: 'Um verbo só, "to be", e o adjetivo não muda: "It is cold", "The streets are wet". O tempo pede o sujeito "it".',
+        trap: 'Dizer "Is cold" sem o "it", como no português.',
+      },
+      {
+        languageCode: 'es',
+        note: 'Ser para o que a coisa é, estar para como ela está. O tempo usa "hacer": "Hace frío", "Hace sol".',
+        trap: 'Dizer "Está frío" para o tempo: o espanhol diz "Hace frío".',
+      },
+      { languageCode: 'de', note: 'Depois de "sein" o adjetivo fica sem terminação: "Es ist kalt".' },
+      { languageCode: 'ru', note: 'No presente não há verbo "ser": "Сегодня холодно". O adjetivo concorda em gênero.' },
+    ],
+  },
+  {
+    id: 'dizer-o-que-quero',
+    question: 'Como digo o que eu quero, sem soar grosso?',
+    goal: 'Dizer o que quer e quanto quer numa loja ou num balcão.',
+    level: 'A1',
+    columns: ['QUEM', 'QUERER', 'QUANTO', 'O QUÊ'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: '"I\'d like" é a forma educada; "I want" é direto demais com desconhecidos.',
+        trap: 'Usar "I want" no balcão: está certo, mas soa como ordem.',
+      },
+      {
+        languageCode: 'es',
+        note: 'O imperfeito amacia o pedido: "Quería medio kilo". "Quiero" também é normal na Espanha.',
+        trap: 'Dizer "Yo quería": o pronome sobra, o verbo já diz quem é.',
+      },
+      { languageCode: 'de', note: '"Ich möchte" ou "Ich hätte gern", e a coisa pedida vai no acusativo.' },
+      { languageCode: 'ru', note: '"Я хочу" é direto; no balcão o comum é "Мне, пожалуйста..." com a coisa no acusativo.' },
+    ],
+  },
+  {
+    id: 'falar-de-planos',
+    question: 'Como digo o que vou fazer?',
+    goal: 'Falar de planos e intenções para os próximos dias.',
+    level: 'A2',
+    columns: ['QUEM', 'IR', 'AÇÃO', 'QUANDO'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: '"Be going to" mais o verbo: "I\'m going to rest". Plano já marcado usa o presente contínuo: "I\'m meeting her on Saturday".',
+        trap: 'Dizer "I go to rest tomorrow", traduzindo "vou descansar" palavra por palavra.',
+      },
+      {
+        languageCode: 'es',
+        note: '"Ir a" mais infinitivo: "Voy a descansar". O "a" é obrigatório.',
+        trap: 'Dizer "Voy descansar", sem o "a", como no português.',
+      },
+      { languageCode: 'de', note: 'O presente com a palavra de tempo já diz o futuro: "Morgen fahre ich nach Hause".' },
+      { languageCode: 'ru', note: 'Verbo perfectivo no presente vale futuro; com imperfectivo usa-se "буду" mais infinitivo.' },
+    ],
+  },
+  {
+    id: 'comparar-duas-coisas',
+    question: 'Como comparo duas coisas?',
+    goal: 'Dizer o que é maior, melhor ou mais barato, e do que gosta mais.',
+    level: 'A2',
+    columns: ['A', 'SER', 'MAIS/MENOS', 'COMO', 'QUE B'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: 'Adjetivo curto ganha "-er" (cheaper), longo usa "more" (more expensive). A segunda coisa vem com "than".',
+        trap: 'Dizer "more cheap" ou "more better", ou trocar "than" por "that".',
+      },
+      {
+        languageCode: 'es',
+        note: '"Más" ou "menos" mais o adjetivo, e "que" antes da segunda coisa. Irregulares: mejor, peor, mayor, menor.',
+        trap: 'Dizer "más mejor" ou "más bueno": o comparativo de bueno é só "mejor".',
+      },
+      { languageCode: 'de', note: 'O adjetivo ganha "-er" e a segunda coisa vem com "als": "billiger als".' },
+      { languageCode: 'ru', note: 'Forma em "-ее" (дешевле, лучше) e "чем" antes da segunda coisa.' },
+    ],
+  },
+  {
+    id: 'dizer-o-que-esta-acontecendo',
+    question: 'Como digo o que estou fazendo agora?',
+    goal: 'Dizer o que está acontecendo neste momento.',
+    level: 'A2',
+    columns: ['QUEM', 'ESTAR', 'AÇÃO', 'AGORA'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: '"Be" mais o verbo em "-ing": "I\'m arriving". O presente simples é para hábito, não para agora.',
+        trap: 'Dizer "I arrive now": para o que acontece agora o inglês exige o "-ing".',
+      },
+      {
+        languageCode: 'es',
+        note: '"Estar" mais gerúndio em "-ando" ou "-iendo": "Estoy llegando". Funciona como o português do Brasil.',
+        trap: 'O gerúndio de alguns verbos muda a vogal: "durmiendo", "pidiendo", "leyendo".',
+      },
+      { languageCode: 'de', note: 'Não há tempo próprio: o presente com "gerade" faz esse papel. "Ich komme gerade an".' },
+      { languageCode: 'ru', note: 'O presente do verbo imperfectivo com "сейчас": "Я сейчас еду".' },
+    ],
+  },
+  {
+    id: 'convidar',
+    question: 'Como convido alguém e respondo a um convite?',
+    goal: 'Convidar, aceitar e recusar com educação.',
+    level: 'A2',
+    columns: ['QUERER', 'QUEM', 'AÇÃO', 'COM QUEM'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: '"Do you want to...?" entre amigos; "Would you like to...?" é mais educado. Aceitar: "I\'d love to".',
+        trap: 'Responder só "Yes, I want": o natural é "Sure" ou "I\'d love to".',
+      },
+      {
+        languageCode: 'es',
+        note: '"¿Quieres venir?" ou "¿Te apetece...?" na Espanha. Aceitar: "Vale" ou "Me encantaría".',
+        trap: '"Con nosotros", e não "con nós"; e "conmigo", "contigo" são uma palavra só.',
+      },
+      { languageCode: 'de', note: '"Möchtest du...?" e o verbo principal vai para o fim: "Möchtest du mitkommen?"' },
+      { languageCode: 'ru', note: '"Хочешь пойти с нами?" O "com a gente" pede o instrumental: "с нами".' },
+    ],
+  },
+  {
+    id: 'pedir-desculpa-e-explicar',
+    question: 'Como peço desculpa e explico o motivo?',
+    goal: 'Desculpar-se e dar a razão do que aconteceu.',
+    level: 'A2',
+    columns: ['DESCULPA', 'O QUE HOUVE', 'PORQUE', 'MOTIVO'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: '"Sorry" mais a frase direta: "Sorry I\'m late". O motivo vem com "because" e uma frase completa.',
+        trap: 'Dizer "Sorry for the late" ou "because of the bus didn\'t come": "because of" só aceita nome.',
+      },
+      {
+        languageCode: 'es',
+        note: '"Perdón por" mais infinitivo: "Perdón por llegar tarde". O motivo vem com "porque", junto e sem acento.',
+        trap: 'Trocar "porque" (resposta) por "por qué" (pergunta).',
+      },
+      { languageCode: 'de', note: '"Entschuldigung" e o motivo com "weil", que joga o verbo para o fim da frase.' },
+      { languageCode: 'ru', note: '"Извините" e o motivo com "потому что". "Atrasar-se" é um verbo só: "опоздать".' },
+    ],
+  },
+  {
+    id: 'dar-opiniao',
+    question: 'Como dou a minha opinião e digo se concordo?',
+    goal: 'Opinar, concordar e discordar sem soar agressivo.',
+    level: 'A2',
+    columns: ['ACHO QUE', 'QUEM', 'AÇÃO'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: '"I think" mais a frase, e o "that" pode cair. Concordar: "I agree", sem o verbo "to be".',
+        trap: 'Dizer "I am agree", traduzindo "estou de acordo".',
+      },
+      {
+        languageCode: 'es',
+        note: '"Creo que" pede indicativo; "No creo que" pede subjuntivo. Concordar: "Estoy de acuerdo".',
+        trap: 'Dizer "Yo concordo": o natural é "Estoy de acuerdo" ou "Tienes razón".',
+      },
+      { languageCode: 'de', note: '"Ich glaube, dass..." manda o verbo para o fim; "Ich finde" mais adjetivo é o mais curto.' },
+      { languageCode: 'ru', note: '"Я думаю, что..." para opinar; para concordar, "Я согласен" ou "согласна", conforme quem fala.' },
+    ],
+  },
+  {
+    id: 'dizer-o-que-sinto',
+    question: 'Como digo o que sinto no corpo?',
+    goal: 'Dizer onde dói e como se sente, numa farmácia ou num médico.',
+    level: 'A2',
+    columns: ['A QUEM', 'DOER/SENTIR', 'O QUÊ'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: 'Quem sente é o sujeito: "I have a headache", "My head hurts", "I feel sick".',
+        trap: 'Dizer "I am with headache", traduzindo "estou com dor de cabeça".',
+      },
+      {
+        languageCode: 'es',
+        note: '"Doler" funciona como "gustar": "Me duele la cabeza", "Me duelen los pies". Usa artigo, não possessivo.',
+        trap: 'Dizer "Me duele mi cabeza": o espanhol diz "la cabeza".',
+      },
+      { languageCode: 'de', note: '"Mein Kopf tut weh" ou "Ich habe Kopfschmerzen": a dor vira uma palavra composta.' },
+      { languageCode: 'ru', note: '"У меня болит голова": quem sente vai depois de "у", no genitivo.' },
+    ],
+  },
+  {
+    id: 'dizer-que-existe',
+    question: 'Como digo que há ou não há alguma coisa?',
+    goal: 'Dizer o que existe num lugar e avisar de um problema.',
+    level: 'A1',
+    columns: ['HÁ', 'QUANTO', 'O QUÊ', 'ONDE'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: '"There is" para um, "there are" para vários. Negando: "There isn\'t a window", "There aren\'t any towels".',
+        trap: 'Dizer "Have a problem", traduzindo o "tem" do português falado.',
+      },
+      {
+        languageCode: 'es',
+        note: '"Hay" serve para um e para vários e não muda: "Hay un problema", "Hay dos camas".',
+        trap: 'Dizer "Tiene un problema" para "tem um problema": existência é "hay".',
+      },
+      { languageCode: 'de', note: '"Es gibt" mais acusativo: "Es gibt ein Problem". Negando, "kein": "Es gibt kein Fenster".' },
+      { languageCode: 'ru', note: '"Есть" para o que existe; o que não existe vai com "нет" e genitivo: "нет окна".' },
+    ],
+  },
+  {
+    id: 'pedir-permissao',
+    question: 'Como pergunto se posso fazer alguma coisa?',
+    goal: 'Pedir permissão e perguntar se algo é possível.',
+    level: 'A2',
+    columns: ['PODER', 'QUEM', 'AÇÃO', 'O QUÊ'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: '"Can I...?" no dia a dia e "Could I...?" mais educado, com o verbo sem "to".',
+        trap: 'Dizer "Can I to change" ou "I can change?" sem inverter.',
+      },
+      {
+        languageCode: 'es',
+        note: '"¿Puedo...?" mais infinitivo. Para regra geral, "¿Se puede...?": "¿Se puede pagar con tarjeta?"',
+        trap: 'O verbo muda a vogal: "puedo", não "podo".',
+      },
+      { languageCode: 'de', note: '"Kann ich...?" pergunta se é possível e "Darf ich...?" se é permitido; o infinitivo vai para o fim.' },
+      { languageCode: 'ru', note: '"Можно" mais infinitivo, sem sujeito: "Можно поменять билет?"' },
+    ],
+  },
+  {
+    id: 'contar-o-que-aconteceu',
+    question: 'Como conto uma história na ordem em que aconteceu?',
+    goal: 'Narrar vários fatos seguidos, ligando um ao outro.',
+    level: 'A2',
+    columns: ['ORDEM', 'QUEM', 'AÇÃO NO PASSADO', 'O QUÊ'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: 'Passado simples em toda a sequência, ligado por "first", "then", "after that", "in the end".',
+        trap: 'Usar "after" sozinho no lugar de "then": "After I looked everywhere" fica sem fim.',
+      },
+      {
+        languageCode: 'es',
+        note: 'Indefinido para cada fato: "perdí", "busqué", "encontré". Ligações: "primero", "después", "al final".',
+        trap: 'Usar o perfeito composto para tudo: uma sequência terminada pede "perdí", não "he perdido".',
+      },
+      { languageCode: 'de', note: 'Na fala usa-se o Perfekt; depois de "zuerst" ou "dann" o verbo vem antes do sujeito.' },
+      { languageCode: 'ru', note: 'Fatos em sequência pedem verbos perfectivos no passado: "потерял", "нашёл".' },
+    ],
+  },
+  {
+    id: 'dizer-o-que-sei-fazer',
+    question: 'Como digo o que eu sei ou consigo fazer?',
+    goal: 'Falar de habilidades e do que já consegue fazer sozinho.',
+    level: 'A2',
+    columns: ['QUEM', 'SABER/PODER', 'AÇÃO', 'COMO'],
+    notes: [
+      {
+        languageCode: 'en',
+        note: '"Can" serve para saber e para conseguir: "I can swim", "I can travel alone". O verbo vai sem "to".',
+        trap: 'Dizer "I know speak": habilidade é "can", ou "know how to".',
+      },
+      {
+        languageCode: 'es',
+        note: '"Saber" para habilidade aprendida e "poder" para possibilidade: "Sé nadar", "Puedo ir mañana".',
+        trap: 'Dizer "Puedo hablar español" para dizer que sabe: o natural é "Sé hablar" ou só "Hablo".',
+      },
+      { languageCode: 'de', note: '"Können" para as duas coisas, com o infinitivo no fim: "Ich kann ein bisschen sprechen".' },
+      { languageCode: 'ru', note: '"Уметь" para habilidade aprendida e "мочь" para possibilidade.' },
+    ],
+  },
 ];
 
 export function findCanDo(id: string): CanDo | undefined {

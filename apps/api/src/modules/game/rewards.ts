@@ -206,7 +206,8 @@ export function buildBoard(journey: Journey, todayKey: string, extras: BoardExtr
     group: 'visto' as const,
     title: `Capítulo ${i + 1}`,
     detail: `Capítulo ${i + 1} completo`,
-    earned: i < chaptersDone,
+    // Sete fases abrem a prova; o visto so sai com ela vencida.
+    earned: i < chaptersDone && journey.bossPassed.includes(i),
     progress: { value: Math.max(0, Math.min(per, journey.fases.length - i * per)), max: per },
   }));
 
@@ -231,6 +232,11 @@ export function buildBoard(journey: Journey, todayKey: string, extras: BoardExtr
       { at: 10, title: '10 desafios', detail: 'Dez pedidos das guias cumpridos' },
       { at: 25, title: '25 desafios', detail: 'Vinte e cinco pedidos cumpridos' },
       { at: 50, title: '50 desafios', detail: 'Cinquenta pedidos cumpridos' },
+    ]),
+    ...tiers('revanche', journey.fases.filter((f) => f.revancheWon).length, [
+      { at: 1, title: 'Revanche', detail: 'Acertou hoje o que errou ontem' },
+      { at: 5, title: '5 revanches', detail: 'Cinco revanches ganhas' },
+      { at: 15, title: '15 revanches', detail: 'Quinze revanches ganhas' },
     ]),
     ...tiers('semana', fullWeeks, [
       { at: 1, title: 'Semana cheia', detail: `${FULL_WEEK} fases na mesma semana` },

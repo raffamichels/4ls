@@ -40,6 +40,8 @@ const XP_BY_TYPE: Record<string, number> = {
   production: 40,
   tutor: 50,
   promotion: 60,
+  boss: 40,
+  revanche: 15,
 };
 
 /** O maximo que um bloco rende: nota 100 vale 1,5x o peso (ver `xpForEffort`). */

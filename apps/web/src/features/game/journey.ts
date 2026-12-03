@@ -12,6 +12,12 @@ export interface Fase {
   /** Maior sequencia de acertos da fase. */
   combo: number;
   skipped: number;
+  /** Nota em cada cidade e quem levou o ponto do dia na aposta. */
+  points: { en: number | null; es: number | null };
+  winner: 'en' | 'es' | 'tie' | null;
+  revancheWon: boolean;
+  /** O lado escolhido na historia ao fim da fase (`maya` ou `lucia`). */
+  choice: string | null;
 }
 
 export interface Mission {
@@ -44,6 +50,10 @@ export interface Journey {
   next: { index: number; chapter: number; step: number };
   todayDone: boolean;
   totalStars: number;
+  /** O placar da aposta: fases em que cada cidade foi melhor. */
+  bet: { en: number; es: number };
+  /** Capitulos com a prova vencida. */
+  bossPassed: number[];
   /** Os tres pedidos das guias para hoje. */
   missions: Mission[];
   week: { days: WeekDay[]; done: number; target: number };

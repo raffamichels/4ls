@@ -78,10 +78,33 @@ describe('passaporte', () => {
     const sessions = Array.from({ length: 7 }, (_, i) =>
       session(`2026-12-${String(7 + i).padStart(2, '0')}`, [70]),
     );
-    const board = buildBoard(buildJourney(sessions, '2026-12-13'), '2026-12-13', extras);
+    // Sete fases sem a prova vencida: o visto ainda nao sai.
+    const pending = buildBoard(buildJourney(sessions, '2026-12-13'), '2026-12-13', extras);
+    expect(pending.stamps.find((s) => s.id === 'visto-0')?.earned).toBe(false);
+
+    const passed = [...sessions.slice(0, 6), { ...sessions[6], bossPassed: [0] }];
+    const board = buildBoard(buildJourney(passed, '2026-12-13'), '2026-12-13', extras);
     expect(board.stamps.find((s) => s.id === 'visto-0')?.earned).toBe(true);
     expect(board.stamps.find((s) => s.id === 'visto-1')?.earned).toBe(false);
     expect(board.stamps.find((s) => s.id === 'semana-1')?.earned).toBe(true);
+  });
+
+  it('a aposta da ponto a cidade em que a nota foi maior, e empate nao pontua', () => {
+    const j = buildJourney(
+      [
+        { ...session('2026-12-03', [80]), langScores: { en: 90, es: 70 } },
+        { ...session('2026-12-04', [80]), langScores: { en: 60, es: 85 } },
+        { ...session('2026-12-05', [80]), langScores: { en: 80, es: 81 } },
+        { ...session('2026-12-06', [80]), langScores: { en: 75, es: null } },
+        { ...session('2026-12-07', [80]), langScores: { en: 50, es: 95 }, revancheWon: true, choice: 'trilha' },
+      ],
+      '2026-12-07',
+    );
+    expect(j.fases.map((f) => f.winner)).toEqual(['en', 'es', 'tie', null, 'es']);
+    expect(j.bet).toEqual({ en: 1, es: 2 });
+    expect(j.fases[4].choice).toBe('trilha');
+    const board = buildBoard(j, '2026-12-07', extras);
+    expect(board.stamps.find((s) => s.id === 'revanche-1')?.earned).toBe(true);
   });
 
   it('sequencia e conquistas antigas entram como carimbo', () => {

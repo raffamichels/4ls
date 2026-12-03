@@ -33,7 +33,24 @@ export interface JourneySession {
   bestCombo?: number;
   /** Blocos fechados sem nota (pulados). */
   skipped?: number;
+  /** Nota media dos blocos de cada idioma da historia (so blocos de um idioma). */
+  langScores?: { en: number | null; es: number | null };
+  /** Capitulos cuja prova foi vencida nesta sessao. */
+  bossPassed?: number[];
+  /** A sessao teve revanche e ela foi ganha. */
+  revancheWon?: boolean;
+  /** A escolha que o aluno fez na historia ao fim desta fase. */
+  choice?: string;
 }
+
+/** Nota minima para vencer a prova do capitulo e a revanche. */
+export const BOSS_PASS = 70;
+export const REVANCHE_PASS = 80;
+
+/** Diferenca de nota abaixo da qual o dia e empate entre as cidades. */
+export const BET_TIE_MARGIN = 3;
+
+export type City = 'en' | 'es';
 
 export interface Fase {
   /** Posicao na jornada inteira, a partir de 0. */
@@ -48,6 +65,11 @@ export interface Fase {
   /** Maior sequencia de acertos da fase. */
   combo: number;
   skipped: number;
+  /** Nota em cada cidade e quem levou o ponto do dia na aposta das guias. */
+  points: { en: number | null; es: number | null };
+  winner: City | 'tie' | null;
+  revancheWon: boolean;
+  choice: string | null;
 }
 
 export interface Journey {
@@ -58,6 +80,16 @@ export interface Journey {
   /** A sessao de hoje ja virou fase: a proxima so abre amanha. */
   todayDone: boolean;
   totalStars: number;
+  /** O placar da aposta: fases em que cada cidade foi melhor. */
+  bet: { en: number; es: number };
+  /** Capitulos com a prova vencida. */
+  bossPassed: number[];
+}
+
+function winnerOf(points: { en: number | null; es: number | null }): City | 'tie' | null {
+  if (points.en === null || points.es === null) return null;
+  if (Math.abs(points.en - points.es) < BET_TIE_MARGIN) return 'tie';
+  return points.en > points.es ? 'en' : 'es';
 }
 
 /** Estrelas de uma fase pela nota media. Fase feita sempre vale ao menos uma. */
@@ -85,6 +117,10 @@ export function buildJourney(sessions: JourneySession[], todayKey: string): Jour
       xp: s.xpEarned,
       combo: s.bestCombo ?? 0,
       skipped: s.skipped ?? 0,
+      points: s.langScores ?? { en: null, es: null },
+      winner: winnerOf(s.langScores ?? { en: null, es: null }),
+      revancheWon: s.revancheWon ?? false,
+      choice: s.choice ?? null,
     };
   });
 
@@ -99,5 +135,11 @@ export function buildJourney(sessions: JourneySession[], todayKey: string): Jour
     },
     todayDone: fases.some((f) => f.dayKey === todayKey),
     totalStars: fases.reduce((sum, f) => sum + f.stars, 0),
+    bet: {
+      en: fases.filter((f) => f.winner === 'en').length,
+      es: fases.filter((f) => f.winner === 'es').length,
+    },
+    // A prova pode ser refeita num dia que nao virou fase: vale a de qualquer sessao.
+    bossPassed: [...new Set(sessions.flatMap((s) => s.bossPassed ?? []))].sort((a, b) => a - b),
   };
 }

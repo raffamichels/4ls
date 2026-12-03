@@ -329,6 +329,7 @@ function CrossCheck({
       */}
       <LessonFooter
         answer
+        miss={{ q: question.gloss, a: question.answer, lang: question.toCode }}
         tone={checked ? (isCorrect ? 'correct' : 'wrong') : 'neutral'}
         title={checked ? (isCorrect ? 'Isso mesmo' : `Resposta certa: ${question.answer}`) : undefined}
         detail={
