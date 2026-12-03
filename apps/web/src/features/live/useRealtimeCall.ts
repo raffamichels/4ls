@@ -71,6 +71,14 @@ export function useRealtimeCall() {
       switch (event.type) {
         case 'input_audio_buffer.speech_started':
           setSpeaker('user');
+          // O balao do aluno nasce na hora em que ele comeca a falar, e nao
+          // quando a transcricao termina: e o que mostra que esta sendo ouvido.
+          if (id) upsert(id, 'user', (t) => t);
+          break;
+        // A transcricao da fala do aluno chega em pedacos assim que o trecho
+        // fecha; mostrar cada pedaco e o mais perto de "tempo real" que a API da.
+        case 'conversation.item.input_audio_transcription.delta':
+          if (id && event.delta) upsert(id, 'user', (t) => ({ ...t, text: t.text + event.delta }));
           break;
         case 'input_audio_buffer.committed':
           if (id) upsert(id, 'user', (t) => t);

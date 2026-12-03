@@ -257,19 +257,25 @@ function Transcript({ turns }: { turns: TranscriptTurn[] }) {
   }, [turns]);
 
   return (
-    <div className="flex-1 space-y-2 overflow-y-auto">
+    <div className="flex-1 space-y-2.5 overflow-y-auto pb-2">
       {turns
         .filter((t) => t.text || t.pending)
-        .map((turn) => (
-          <p
-            key={turn.id}
-            className={`text-sm leading-relaxed ${
-              turn.role === 'user' ? 'text-right text-macaw-dark' : 'text-eel'
-            } ${turn.pending && !turn.text ? 'text-hare' : ''}`}
-          >
-            {turn.text || '…'}
-          </p>
-        ))}
+        .map((turn) => {
+          const mine = turn.role === 'user';
+          const waiting = turn.pending && !turn.text;
+          return (
+            <div key={turn.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+              <p
+                className={`max-w-[85%] rounded-lg border-2 border-ink px-3 py-2 text-[15px] leading-snug text-eel ${
+                  mine ? 'bg-honey' : 'bg-paper'
+                } ${waiting ? 'opacity-70' : ''}`}
+              >
+                {/* Enquanto ele fala, o balao ja existe: o texto entra assim que a fala fecha. */}
+                {waiting ? (mine ? 'Ouvindo você…' : '…') : turn.text}
+              </p>
+            </div>
+          );
+        })}
       <div ref={bottom} />
     </div>
   );

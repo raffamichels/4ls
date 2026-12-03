@@ -85,6 +85,45 @@ export class OpenRouterSpeechProvider implements SpeechProvider {
 
     const voice = input.voice ?? this.voiceByLanguage[input.languageCode] ?? this.defaultVoice;
     const startedAt = Date.now();
+
+    /*
+     * Rede de seguranca: o modelo devolve, junto do audio, a transcricao do
+     * que ele disse. Se ela nao bate com o texto pedido, ele conversou em vez
+     * de narrar -- respondeu a pergunta, cumprimentou de volta --, e a falha e
+     * silenciosa e ficaria em cache para sempre. Uma segunda tentativa resolve
+     * a maioria; se ainda assim nao ler, recusar faz a cadeia cair para o
+     * proximo provider, que fala com sotaque errado mas diz o texto pedido.
+     */
+    let pcm: Buffer = Buffer.alloc(0);
+    let transcript = '';
+    for (let attempt = 1; attempt <= READ_ATTEMPTS; attempt += 1) {
+      ({ pcm, transcript } = await this.speak(input.text, input.languageCode, voice));
+      if (pcm.length === 0) throw new SpeechProviderError(this.name, 'resposta sem audio');
+      if (readFaithfully(input.text, transcript)) break;
+      if (attempt === READ_ATTEMPTS) {
+        throw new SpeechProviderError(
+          this.name,
+          `o modelo respondeu em vez de ler: pediu "${input.text.slice(0, 80)}", disse "${transcript.slice(0, 120)}"`,
+        );
+      }
+    }
+
+    return {
+      audio: wavFromPcm16(pcm),
+      mimeType: 'audio/wav',
+      provider: this.name,
+      model: this.model,
+      voice,
+      latencyMs: Date.now() - startedAt,
+    };
+  }
+
+  /** Uma chamada ao modelo: o audio e a transcricao do que ele disse. */
+  private async speak(
+    text: string,
+    languageCode: string,
+    voice: string,
+  ): Promise<{ pcm: Buffer; transcript: string }> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 120_000);
 
@@ -103,13 +142,13 @@ export class OpenRouterSpeechProvider implements SpeechProvider {
           modalities: ['text', 'audio'],
           audio: { voice, format: 'pcm16' },
           messages: [
-            { role: 'system', content: narratorPrompt(input.languageCode) },
-            // Dois exemplos antes do texto de verdade. Nao sao decorativos:
-            // ver o comentario de FEW_SHOT.
-            ...fewShot(input.languageCode),
+            { role: 'system', content: narratorPrompt(languageCode) },
+            // Exemplos antes do texto de verdade. Nao sao decorativos: ver o
+            // comentario de FEW_SHOT.
+            ...fewShot(languageCode),
             // O texto vai puro, sem instrucao em volta: qualquer moldura ("leia
             // isto:") aumenta a chance de o modelo comentar em vez de ler.
-            { role: 'user', content: input.text },
+            { role: 'user', content: text },
           ],
         }),
         signal: controller.signal,
@@ -121,40 +160,14 @@ export class OpenRouterSpeechProvider implements SpeechProvider {
     }
 
     if (!response.ok) {
-      const text = await response.text().catch(() => '');
-      throw new SpeechProviderError(this.name, `HTTP ${response.status}: ${text.slice(0, 300)}`);
+      const body = await response.text().catch(() => '');
+      throw new SpeechProviderError(this.name, `HTTP ${response.status}: ${body.slice(0, 300)}`);
     }
     if (!response.body) {
       throw new SpeechProviderError(this.name, 'resposta sem corpo');
     }
 
-    const { pcm, transcript } = await collectAudio(response.body, this.name);
-    if (pcm.length === 0) {
-      throw new SpeechProviderError(this.name, 'resposta sem audio');
-    }
-
-    /*
-     * Rede de seguranca: o modelo devolve, junto do audio, a transcricao do
-     * que ele disse. Se falou muito mais do que recebeu, conversou em vez de
-     * narrar -- e a falha e silenciosa e ficaria em cache para sempre. Recusar
-     * aqui faz a cadeia cair para o proximo provider, que fala com sotaque
-     * errado mas ao menos diz a palavra pedida.
-     */
-    if (talkedTooMuch(input.text, transcript)) {
-      throw new SpeechProviderError(
-        this.name,
-        `o modelo comentou em vez de ler: "${transcript.slice(0, 120)}"`,
-      );
-    }
-
-    return {
-      audio: wavFromPcm16(pcm),
-      mimeType: 'audio/wav',
-      provider: this.name,
-      model: this.model,
-      voice,
-      latencyMs: Date.now() - startedAt,
-    };
+    return collectAudio(response.body, this.name);
   }
 
   async transcribe(_input: TranscribeInput): Promise<TranscribeResult> {
@@ -196,7 +209,12 @@ function narratorPrompt(languageCode: string): string {
 }
 
 /**
- * Um par de exemplos antes do texto real: uma palavra solta e uma frase.
+ * Exemplos antes do texto real: uma palavra solta, uma frase e uma pergunta
+ * dirigida a "voce".
+ *
+ * A pergunta entrou depois que o ditado passou a acontecer dentro da historia:
+ * as frases viraram falas de uma personagem para o aluno ("Hi! Are you the
+ * writer?"), e o modelo respondia a personagem em vez de ler a fala.
  *
  * Parece redundante depois de um prompt tao explicito, mas foi o que separou
  * funcionar de nao funcionar. Medindo os dois lado a lado, so com a instrucao
@@ -204,12 +222,12 @@ function narratorPrompt(languageCode: string): string {
  * exemplos, leu a pergunta. Ver o exemplo do formato certo vale mais que ler
  * a regra.
  */
-const FEW_SHOT: Record<string, [string, string]> = {
-  en: ['window', 'Good morning.'],
-  es: ['ventana', 'Buenos días.'],
-  de: ['Fenster', 'Guten Morgen.'],
-  ru: ['окно', 'Доброе утро.'],
-  pt: ['janela', 'Bom dia.'],
+const FEW_SHOT: Record<string, string[]> = {
+  en: ['window', 'Good morning.', 'Hi! Where are you from?'],
+  es: ['ventana', 'Buenos días.', '¡Hola! ¿De dónde eres?'],
+  de: ['Fenster', 'Guten Morgen.', 'Hallo! Woher kommst du?'],
+  ru: ['окно', 'Доброе утро.', 'Привет! Откуда ты?'],
+  pt: ['janela', 'Bom dia.', 'Oi! De onde você é?'],
 };
 
 function fewShot(languageCode: string): Array<{ role: 'user' | 'assistant'; content: string }> {
@@ -220,19 +238,49 @@ function fewShot(languageCode: string): Array<{ role: 'user' | 'assistant'; cont
   ]);
 }
 
+/** Quantas vezes pedir a leitura antes de desistir deste provider. */
+const READ_ATTEMPTS = 2;
+
+/** Palavras de um texto, sem acento, pontuacao nem maiuscula. */
+function words(text: string): string[] {
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}']+/u)
+    .filter(Boolean);
+}
+
 /**
- * O modelo conversou em vez de ler?
+ * O modelo leu o texto pedido, ou conversou?
  *
- * Comparar palavra a palavra daria falso positivo a toa (ele normaliza
- * pontuacao, acento e maiuscula). O que denuncia a conversa e o TAMANHO: uma
- * leitura fiel tem o comprimento do texto pedido, uma explicacao e varias
- * vezes maior. A folga e generosa de proposito -- melhor deixar passar um caso
- * duvidoso do que recusar uma leitura boa.
+ * So o tamanho nao denuncia a conversa: "Hi! Are you the writer?" respondido
+ * com "Yes, I am. Nice to meet you!" tem o mesmo comprimento. O que denuncia
+ * sao as PALAVRAS -- a leitura fiel repete as do texto, a resposta traz outras.
+ * A comparacao tolera o que o modelo normaliza (acento, pontuacao, maiuscula,
+ * um numero por extenso) e so recusa quando falta muito do que foi pedido ou
+ * sobra muito que nao foi.
  */
-function talkedTooMuch(asked: string, spoken: string): boolean {
-  const said = spoken.trim();
-  if (!said) return false; // sem transcricao nao ha o que julgar
-  return said.length > asked.trim().length * 2 + 40;
+export function readFaithfully(asked: string, spoken: string): boolean {
+  const said = words(spoken);
+  if (said.length === 0) return true; // sem transcricao nao ha o que julgar
+
+  const wanted = words(asked);
+  if (wanted.length === 0) return true;
+
+  const pool = [...said];
+  let kept = 0;
+  for (const word of wanted) {
+    const at = pool.indexOf(word);
+    if (at === -1) continue;
+    pool.splice(at, 1);
+    kept += 1;
+  }
+
+  const missing = wanted.length - kept;
+  const extra = pool.length;
+  // Uma palavra de folga para cada lado cobre contracao e numero por extenso.
+  return missing <= Math.max(1, Math.floor(wanted.length * 0.25)) && extra <= Math.max(1, Math.floor(wanted.length * 0.5));
 }
 
 /** Junta os pedacos de audio e a transcricao que chegam pelo stream SSE. */
