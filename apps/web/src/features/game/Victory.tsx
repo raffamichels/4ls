@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Character } from './Character';
-import { useJourney } from './journey';
+import { freshStamps, markStampsSeen, useJourney } from './journey';
+import { KeepsakeCard, keepsakesAt } from './keepsakes';
+import { StampMark } from './StampMark';
 import { Postcard, Stars } from './Postcard';
 import { chapterAt } from './story';
 
@@ -115,6 +117,13 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
 
   const story = chapterAt(fase.chapter).fases[fase.step];
   const cheer = CHEER[fase.stars];
+  const board = journey.data!;
+  const [keepEn, keepEs] = keepsakesAt(fase.index, board.fasesPerChapter);
+  const fresh = freshStamps(board.stamps);
+  const leave = () => {
+    markStampsSeen(board.stamps);
+    onHome();
+  };
 
   return (
     <div className="relative flex min-h-[100dvh] flex-col bg-espresso">
@@ -156,6 +165,77 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
           </div>
         </div>
 
+        {/* ------------------------------------------------ o que a fase rendeu */}
+        <section className="mt-6 border-t-2 border-dashed border-latte/40 pt-4">
+          <div className="flex items-baseline justify-between">
+            <p className="font-hand text-2xl font-bold leading-none text-honey">lembranças de hoje</p>
+            {fase.combo >= 2 && (
+              <p className="-rotate-2 rounded-md bg-honey px-2 py-0.5 font-display text-sm font-extrabold text-eel">
+                maior combo x{fase.combo}
+              </p>
+            )}
+          </div>
+          <div className="mt-3 grid grid-cols-2 items-start gap-3">
+            <KeepsakeCard item={keepEn} gold={fase.stars === 3} className="animate-postcard [animation-delay:1700ms]" />
+            <KeepsakeCard item={keepEs} gold={fase.stars === 3} className="animate-postcard [animation-delay:1900ms]" />
+          </div>
+        </section>
+
+        <section className="mt-6 border-t-2 border-dashed border-latte/40 pt-4">
+          <p className="font-hand text-2xl font-bold leading-none text-honey">pedidos das guias</p>
+          <ul className="mt-2 space-y-1.5">
+            {board.missions.map((mission, i) => (
+              <li key={mission.id} className="flex items-center gap-2.5">
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                    mission.done
+                      ? 'animate-stamp border-[3px] border-double border-honey text-honey'
+                      : 'border-2 border-dashed border-latte/40'
+                  }`}
+                  style={{ animationDelay: `${2100 + i * 220}ms` }}
+                  aria-hidden
+                >
+                  {mission.done && (
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12l5 5 9-10" />
+                    </svg>
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span
+                    lang={mission.who === 'maya' ? 'en' : 'es'}
+                    className={`block text-[15px] font-bold leading-snug ${mission.done ? 'text-white' : 'text-latte'}`}
+                  >
+                    {mission.text}
+                  </span>
+                  <span className="block text-xs text-latte">
+                    {mission.pt} {mission.done ? '' : '(ficou para a próxima)'}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {fresh.length > 0 && (
+          <section className="mt-6 border-t-2 border-dashed border-latte/40 pt-4">
+            <p className="font-hand text-2xl font-bold leading-none text-honey">
+              {fresh.length === 1 ? 'carimbo novo no passaporte' : 'carimbos novos no passaporte'}
+            </p>
+            <div className="mt-3 grid grid-cols-3 gap-3 overflow-hidden rounded-lg border-2 border-ink bg-paper p-3">
+              {fresh.map((stamp, i) => (
+                <StampMark
+                  key={stamp.id}
+                  stamp={stamp}
+                  title={stamp.group === 'visto' ? chapterAt(Number(stamp.id.split('-')[1])).title : undefined}
+                  animate
+                  delay={2600 + i * 240}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
         {achievements.length > 0 && (
           <div className="mt-4 border-t-2 border-dashed border-latte/40 pt-3">
             <p className="font-hand text-xl font-bold leading-none text-honey">conquista nova</p>
@@ -171,7 +251,7 @@ export function Victory({ xp, achievements, onHome }: { xp: number; achievements
       </div>
 
       <div className="sticky bottom-0 z-20 mx-auto w-full max-w-md bg-espresso px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-3">
-        <button className="btn-play w-full text-xl" onClick={onHome}>
+        <button className="btn-play w-full text-xl" onClick={leave}>
           Voltar ao mapa
         </button>
       </div>

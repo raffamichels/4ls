@@ -329,6 +329,7 @@ export function ListeningRunner({
         nao trocar de lugar debaixo do polegar quando o resultado aparece.
       */}
       <LessonFooter
+        answer
         tone={checked ? (isCorrect ? 'correct' : 'wrong') : 'neutral'}
         title={checked ? (isCorrect ? 'Isso mesmo' : `Resposta certa: ${question.answer}`) : undefined}
         detail={checked ? question.explanation : 'Toque na alternativa para responder.'}

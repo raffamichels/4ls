@@ -10,6 +10,7 @@ import { GrammarPage } from './features/grammar/GrammarPage';
 import { ReferencePage } from './features/reference/ReferencePage';
 import { SessionPage } from './features/study/SessionPage';
 import { LivePage } from './features/live/LivePage';
+import { PassportPage } from './features/game/PassportPage';
 import { TutorPage } from './features/tutor/TutorPage';
 import { VocabularyPage } from './features/vocabulary/VocabularyPage';
 import { api } from './services/api';
@@ -69,6 +70,7 @@ export function App() {
           <Layout>
             <Routes>
               <Route path="/" element={<DashboardPage />} />
+              <Route path="/passaporte" element={<PassportPage />} />
               <Route path="/vocabulario" element={<VocabularyPage />} />
               <Route path="/estruturas" element={<GrammarPage />} />
               {/*

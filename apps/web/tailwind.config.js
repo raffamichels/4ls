@@ -123,6 +123,17 @@ export default {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-5px)' },
         },
+        // O carimbo bate no papel: vem grande, de cima, e assenta torto.
+        stamp: {
+          '0%': { transform: 'scale(2.4) rotate(-18deg)', opacity: '0' },
+          '60%': { transform: 'scale(0.92) rotate(var(--tilt, -8deg))', opacity: '1' },
+          '100%': { transform: 'scale(1) rotate(var(--tilt, -8deg))', opacity: '1' },
+        },
+        // O viajante andando de uma fase a outra.
+        hop: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
         // Quem esta falando: um pulinho curto.
         talk: {
           '0%, 100%': { transform: 'translateY(0) rotate(0)' },
@@ -255,6 +266,8 @@ export default {
       },
       animation: {
         bob: 'bob 2.6s ease-in-out infinite',
+        stamp: 'stamp 420ms cubic-bezier(.2,1.4,.4,1) both',
+        hop: 'hop 380ms ease-in-out 3',
         talk: 'talk 0.55s ease-in-out',
         star: 'star 0.5s cubic-bezier(.3,1.3,.5,1) both',
         beacon: 'beacon 1.6s ease-out infinite',

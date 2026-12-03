@@ -312,6 +312,7 @@ function ExerciseRunner({
 
       {checked ? (
         <LessonFooter
+          answer
           tone={isCorrect ? 'correct' : 'wrong'}
           title={isCorrect ? 'Isso mesmo' : `Resposta certa: ${exercise.answer}`}
           detail={exercise.explanation}

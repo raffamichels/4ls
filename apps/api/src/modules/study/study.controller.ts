@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
-import { IsIn, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
 import { CurrentUser } from '../../common/current-user.decorator';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import { PRACTICABLE_TYPES } from './mission.engine';
@@ -8,6 +8,11 @@ import { StudyService } from './study.service';
 class CompleteActivityDto {
   @IsNumber() @Min(0) durationSeconds!: number;
   @IsOptional() @IsNumber() @Min(0) @Max(100) score?: number;
+}
+
+class CompleteSessionDto {
+  /** Maior sequencia de acertos da sessao, contada no aparelho. */
+  @IsOptional() @IsInt() @Min(0) @Max(999) bestCombo?: number;
 }
 
 class PracticeDto {
@@ -48,7 +53,11 @@ export class StudyController {
   }
 
   @Post('sessions/:id/complete')
-  completeSession(@CurrentUser('id') userId: string, @Param('id') id: string) {
-    return this.service.completeSession(userId, id);
+  completeSession(
+    @CurrentUser('id') userId: string,
+    @Param('id') id: string,
+    @Body() dto: CompleteSessionDto,
+  ) {
+    return this.service.completeSession(userId, id, dto?.bestCombo ?? 0);
   }
 }

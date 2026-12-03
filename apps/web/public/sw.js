@@ -19,7 +19,7 @@
  * aluno com o app ja instalado pode continuar vendo a interface velha depois
  * de um deploy, concluindo que a correcao nao saiu.
  */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SHELL = `4l-shell-${VERSION}`;
 const ASSETS = `4l-assets-${VERSION}`;
 

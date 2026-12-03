@@ -396,6 +396,7 @@ function Comprehension({
       </div>
 
       <LessonFooter
+        answer
         tone={checked ? (isCorrect ? 'correct' : 'wrong') : 'neutral'}
         title={checked ? (isCorrect ? 'Isso mesmo' : `Resposta certa: ${question.answer}`) : undefined}
         detail={checked ? question.explanation : 'A resposta está no texto. Pode voltar nele.'}

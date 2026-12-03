@@ -328,6 +328,7 @@ function CrossCheck({
         resposta e deslocar o que estava sob o polegar.
       */}
       <LessonFooter
+        answer
         tone={checked ? (isCorrect ? 'correct' : 'wrong') : 'neutral'}
         title={checked ? (isCorrect ? 'Isso mesmo' : `Resposta certa: ${question.answer}`) : undefined}
         detail={

@@ -6,6 +6,8 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { activityTheme, languageTheme, PILLAR_LABEL } from '../../lib/ui';
 import { api } from '../../services/api';
 import { SessionActivity, StudySession } from '../../types';
+import { Character } from '../game/Character';
+import { ComboCheer, ComboChip, ComboProvider, MuteButton, storedBest } from '../game/combo';
 import { SceneBanner } from '../game/SceneBanner';
 import { JOURNEY_KEY } from '../game/journey';
 import { Victory } from '../game/Victory';
@@ -19,6 +21,14 @@ export function SessionPage() {
   const targetId = searchParams.get('activity');
   const [elapsed, setElapsed] = useState(0);
   const [finished, setFinished] = useState<{ xp: number; achievements: string[] } | null>(null);
+  const [gain, setGain] = useState<{ id: string; xp: number } | null>(null);
+
+  // O "+XP" do bloco sai sozinho depois de um instante.
+  useEffect(() => {
+    if (!gain) return;
+    const timer = window.setTimeout(() => setGain(null), 1800);
+    return () => window.clearTimeout(timer);
+  }, [gain]);
 
   const { data: session, isLoading } = useQuery<StudySession>({
     queryKey: ['session', 'today'],
@@ -57,7 +67,8 @@ export function SessionPage() {
       });
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (data: { id?: string; xpEarned?: number }) => {
+      if (data?.xpEarned) setGain({ id: data.id ?? String(Date.now()), xp: data.xpEarned });
       queryClient.invalidateQueries({ queryKey: ['session', 'today'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
@@ -65,7 +76,9 @@ export function SessionPage() {
 
   const completeSession = useMutation({
     mutationFn: async (sessionId: string) => {
-      const { data } = await api.post(`/study/sessions/${sessionId}/complete`);
+      const { data } = await api.post(`/study/sessions/${sessionId}/complete`, {
+        bestCombo: storedBest(sessionId),
+      });
       return data;
     },
     onSuccess: (data) => {
@@ -106,6 +119,11 @@ export function SessionPage() {
             <p className="text-sm text-wolf">
               Carimbe o postal de hoje para contar as estrelas e manter a sequência.
             </p>
+            {storedBest(session.id) >= 2 && (
+              <p className="mt-3 inline-block -rotate-2 font-hand text-3xl font-bold leading-none text-accent-dark">
+                maior combo: x{storedBest(session.id)}
+              </p>
+            )}
           </div>
           <button
             className="btn-play w-full py-4 text-xl"
@@ -139,7 +157,10 @@ export function SessionPage() {
   const crossLanguage = CROSS_LANGUAGE_TYPES.has(current.type);
   const overtime = elapsed > current.plannedMinutes * 60;
 
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
   return (
+    <ComboProvider sessionId={session.id}>
     <Shell
       header={
         <>
@@ -150,7 +171,19 @@ export function SessionPage() {
           >
             <CloseIcon className="h-6 w-6" />
           </button>
-          <ProgressBar value={done} max={total} size="sm" tone="bg-accent" />
+          {/* O viajante anda pela barra: cada bloco feito e um passo da fase. */}
+          <div className="relative min-w-0 flex-1">
+            <ProgressBar value={done} max={total} size="sm" tone="bg-accent" />
+            <span
+              className="absolute -top-[1.15rem] -translate-x-1/2 transition-[left] duration-500 ease-out"
+              // A barra tem pontas redondas: o boneco para um pouco antes delas.
+              style={{ left: `clamp(0.75rem, ${pct}%, calc(100% - 0.75rem))` }}
+            >
+              <Character id="traveler" bust motion="none" className="h-8" />
+            </span>
+          </div>
+          <ComboChip />
+          <MuteButton />
           <span
             className={`shrink-0 font-mono text-sm tabular-nums ${
               overtime ? 'text-accent' : 'text-wolf'
@@ -161,6 +194,16 @@ export function SessionPage() {
         </>
       }
     >
+      <ComboCheer languageCode={crossLanguage ? undefined : current.languageCode} />
+      {gain && (
+        <p
+          key={gain.id}
+          role="status"
+          className="pointer-events-none fixed right-4 top-[calc(env(safe-area-inset-top)+3.75rem)] z-30 animate-pop rounded-md border-2 border-ink bg-paper px-2.5 py-1 font-display text-base font-extrabold tabular-nums text-bee-dark shadow-ink-sm"
+        >
+          +{gain.xp} XP
+        </p>
+      )}
       <div key={current.id} className="lesson-pad animate-page space-y-5">
         {session.scene ? (
           <SceneBanner
@@ -217,6 +260,7 @@ export function SessionPage() {
         )}
       </div>
     </Shell>
+    </ComboProvider>
   );
 }
 

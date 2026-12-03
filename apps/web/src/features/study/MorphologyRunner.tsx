@@ -328,6 +328,7 @@ function Drills({
       </div>
 
       <LessonFooter
+        answer
         tone={answered ? (isCorrect ? 'correct' : 'wrong') : 'neutral'}
         title={answered ? (isCorrect ? 'Isso mesmo' : `A forma certa é ${drill.answer}`) : undefined}
         detail={

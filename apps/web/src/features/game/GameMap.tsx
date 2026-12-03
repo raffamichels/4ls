@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { DashboardData } from '../../types';
 import { Character } from './Character';
 import { Fase, Journey, NODE_SPOTS } from './journey';
+import { KeepsakeCard, keepsakesAt } from './keepsakes';
 import { Postcard, Stars } from './Postcard';
 import { SceneOverlay } from './SceneOverlay';
 import { chapterAt, faseScene, hasSeen, Line, markSeen } from './story';
@@ -12,6 +13,9 @@ import { chapterAt, faseScene, hasSeen, Line, markSeen } from './story';
  * para todos; os capitulos alternam entre eles.
  */
 const MAPS = 2;
+
+/** A ultima fase em que este aparelho viu o viajante parado. */
+const AT_KEY = 'postcards.at';
 
 /**
  * A tela inicial do jogo: o mapa da semana, com a fase de hoje esperando.
@@ -74,6 +78,39 @@ export function GameMap({
     };
     play(0);
   }, [journey.next.chapter, journey.next.step]);
+
+  /*
+   * O viajante anda ate a fase nova. Se a ultima visita o deixou numa fase
+   * anterior deste mesmo capitulo, ele comeca la e caminha ate a de agora,
+   * em vez de aparecer ja no lugar: e o mapa mostrando que voce avancou.
+   */
+  const [walkFrom, setWalkFrom] = useState<number | null>(() => {
+    try {
+      const raw = localStorage.getItem(AT_KEY);
+      const at = raw === null ? journey.next.index : Number(raw);
+      const sameChapter = Math.floor(at / per) === journey.next.chapter;
+      return sameChapter && at < journey.next.index ? at % per : null;
+    } catch {
+      return null;
+    }
+  });
+  const [stepped, setStepped] = useState(false);
+  useEffect(() => {
+    try {
+      localStorage.setItem(AT_KEY, String(journey.next.index));
+    } catch {
+      // Sem armazenamento, o viajante so nao anda.
+    }
+    if (walkFrom === null) return;
+    const go = window.setTimeout(() => setStepped(true), 600);
+    const stop = window.setTimeout(() => setWalkFrom(null), 2100);
+    return () => {
+      window.clearTimeout(go);
+      window.clearTimeout(stop);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const walking = walkFrom !== null;
 
   function play() {
     const id = `fase-${journey.next.index}`;
@@ -204,24 +241,48 @@ export function GameMap({
           if (isNext) {
             const side = spot.x < 55 ? 'left-full ml-1' : 'right-full mr-1';
             return (
-              <Spot key={step} spot={spot} feet anchor={here}>
+              <Spot key={step} spot={walkFrom !== null && !stepped ? NODE_SPOTS[walkFrom] : spot} feet anchor={here} moving={walking}>
                 <button
                   onClick={() => setSelected(index)}
                   aria-label={dayOver ? 'Próxima fase: abre amanhã' : `Jogar a fase ${index + 1}: ${story.title}`}
                   className="relative flex flex-col items-center"
                 >
-                  {!dayOver && (
+                  {!dayOver && !walking && (
                     <span className="absolute bottom-0 h-6 w-16 animate-beacon rounded-[50%] border-4 border-white" aria-hidden />
                   )}
-                  <Character id="traveler" pose={dayOver ? 'cheer' : 'idle'} motion="idle" className="relative h-[5.25rem]" />
-                  <span
-                    className={`absolute top-2 whitespace-nowrap rounded-lg border-2 border-ink px-3 py-1 font-display text-base font-extrabold shadow-ink-sm ${side} ${
-                      dayOver ? 'bg-paper text-wolf' : 'animate-pop bg-honey text-eel'
-                    }`}
-                  >
-                    {dayOver ? 'Amanhã' : started ? 'Continuar' : 'Jogar'}
+                  <span className={walking ? 'animate-hop' : ''}>
+                    <Character
+                      id="traveler"
+                      pose={dayOver ? 'cheer' : 'idle'}
+                      motion={walking ? 'none' : 'idle'}
+                      className="relative h-[5.25rem]"
+                    />
                   </span>
+                  {!walking && (
+                    <span
+                      className={`absolute top-2 whitespace-nowrap rounded-lg border-2 border-ink px-3 py-1 font-display text-base font-extrabold shadow-ink-sm ${side} ${
+                        dayOver ? 'bg-paper text-wolf' : 'animate-pop bg-honey text-eel'
+                      }`}
+                    >
+                      {dayOver ? 'Amanhã' : started ? 'Continuar' : 'Jogar'}
+                    </span>
+                  )}
                 </button>
+              </Spot>
+            );
+          }
+
+          // A ultima fase do capitulo vale o visto: ela espera com cara de premio.
+          if (step === per - 1) {
+            return (
+              <Spot key={step} spot={spot}>
+                <span
+                  className="flex -rotate-6 flex-col items-center rounded-md border-[3px] border-double border-honey bg-ink/75 px-2 py-1 text-honey"
+                  aria-label={`Fase ${index + 1}: bloqueada. Vale o visto do capítulo.`}
+                >
+                  <span className="font-display text-sm font-extrabold leading-none">{index + 1}</span>
+                  <span className="text-[10px] font-extrabold uppercase leading-tight tracking-[0.08em]">visto</span>
+                </span>
               </Spot>
             );
           }
@@ -247,7 +308,9 @@ export function GameMap({
               <Postcard number={selected + 1} story={selectedStory} stars={selectedFase.stars} dayKey={selectedFase.dayKey} />
               <p className="mt-3 font-hand text-xl font-bold text-wolf">
                 nota {selectedFase.score}, +{selectedFase.xp} XP
+                {selectedFase.combo >= 2 ? `, combo x${selectedFase.combo}` : ''}
               </p>
+              <KeepsakePair index={selected} per={per} gold={selectedFase.stars === 3} />
             </>
           ) : (
             <>
@@ -276,6 +339,12 @@ export function GameMap({
                     <Fact value={`${data.session.plannedMinutes} min`} label="duração" />
                     <Fact value={`+${xpLeft}`} label="XP no máximo" />
                   </dl>
+                  <p className="mt-4 font-hand text-xl font-bold leading-tight text-wolf">
+                    {selected % per === per - 1
+                      ? 'Vale duas lembranças e o visto do capítulo.'
+                      : 'Vale duas lembranças, uma de cada cidade.'}
+                  </p>
+                  <KeepsakePair index={selected} per={per} locked />
                   <button className="btn-play mt-4 w-full text-xl" onClick={play}>
                     {started ? 'Continuar' : 'Jogar'}
                   </button>
@@ -302,20 +371,36 @@ function Spot({
   spot,
   feet = false,
   anchor,
+  moving = false,
   children,
 }: {
   spot: { x: number; y: number };
   feet?: boolean;
   anchor?: React.Ref<HTMLDivElement>;
+  /** O ponto muda de lugar deslizando, e nao de uma vez: o viajante andando. */
+  moving?: boolean;
   children: ReactNode;
 }) {
   return (
     <div
       ref={anchor}
-      className={`absolute z-10 -translate-x-1/2 ${feet ? '-translate-y-[92%]' : '-translate-y-1/2'}`}
+      className={`absolute z-10 -translate-x-1/2 ${feet ? '-translate-y-[92%]' : '-translate-y-1/2'} ${
+        moving ? 'transition-[left,top] duration-[1200ms] ease-in-out' : ''
+      }`}
       style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
     >
       {children}
+    </div>
+  );
+}
+
+/** O par de lembrancas de uma fase, dentro da folha. */
+function KeepsakePair({ index, per, gold = false, locked = false }: { index: number; per: number; gold?: boolean; locked?: boolean }) {
+  const [en, es] = keepsakesAt(index, per);
+  return (
+    <div className="mt-3 grid grid-cols-2 items-start gap-3">
+      <KeepsakeCard item={en} gold={gold} locked={locked} />
+      <KeepsakeCard item={es} gold={gold} locked={locked} />
     </div>
   );
 }
@@ -366,7 +451,7 @@ function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center" role="dialog" aria-modal="true">
       <button className="absolute inset-0 animate-fade bg-espresso/60" aria-label="Fechar" onClick={onClose} />
-      <div className="relative w-full max-w-md animate-slide-up border-t-2 border-ink bg-snow px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-3">
+      <div className="relative max-h-[88dvh] w-full max-w-md animate-slide-up overflow-y-auto border-t-2 border-ink bg-snow px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-3">
         <span className="mx-auto mb-3 block h-1 w-10 rounded-full bg-ink/30" aria-hidden />
         {children}
       </div>

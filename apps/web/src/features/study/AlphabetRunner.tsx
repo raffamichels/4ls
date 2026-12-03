@@ -623,6 +623,7 @@ function Practice({
 
       {answer !== null ? (
         <LessonFooter
+          answer
           tone={isCorrect ? 'correct' : 'wrong'}
           title={isCorrect ? 'Isso mesmo' : `É ${drill.answer}`}
           detail={drill.explanation}

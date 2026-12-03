@@ -301,6 +301,7 @@ export function ShadowingRunner({
 
       {result ? (
         <LessonFooter
+          answer
           tone={result.score >= 70 ? 'correct' : 'wrong'}
           title={`${result.matched} de ${result.total} palavras`}
           detail={

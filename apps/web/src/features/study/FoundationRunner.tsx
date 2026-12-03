@@ -666,6 +666,7 @@ function Practice({
 
       {result !== null ? (
         <LessonFooter
+          answer
           tone={result ? 'correct' : 'wrong'}
           title={result ? 'Isso mesmo' : `É "${drill.kind === 'build' ? drill.text : drill.answer}"`}
           detail={drill.explanation}

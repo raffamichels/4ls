@@ -473,7 +473,7 @@ export class StudyService {
   }
 
   /** Fecha a sessao, credita o bonus, atualiza streak e avalia conquistas. */
-  async completeSession(userId: string, sessionId: string) {
+  async completeSession(userId: string, sessionId: string, bestCombo = 0) {
     const session = await this.prisma.studySession.findFirst({
       where: { id: sessionId, userId },
       include: { activities: true },
@@ -493,6 +493,8 @@ export class StudyService {
         completed: true,
         completedAt: new Date(),
         xpEarned: { increment: didSomething ? SESSION_COMPLETION_XP : 0 },
+        // O combo viaja no plano, junto da cena: e dado do jogo, nao do estudo.
+        plan: { ...((session.plan as Record<string, unknown> | null) ?? {}), game: { bestCombo } },
       },
       include: { activities: { include: { language: true }, orderBy: { order: 'asc' } } },
     });

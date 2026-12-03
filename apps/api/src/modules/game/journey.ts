@@ -29,6 +29,10 @@ export interface JourneySession {
   /** Notas dos blocos feitos. Bloco pulado nao tem nota e nao entra aqui. */
   scores: number[];
   xpEarned: number;
+  /** Maior sequencia de acertos da sessao, contada no aparelho. */
+  bestCombo?: number;
+  /** Blocos fechados sem nota (pulados). */
+  skipped?: number;
 }
 
 export interface Fase {
@@ -41,6 +45,9 @@ export interface Fase {
   stars: 1 | 2 | 3;
   score: number;
   xp: number;
+  /** Maior sequencia de acertos da fase. */
+  combo: number;
+  skipped: number;
 }
 
 export interface Journey {
@@ -76,6 +83,8 @@ export function buildJourney(sessions: JourneySession[], todayKey: string): Jour
       stars: starsFor(score),
       score,
       xp: s.xpEarned,
+      combo: s.bestCombo ?? 0,
+      skipped: s.skipped ?? 0,
     };
   });
 

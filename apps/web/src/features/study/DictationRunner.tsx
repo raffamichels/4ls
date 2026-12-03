@@ -219,6 +219,7 @@ export function DictationRunner({
 
       {checked ? (
         <LessonFooter
+          answer
           tone={isPerfect ? 'correct' : 'wrong'}
           title={isPerfect ? 'Exato' : 'Quase lá'}
           detail={

@@ -368,6 +368,7 @@ function AssemblyDrills({
 
       {checked ? (
         <LessonFooter
+          answer
           tone={isCorrect ? 'correct' : 'wrong'}
           title={isCorrect ? 'Isso mesmo' : `Ordem certa: ${drill.answer}`}
           detail={drill.explanation}

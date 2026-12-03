@@ -9,6 +9,33 @@ export interface Fase {
   stars: 1 | 2 | 3;
   score: number;
   xp: number;
+  /** Maior sequencia de acertos da fase. */
+  combo: number;
+  skipped: number;
+}
+
+export interface Mission {
+  id: string;
+  who: 'maya' | 'lucia';
+  /** O pedido, na lingua da guia. */
+  text: string;
+  pt: string;
+  done: boolean;
+}
+
+export interface Stamp {
+  id: string;
+  group: 'visto' | 'especial';
+  title: string;
+  detail: string;
+  earned: boolean;
+  progress?: { value: number; max: number };
+}
+
+export interface WeekDay {
+  dayKey: string;
+  done: boolean;
+  today: boolean;
 }
 
 export interface Journey {
@@ -17,6 +44,51 @@ export interface Journey {
   next: { index: number; chapter: number; step: number };
   todayDone: boolean;
   totalStars: number;
+  /** Os tres pedidos das guias para hoje. */
+  missions: Mission[];
+  week: { days: WeekDay[]; done: number; target: number };
+  stamps: Stamp[];
+  missionsDone: number;
+  bestCombo: number;
+}
+
+/* ------------------------------------------------------- carimbos ja vistos */
+
+const SEEN_STAMPS = 'postcards.stamps';
+
+function seenStamps(): Set<string> | null {
+  try {
+    const raw = localStorage.getItem(SEEN_STAMPS);
+    return raw ? new Set(JSON.parse(raw) as string[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Carimbos ganhos que este aparelho ainda nao mostrou.
+ *
+ * Na primeira vez nao ha lista: tudo o que ja estava ganho entra como visto,
+ * senao o passaporte abriria comemorando conquistas de meses atras.
+ */
+export function freshStamps(stamps: Stamp[]): Stamp[] {
+  const earned = stamps.filter((s) => s.earned);
+  const seen = seenStamps();
+  if (!seen) {
+    markStampsSeen(stamps);
+    return [];
+  }
+  return earned.filter((s) => !seen.has(s.id));
+}
+
+export function markStampsSeen(stamps: Stamp[]) {
+  try {
+    const all = seenStamps() ?? new Set<string>();
+    stamps.filter((s) => s.earned).forEach((s) => all.add(s.id));
+    localStorage.setItem(SEEN_STAMPS, JSON.stringify([...all]));
+  } catch {
+    // Sem armazenamento, o carimbo so aparece como novo outra vez.
+  }
 }
 
 export const JOURNEY_KEY = ['game', 'journey'] as const;

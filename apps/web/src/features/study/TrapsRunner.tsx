@@ -229,6 +229,7 @@ export function TrapsRunner({
       </div>
 
       <LessonFooter
+        answer
         tone={answered ? (isCorrect ? 'correct' : 'wrong') : 'neutral'}
         title={answered ? (isCorrect ? 'Isso mesmo' : 'A outra é a importada') : undefined}
         detail={

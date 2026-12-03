@@ -282,6 +282,7 @@ export function DrillRunner({
 
       {checked ? (
         <LessonFooter
+          answer
           tone={isCorrect ? 'correct' : 'wrong'}
           title={isCorrect ? 'Isso mesmo!' : `Resposta certa: ${drill.answer}`}
           detail={drill.explanation}

@@ -1,4 +1,5 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { useCombo } from '../features/game/combo';
 import { useHeightVar } from '../lib/metrics';
 import { StatusMark } from './StatusMark';
 
@@ -43,14 +44,31 @@ export function LessonFooter({
   tone = 'neutral',
   title,
   detail,
+  answer = false,
   children,
 }: {
   tone?: Tone;
   title?: string;
   detail?: ReactNode;
+  /**
+   * O tom e o resultado de UMA resposta, e nao um resumo de bloco nem um erro
+   * de carregamento. So estes contam para o combo da fase.
+   */
+  answer?: boolean;
   children: ReactNode;
 }) {
   const style = TONE[tone];
+  const combo = useCombo();
+
+  // Conta uma vez por resposta: na passagem de neutro para acerto ou erro.
+  const lastTone = useRef<Tone>('neutral');
+  useEffect(() => {
+    if (answer && tone !== 'neutral' && lastTone.current === 'neutral') combo?.record(tone === 'correct');
+    lastTone.current = tone;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tone, answer]);
+
+  const streak = answer && tone === 'correct' ? (combo?.streak ?? 0) : 0;
   const ref = useHeightVar<HTMLDivElement>('--lesson-footer-h');
 
   return (
@@ -69,7 +87,16 @@ export function LessonFooter({
           */}
           {tone !== 'neutral' && <StatusMark key={`${tone}-${title ?? ''}`} tone={tone} />}
           <div key={`${tone}-${title ?? ''}`} className={`min-w-0 flex-1 ${tone !== 'neutral' ? 'animate-rise' : ''}`}>
-            {title && <p className={`font-display text-xl font-extrabold ${style.title}`}>{title}</p>}
+            {title && (
+              <p className={`font-display text-xl font-extrabold ${style.title}`}>
+                {title}
+                {streak >= 2 && (
+                  <span className="ml-2 inline-block -rotate-2 font-hand text-[1.35rem] font-bold leading-none text-accent-dark">
+                    combo x{streak}
+                  </span>
+                )}
+              </p>
+            )}
             {detail && <div className={`text-sm ${style.detail}`}>{detail}</div>}
           </div>
         </div>

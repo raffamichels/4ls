@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { AudioButton } from '../../components/AudioButton';
 import { LessonFooter, SkipButton } from '../../components/LessonFooter';
+import { useCombo } from '../game/combo';
 import { ProgressBar } from '../../components/ProgressBar';
 import { languageTheme } from '../../lib/ui';
 import { api } from '../../services/api';
@@ -29,6 +30,7 @@ export function ReviewRunner({
   onSkip: () => void;
 }) {
   const queryClient = useQueryClient();
+  const combo = useCombo();
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [correct, setCorrect] = useState(0);
@@ -99,6 +101,8 @@ export function ReviewRunner({
 
   function handleGrade(value: ReviewGrade) {
     grade.mutate({ id: item.id, grade: value });
+    // A nota e do proprio aluno, e vale para o combo como qualquer resposta.
+    combo?.record(value !== 'again');
     if (value !== 'again') setCorrect((c) => c + 1);
     setRevealed(false);
     setHinted(false);

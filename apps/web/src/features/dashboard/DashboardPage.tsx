@@ -5,6 +5,7 @@ import { activityTheme, languageTheme, scoreTone, SKILL_LABEL } from '../../lib/
 import { api } from '../../services/api';
 import { DashboardData, DashboardLanguage, SessionActivity } from '../../types';
 import { Album } from '../game/Album';
+import { DayBoard } from '../game/DayBoard';
 import { GameMap } from '../game/GameMap';
 import { useJourney } from '../game/journey';
 import { BossCard } from './BossCard';
@@ -90,6 +91,8 @@ export function DashboardPage() {
         xpLeft={xpLeft}
         onPlay={() => navigate('/sessao')}
       />
+
+      <DayBoard journey={journey.data} streak={streak.current} />
 
       {/*
         O "porque" da sessao continua sendo requisito do produto: o aluno precisa

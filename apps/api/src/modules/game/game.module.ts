@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import { GamificationModule } from '../gamification/gamification.module';
 import { GameController } from './game.controller';
 import { GameService } from './game.service';
 
@@ -8,6 +9,7 @@ import { GameService } from './game.service';
  */
 @Global()
 @Module({
+  imports: [GamificationModule],
   controllers: [GameController],
   providers: [GameService],
   exports: [GameService],

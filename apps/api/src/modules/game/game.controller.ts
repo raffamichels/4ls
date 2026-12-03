@@ -10,6 +10,6 @@ export class GameController {
 
   @Get('journey')
   journey(@CurrentUser('id') userId: string) {
-    return this.service.journey(userId);
+    return this.service.board(userId);
   }
 }
