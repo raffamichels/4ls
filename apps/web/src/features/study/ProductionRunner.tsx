@@ -104,7 +104,9 @@ export function ProductionRunner({
 
   const gloss = (
     <div className="card space-y-1.5">
-      <p className="text-xs text-hare">Escreva isto em todos os idiomas</p>
+      <p className="text-xs font-bold text-hare">
+        {mission.data.situation ? 'Use esta palavra numa frase que você diria aqui, nas duas línguas' : 'Escreva isto em todos os idiomas'}
+      </p>
       <h2 className="font-serif text-2xl font-semibold leading-tight text-eel">
         {mission.data.gloss}
       </h2>

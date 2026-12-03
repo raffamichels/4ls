@@ -14,6 +14,7 @@ import { URGENT_TIMEOUT_MS } from '../../infrastructure/ai/ai.types';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import {
   findReadingTopic,
+  storyReadingTopic,
   ReadingLevel,
   ReadingTopic,
   readingTopicId,
@@ -27,6 +28,7 @@ import {
   readingTopicIdsFor,
   toReadingRows,
 } from './reading.selection';
+import { GameService } from '../game/game.service';
 
 /** Perguntas de compreensao por versao. */
 const QUESTIONS_PER_VERSION = 3;
@@ -109,6 +111,7 @@ export class ReadingService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly ai: AiRouterService,
+    private readonly game: GameService,
   ) {}
 
   /**
@@ -131,8 +134,17 @@ export class ReadingService {
       throw new NotFoundException(`Ainda nao ha texto de leitura para o nivel ${level}.`);
     }
 
-    const rows = await this.progressRows(userId, candidates);
-    const ranked = rankReadingTopics(candidates, rows, languageCode);
+    /*
+     * A historia conduz: em dia de fase com cena, o texto e a pagina do diario
+     * do viajante naquela fase. A fila por dominio fica de reserva, para a fase
+     * sem cena e para o dia em que a geracao falha.
+     */
+    const scene = await this.game.todayScene(userId).catch(() => null);
+    const fromStory = scene ? storyReadingTopic(scene) : null;
+
+    const rows = await this.progressRows(userId, fromStory ? [fromStory, ...candidates] : candidates);
+    const byMastery = rankReadingTopics(candidates, rows, languageCode);
+    const ranked = fromStory ? [fromStory, ...byMastery] : byMastery;
     const {
       topic,
       content: { versions, contrast },

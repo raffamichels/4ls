@@ -34,6 +34,15 @@ describe('curriculo da historia', () => {
     }
   });
 
+  it('toda cena tem a sua leitura, sem citar cidade nem o nome da guia', () => {
+    for (const scene of SCENES) {
+      expect(scene.reading.title.trim()).not.toBe('');
+      expect(scene.reading.premise.length).toBeGreaterThan(80);
+      // A mesma historia e lida nos dois idiomas: ela nao pode pertencer a uma cidade.
+      expect(scene.reading.premise).not.toMatch(/Portland|Val[eê]ncia|Maya|Luc[ií]a/);
+    }
+  });
+
   it('nenhuma palavra se repete entre as cenas', () => {
     const terms = SCENES.flatMap((s) => s.words.map((w) => w.en.term));
     expect(new Set(terms).size).toBe(terms.length);

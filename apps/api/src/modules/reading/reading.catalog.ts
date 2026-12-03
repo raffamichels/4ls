@@ -33,6 +33,8 @@
  * escrita em portugues e o que amarra as quatro.
  */
 
+import { Scene, SCENES } from '../game/syllabus';
+
 export type ReadingLevel = 'A1' | 'A2' | 'B1';
 
 /** A forma do texto. Muda o registro, e o registro tambem se aprende. */
@@ -212,7 +214,27 @@ export function readingTopicsUpTo(level: ReadingLevel): ReadingTopic[] {
   return READING_TOPICS.filter((topic) => LEVEL_ORDER.indexOf(topic.level) <= ceiling);
 }
 
+/**
+ * O texto de uma cena da historia: a pagina do diario do viajante naquela fase.
+ *
+ * Fica fora de `READING_TOPICS` de proposito. O catalogo e a fila de textos
+ * escolhidos por dominio; o texto da cena so aparece no dia da fase dele, e
+ * quem o escolhe e a jornada.
+ */
+export function storyReadingTopic(scene: Scene): ReadingTopic {
+  return {
+    id: `historia-${scene.key}`,
+    title: scene.reading.title,
+    premise: scene.reading.premise,
+    focus: scene.reading.focus,
+    genre: 'relato',
+    level: 'A1',
+  };
+}
+
 export function findReadingTopic(id: string): ReadingTopic | undefined {
+  const scene = SCENES.find((s) => `historia-${s.key}` === id);
+  if (scene) return storyReadingTopic(scene);
   return READING_TOPICS.find((topic) => topic.id === id);
 }
 

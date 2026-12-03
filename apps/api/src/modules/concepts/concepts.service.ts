@@ -784,7 +784,12 @@ export class ConceptsService {
     const card = await this.card(complete[0], userId);
     if (!card) throw new NotFoundException('Conceito nao encontrado.');
 
+    // A palavra continua sendo a que a repeticao pede; a cena so diz ONDE o
+    // aluno esta quando escreve a frase.
+    const scene = await this.game.todayScene(userId).catch(() => null);
+
     return {
+      situation: scene?.shared ?? null,
       conceptId: card.id,
       gloss: card.gloss,
       note: card.note,

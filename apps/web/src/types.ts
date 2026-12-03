@@ -610,6 +610,8 @@ export interface ProductionResult {
 }
 
 export interface ProductionMission {
+  /** A situacao da cena de hoje, quando a fase tem uma. */
+  situation?: string | null;
   conceptId: string;
   gloss: string;
   note: string | null;

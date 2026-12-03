@@ -50,6 +50,13 @@ export interface Scene {
   en: SceneSide;
   es: SceneSide;
   words: SceneWord[];
+  /**
+   * A pagina do diario do viajante nesta fase: a leitura do dia.
+   *
+   * A historia e a mesma nos dois idiomas, entao a premissa nao cita cidade
+   * nem o nome da guia -- cada versao e lida no idioma da sua cidade.
+   */
+  reading: { title: string; premise: string; focus: string };
 }
 
 type SceneInput = Omit<Scene, 'key' | 'chapter' | 'step' | 'en' | 'es'> & {
@@ -72,6 +79,12 @@ function chapter(number: number, scenes: SceneInput[]): Scene[] {
 const CHAPTER_1 = chapter(1, [
   {
     title: 'Prazer em conhecer',
+    reading: {
+      title: 'O nome na placa',
+      premise:
+        'Primeiro dia. O viajante chega cansado, com uma mala grande. Alguém o espera com uma placa, e o nome dele está escrito errado. Ele ri, se apresenta e diz de onde é. A guia pede desculpa, e os dois saem juntos.',
+      focus: 'Como cada idioma diz quem a pessoa é e de onde ela vem.',
+    },
     canDoId: 'apresentar-se',
     shared: 'Você acabou de chegar e se apresenta a quem veio te buscar: nome, de onde é, o que faz.',
     en: {
@@ -102,6 +115,12 @@ const CHAPTER_1 = chapter(1, [
   },
   {
     title: 'O primeiro café',
+    reading: {
+      title: 'O café errado',
+      premise:
+        'Primeira manhã. O viajante entra num café cheio e não sabe como pedir. Ouve a pessoa da frente e repete o mesmo pedido. Chega um café muito pequeno e muito forte. Ele bebe, gosta e pede a conta.',
+      focus: 'Como cada idioma faz um pedido com educação.',
+    },
     canDoId: 'pedir-algo',
     shared: 'Primeira manhã. Você pede um café e algo para comer no balcão, com educação.',
     en: {
@@ -132,6 +151,12 @@ const CHAPTER_1 = chapter(1, [
   },
   {
     title: 'Onde fica?',
+    reading: {
+      title: 'Perdido por cinco minutos',
+      premise:
+        'O viajante sai sozinho e se perde. Pergunta a uma senhora onde fica a estação. Ela aponta: é perto, na rua ao lado da praça. Ele anda cinco minutos, encontra a estação e a guia, que já estava esperando.',
+      focus: 'Como cada idioma diz onde uma coisa está.',
+    },
     canDoId: 'dizer-onde-algo-esta',
     shared: 'Você se perde a caminho da estação e precisa perguntar e entender onde as coisas ficam.',
     en: {
@@ -162,6 +187,12 @@ const CHAPTER_1 = chapter(1, [
   },
   {
     title: 'Quanto custa?',
+    reading: {
+      title: 'Seis laranjas',
+      premise:
+        'Dia de feira. O viajante quer levar laranjas e uma lembrança. Pergunta o preço de tudo. As laranjas são baratas e a lembrança é cara. Ele conta o dinheiro, compra seis laranjas e deixa a lembrança para outro dia.',
+      focus: 'Como cada idioma fala de quantidade e de preço.',
+    },
     canDoId: 'falar-de-quantidade',
     shared: 'Dia de feira. Você conta, pergunta o preço e compra frutas e lembranças.',
     en: {
@@ -192,6 +223,12 @@ const CHAPTER_1 = chapter(1, [
   },
   {
     title: 'Com fome',
+    reading: {
+      title: 'O prato enorme',
+      premise:
+        'Hora do almoço, e o viajante está com muita fome. Não conhece nenhum prato do cardápio. Pergunta à guia o que ela recomenda e o que vem no prato. Ela escolhe por ele. O prato é enorme, e ele come tudo.',
+      focus: 'Como cada idioma monta uma pergunta aberta.',
+    },
     canDoId: 'perguntar-o-que',
     shared: 'Hora do almoço. Você pergunta o que recomendam, o que vem no prato e quanto demora.',
     en: {
@@ -222,6 +259,12 @@ const CHAPTER_1 = chapter(1, [
   },
   {
     title: 'Não entendi',
+    reading: {
+      title: 'A palavra no papel',
+      premise:
+        'Uma pessoa simpática conta uma história longa e fala muito rápido. O viajante não entende. Pede para ela repetir, mais devagar. Ainda falta uma palavra, e ele pede para ela escrever. Lê a palavra no papel, entende, e os dois riem.',
+      focus: 'Como cada idioma pede um favor com educação.',
+    },
     canDoId: 'pedir-um-favor',
     shared: 'Falam rápido demais. Você pede para repetir, falar mais devagar e escrever a palavra.',
     en: {
@@ -252,6 +295,12 @@ const CHAPTER_1 = chapter(1, [
   },
   {
     title: 'O primeiro veredito',
+    reading: {
+      title: 'Uma semana',
+      premise:
+        'Fim da primeira semana. O viajante senta para olhar a cidade no fim da tarde. A guia pergunta do que ele gostou. Ele gosta da comida, das pessoas e da cidade. Não gosta da chuva nem de acordar cedo. Escreve tudo no caderno.',
+      focus: 'Como cada idioma diz do que alguém gosta e do que não gosta.',
+    },
     canDoId: 'dizer-que-gosto',
     shared: 'Fim da primeira semana. Você diz do que gostou e do que não gostou em cada cidade.',
     en: {
