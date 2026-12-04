@@ -106,6 +106,60 @@ export function PostageStamp({ id, className = '' }: { id: string; className?: s
   );
 }
 
+/**
+ * O selo grande, como fica no album da loja: picote de verdade (os furos
+ * deixam ver o fundo), a cena da cidade, o nome e o valor.
+ */
+export function StampArt({ id }: { id: string }) {
+  const stamp = POSTAGE[id];
+  if (!stamp) return null;
+  const portland = id === 'selo-portland';
+  return (
+    <span
+      className="block h-[150px] w-[120px] p-[7px]"
+      style={{ background: 'radial-gradient(circle, transparent 3px, #FFFBF0 3.5px) -5px -5px / 10px 10px' }}
+      role="img"
+      aria-label={`Selo postal de ${stamp.city}`}
+    >
+      <span className="flex h-full flex-col bg-paper">
+        <svg viewBox="0 0 106 100" className="block w-full flex-1" preserveAspectRatio="xMidYMid slice" aria-hidden>
+          {portland ? (
+            <>
+              <rect width="106" height="100" fill="#D8EEEE" />
+              <circle cx="82" cy="22" r="9" fill="#F9C22E" />
+              {/* O monte, com neve no topo. */}
+              <path d="M10 78L48 20l38 58z" fill="#1F7A80" />
+              <path d="M48 20l11 17-6 5-5-6-6 6-5-5z" fill="#FFFBF0" />
+              {/* Os pinheiros na frente. */}
+              <path d="M22 50l11 16h-6l9 13H8l9-13h-6z" fill="#145A5E" />
+              <path d="M84 56l10 14h-5l8 11H71l8-11h-5z" fill="#145A5E" />
+              <rect y="79" width="106" height="21" fill="#1B2A49" />
+              <path d="M0 88c9-4 17 4 26 0s17 4 26 0 17 4 26 0 17 4 28 0" fill="none" stroke="#D8EEEE" strokeWidth="2.5" strokeLinecap="round" />
+            </>
+          ) : (
+            <>
+              <rect width="106" height="100" fill="#FCE3D2" />
+              <circle cx="24" cy="22" r="10" fill="#F9C22E" />
+              {/* A laranja, com a folha. */}
+              <circle cx="56" cy="56" r="27" fill="#D9531C" />
+              <path d="M40 46c3-7 9-11 16-12" fill="none" stroke="#FCE3D2" strokeWidth="3" strokeLinecap="round" />
+              <path d="M56 30c3-11 13-15 24-13-2 11-11 17-24 13z" fill="#3E8E5A" />
+              <path d="M56 30c7-5 14-8 22-12" fill="none" stroke="#2B6B42" strokeWidth="1.5" />
+              {/* O azulejo da cupula, embaixo. */}
+              <rect y="86" width="106" height="14" fill="#1F7A80" />
+              <path d="M0 86l8.8 14 8.8-14 8.8 14 8.8-14 8.8 14 8.8-14 8.8 14 8.8-14 8.8 14 8.8-14 8.8 14 8.8-14" fill="none" stroke="#FFFBF0" strokeWidth="2" />
+            </>
+          )}
+        </svg>
+        <span className="flex items-baseline justify-between gap-1 px-1.5 py-1">
+          <span className="font-display text-[11px] font-extrabold uppercase leading-none tracking-[0.04em] text-eel">{stamp.city}</span>
+          <span className="font-display text-[11px] font-extrabold leading-none text-accent-dark">{stamp.value}</span>
+        </span>
+      </span>
+    </span>
+  );
+}
+
 /* -------------------------------------------------------------------- volta */
 
 /**
